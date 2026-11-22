@@ -768,6 +768,200 @@ void test_stage5_cuda_correctness() {
 }
 
 // ============================================================================
+// TEST SUITE 6: Stage 3 CUDA ORB Descriptor (Tiến phụ trách — Plan v4 Mục 18.3 K3)
+// Tác giả suite: Nguyen Le Tan Tien (23120369); hỗ trợ AI: Claude (Anthropic).
+// So sánh đủ 8 words/descriptor với V0 stage3_orb_descriptors_cpu trên cùng
+// blur + keypoints; bao phủ tọa độ .5, keypoint sát biên (clamp), các góc
+// xoay 0, π/4, π/2, π, -π/3, count 0, tham số sai và chuỗi S1→S2→S3 thật.
+// ============================================================================
+
+// Ảnh xám có texture khối 8×8 tất định (LCG seed cố định)
+static std::vector<float> make_block_texture(int w, int h, uint32_t seed) {
+    LcgRngCpu rng(seed);
+    const int bw = (w + 7) / 8, bh = (h + 7) / 8;
+    std::vector<float> blocks((size_t)bw * bh);
+    for (auto& v : blocks) v = static_cast<float>(rng.next_int(256));
+    std::vector<float> img((size_t)w * h);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            img[(size_t)y * w + x] = blocks[(size_t)(y / 8) * bw + (x / 8)];
+    return img;
+}
+
+static int popcount32(uint32_t v) {
+    int c = 0;
+    while (v) { v &= v - 1; c++; }
+    return c;
+}
+
+// Chạy S3 GPU và V0 CPU trên cùng dữ liệu; trả số descriptor sai (so đủ 8 words).
+static int s3_compare_gpu_cpu(const std::vector<float>& img, int w, int h,
+                              const std::vector<Keypoint>& kps, const char* label) {
+    const int n = static_cast<int>(kps.size());
+    const size_t N = (size_t)w * h;
+
+    float* d_img = nullptr; Keypoint* d_kp = nullptr; Descriptor* d_desc = nullptr;
+    CHECK_CUDA(cudaMalloc(&d_img, N * sizeof(float)));
+    CHECK_CUDA(cudaMalloc(&d_kp, std::max(n, 1) * sizeof(Keypoint)));
+    CHECK_CUDA(cudaMalloc(&d_desc, std::max(n, 1) * sizeof(Descriptor)));
+    CHECK_CUDA(cudaMemcpy(d_img, img.data(), N * sizeof(float), cudaMemcpyHostToDevice));
+    if (n > 0) CHECK_CUDA(cudaMemcpy(d_kp, kps.data(), n * sizeof(Keypoint), cudaMemcpyHostToDevice));
+
+    float ms = stage3_orb_descriptors_gpu(d_img, d_kp, n, d_desc, w, h);
+    TEST_ASSERT(ms >= 0.0f, std::string("Stage 3 GPU must succeed: ") + label);
+
+    std::vector<Descriptor> gpu(n);
+    if (n > 0) CHECK_CUDA(cudaMemcpy(gpu.data(), d_desc, n * sizeof(Descriptor), cudaMemcpyDeviceToHost));
+    CHECK_CUDA(cudaFree(d_img)); CHECK_CUDA(cudaFree(d_kp)); CHECK_CUDA(cudaFree(d_desc));
+
+    GrayImage g(w, h);
+    std::copy(img.begin(), img.end(), g.data);
+    float t_cpu = 0.0f;
+    std::vector<Descriptor> cpu = stage3_orb_descriptors_cpu(g, kps, t_cpu);
+    TEST_ASSERT(static_cast<int>(cpu.size()) == n, "CPU descriptor count must equal n_kp");
+
+    int bad = 0, bad_bits = 0;
+    for (int i = 0; i < n; i++) {
+        int diff_bits = 0;
+        for (int k = 0; k < 8; k++) diff_bits += popcount32(gpu[i].words[k] ^ cpu[i].words[k]);
+        if (diff_bits > 0) {
+            if (bad < 5) {
+                std::cerr << "  [MISMATCH " << label << "] kp " << i << " (x=" << kps[i].x
+                          << ", y=" << kps[i].y << ") khác " << diff_bits << " bit\n";
+            }
+            bad++; bad_bits += diff_bits;
+        }
+    }
+    std::cout << "  -> " << label << ": " << n << " descriptors, sai " << bad
+              << " (" << bad_bits << " bit), GPU " << std::fixed << std::setprecision(3)
+              << ms << " ms\n";
+    return bad;
+}
+
+void test_stage3_cuda_correctness() {
+    std::cout << "[Test 6] Testing Stage 3 CUDA ORB Descriptors (bit-exact vs V0)...\n";
+
+    // 6.1 Texture + keypoint nguyên, .5, sát biên (kích hoạt clamp)
+    {
+        const int w = 256, h = 192;
+        std::vector<float> img = make_block_texture(w, h, 12345u);
+        std::vector<Keypoint> kps;
+        LcgRngCpu rng(7);
+        for (int i = 0; i < 300; i++) {
+            Keypoint kp{};
+            kp.x = static_cast<float>(BORDER_MARGIN + rng.next_int(w - 2 * BORDER_MARGIN));
+            kp.y = static_cast<float>(BORDER_MARGIN + rng.next_int(h - 2 * BORDER_MARGIN));
+            kps.push_back(kp);
+        }
+        const float extra_pts[][2] = { {100.5f, 80.5f}, {60.5f, 61.0f}, {61.0f, 99.5f},
+                                       {0.0f, 0.0f}, {0.5f, 0.5f}, {1.0f, 190.0f},
+                                       {255.0f, 191.0f}, {254.5f, 3.5f}, {10.0f, 100.0f} };
+        for (auto& p : extra_pts) { Keypoint kp{}; kp.x = p[0]; kp.y = p[1]; kps.push_back(kp); }
+        TEST_ASSERT(s3_compare_gpu_cpu(img, w, h, kps, "6.1 texture/half/border") == 0,
+                    "Stage 3 descriptors must match V0 bit-exact (texture fixture)");
+    }
+
+    // 6.2 Ảnh dốc tuyến tính hướng θ + nhiễu nhỏ -> bao phủ các góc xoay
+    {
+        const int w = 96, h = 96;
+        const float angles[] = { 0.0f, 0.78539816f, 1.57079633f, 3.14159265f, -1.04719755f };
+        const char* names[]  = { "6.2 theta=0", "6.2 theta=pi/4", "6.2 theta=pi/2",
+                                 "6.2 theta=pi", "6.2 theta=-pi/3" };
+        for (int a = 0; a < 5; a++) {
+            const float ca = std::cos(angles[a]), sa = std::sin(angles[a]);
+            std::vector<float> noise = make_block_texture(w, h, 99u + a);
+            std::vector<float> img((size_t)w * h);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    img[(size_t)y * w + x] = 128.0f + 3.0f * (ca * (x - 48) + sa * (y - 48))
+                                           + 0.02f * noise[(size_t)y * w + x];
+            std::vector<Keypoint> kps;
+            for (int dy = -2; dy <= 2; dy++)
+                for (int dx = -2; dx <= 2; dx++) {
+                    Keypoint kp{}; kp.x = 48.0f + dx; kp.y = 48.0f + dy; kps.push_back(kp);
+                }
+            TEST_ASSERT(s3_compare_gpu_cpu(img, w, h, kps, names[a]) == 0,
+                        "Stage 3 descriptors must match V0 bit-exact (rotation fixture)");
+        }
+    }
+
+    // 6.3 Count 0 hợp lệ: trả 0 ms, không ghi output
+    {
+        Descriptor* d_desc = nullptr;
+        CHECK_CUDA(cudaMalloc(&d_desc, sizeof(Descriptor)));
+        CHECK_CUDA(cudaMemset(d_desc, 0xAB, sizeof(Descriptor)));
+        float ms = stage3_orb_descriptors_gpu(nullptr, nullptr, 0, d_desc, 64, 64);
+        Descriptor out;
+        CHECK_CUDA(cudaMemcpy(&out, d_desc, sizeof(Descriptor), cudaMemcpyDeviceToHost));
+        CHECK_CUDA(cudaFree(d_desc));
+        TEST_ASSERT(ms == 0.0f, "n_kp=0 must return 0 ms");
+        TEST_ASSERT(out.words[0] == 0xABABABABu && out.words[7] == 0xABABABABu,
+                    "n_kp=0 must not write output");
+        std::cout << "  -> 6.3 n_kp=0: PASS\n";
+    }
+
+    // 6.4 Tham số sai -> -1
+    {
+        TEST_ASSERT(stage3_orb_descriptors_gpu(nullptr, nullptr, -1, nullptr, 64, 64) < 0.0f,
+                    "n_kp<0 must fail");
+        TEST_ASSERT(stage3_orb_descriptors_gpu(nullptr, nullptr, MAX_DESCRIPTORS + 1, nullptr, 64, 64) < 0.0f,
+                    "n_kp>MAX_DESCRIPTORS must fail");
+        TEST_ASSERT(stage3_orb_descriptors_gpu(nullptr, nullptr, 5, nullptr, 64, 64) < 0.0f,
+                    "null pointers with n_kp>0 must fail");
+        std::cout << "  -> 6.4 invalid args: PASS\n";
+    }
+
+    // 6.5 Chuỗi thật S1 -> S2 -> S3 trên CudaWorkspace 1280x720, lặp 2 lần (tất định)
+    {
+        const int w = 1280, h = 720;
+        const size_t N = (size_t)w * h;
+        std::vector<float> tex = make_block_texture(w, h, 2026u);
+        std::vector<uchar4> rgb(N);
+        for (size_t i = 0; i < N; i++) {
+            uint8_t v = static_cast<uint8_t>(tex[i]);
+            rgb[i] = make_uchar4(v, static_cast<uint8_t>(255 - v), static_cast<uint8_t>(v / 2), 255);
+        }
+        CudaWorkspace ws;
+        ws.allocate(w, h);
+        std::vector<Descriptor> first;
+        for (int run = 0; run < 2; run++) {
+            ws.reset_counters();
+            CHECK_CUDA(cudaMemcpy(ws.d_imgA, rgb.data(), N * sizeof(uchar4), cudaMemcpyHostToDevice));
+            TEST_ASSERT(stage1_preprocess_gpu(ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h) >= 0.0f, "S1 must succeed");
+            TEST_ASSERT(stage2_fast_nms_topk_gpu(ws.d_blurA, ws.d_respA, ws.d_candA, ws.d_ncandA,
+                                                 ws.d_kpA, ws.d_nkpA, ws.d_sort_keysA, ws.d_sort_valsA,
+                                                 ws.d_sort_tmp, ws.sort_tmp_bytes, w, h, DEFAULT_TOP_K) >= 0.0f,
+                        "S2 must succeed");
+            int nkp = 0;
+            CHECK_CUDA(cudaMemcpy(&nkp, ws.d_nkpA, sizeof(int), cudaMemcpyDeviceToHost));
+            TEST_ASSERT(nkp > 0 && nkp <= DEFAULT_TOP_K, "S2 must produce keypoints in (0, K]");
+            TEST_ASSERT(stage3_orb_descriptors_gpu(ws.d_blurA, ws.d_kpA, nkp, ws.d_descA, w, h) >= 0.0f,
+                        "S3 must succeed on S2 output");
+
+            std::vector<Descriptor> gpu(nkp);
+            std::vector<Keypoint> kps(nkp);
+            std::vector<float> blur(N);
+            CHECK_CUDA(cudaMemcpy(gpu.data(), ws.d_descA, nkp * sizeof(Descriptor), cudaMemcpyDeviceToHost));
+            CHECK_CUDA(cudaMemcpy(kps.data(), ws.d_kpA, nkp * sizeof(Keypoint), cudaMemcpyDeviceToHost));
+            CHECK_CUDA(cudaMemcpy(blur.data(), ws.d_blurA, N * sizeof(float), cudaMemcpyDeviceToHost));
+
+            if (run == 0) {
+                TEST_ASSERT(s3_compare_gpu_cpu(blur, w, h, kps, "6.5 S1->S2->S3 1280x720") == 0,
+                            "Stage 3 on real S2 output must match V0 bit-exact");
+                first = gpu;
+            } else {
+                bool same = static_cast<int>(first.size()) == nkp;
+                for (int i = 0; i < nkp && same; i++)
+                    for (int k = 0; k < 8; k++)
+                        if (gpu[i].words[k] != first[i].words[k]) { same = false; break; }
+                TEST_ASSERT(same, "Stage 3 must be deterministic across repeated runs");
+                std::cout << "  -> 6.5 repeated run determinism: PASS\n";
+            }
+        }
+    }
+}
+
+// ============================================================================
 // MAIN RUNNER
 // ============================================================================
 int main() {
@@ -780,6 +974,7 @@ int main() {
     test_stage1_cuda_correctness();
     test_ransac_sampling_production_path();
     test_stage5_cuda_correctness();
+    test_stage3_cuda_correctness();
 
     std::cout << "==============================================================================\n";
     std::cout << "[THONG_HANDOFF_READY] Tất cả unit tests cho phần việc của Thông (S1, S5, WS, Bounds) đã PASS!\n";

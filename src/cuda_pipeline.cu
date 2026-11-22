@@ -5,7 +5,8 @@
 // Phụ trách & Trưởng nhóm: Pham Minh Thong (23120364)
 //   - CudaWorkspace RAII, điều phối viên run_v1_basic_cuda, H2D/D2H
 //   - Tích hợp Stage 1 (Preprocess GPU) và Stage 5 (RANSAC DLT GPU)
-//   - Stubs CPU cho Stage 3-6 để kiểm tra tích hợp trong lúc bàn giao
+//   - Stubs CPU cho Stage 4 và 6 để kiểm tra tích hợp trong lúc bàn giao
+//   - Tích hợp Stage 3 GPU + debug bridge descriptor cho S4 stub: Nguyen Le Tan Tien
 // Phụ trách Stage 2 & 3: Nguyen Le Tan Tien (23120369)
 // Phụ trách Stage 4 & 6: Dao Quoc Tuan (23120392)
 // External sources: NVIDIA CUDA Best Practices Guide (developer.nvidia.com);
@@ -455,7 +456,7 @@ static StageMetric make_timing_entry(const std::vector<float>& runs) {
 PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs) {
     PipelineResult result;
     result.version_str = "V1";
-    result.optimization_str = "V1 Hybrid Scaffold (S1+S2+S5 GPU, S3+S4+S6 CPU Stub - NOT Full V1 Benchmark)";
+    result.optimization_str = "V1 Hybrid Scaffold (S1+S2+S3+S5 GPU, S4+S6 CPU Stub - NOT Full V1 Benchmark)";
     result.runs = runs;
     result.warmups = 1;
     result.image_width = imgA.w;
@@ -559,38 +560,35 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             return false;
         }
 
-        // ---- D2H: Lấy kết quả Stage 2 về host cho CPU stub Stage 3 ----
+        // ---- Control copy: chỉ lấy count nA/nB (scalar) về host (Plan v4 Mục 17.4) ----
         CpuTimer ctrl_timer;
         ctrl_timer.Start();
 
         int nkpA = 0, nkpB = 0;
         CHECK_CUDA(cudaMemcpy(&nkpA, ws.d_nkpA, sizeof(int), cudaMemcpyDeviceToHost));
         CHECK_CUDA(cudaMemcpy(&nkpB, ws.d_nkpB, sizeof(int), cudaMemcpyDeviceToHost));
-
-        std::vector<Keypoint> h_kpA(nkpA), h_kpB(nkpB);
-        if (nkpA > 0) CHECK_CUDA(cudaMemcpy(h_kpA.data(), ws.d_kpA, nkpA * sizeof(Keypoint), cudaMemcpyDeviceToHost));
-        if (nkpB > 0) CHECK_CUDA(cudaMemcpy(h_kpB.data(), ws.d_kpB, nkpB * sizeof(Keypoint), cudaMemcpyDeviceToHost));
-
-        GrayImage blurA_host(w, h);
-        GrayImage blurB_host(w, h);
-        CHECK_CUDA(cudaMemcpy(blurA_host.data, ws.d_blurA, N * sizeof(float), cudaMemcpyDeviceToHost));
-        CHECK_CUDA(cudaMemcpy(blurB_host.data, ws.d_blurB, N * sizeof(float), cudaMemcpyDeviceToHost));
         float t_ctrl_s2_s3 = ctrl_timer.Stop();
 
         // ================================================================
-        // Stage 3: ORB Descriptor — CPU STUB
-        // TODO(Tiến): Thay bằng stage3_orb_descriptors_gpu()
+        // Stage 3: ORB Descriptor — GPU (Tiến phụ trách, cuda_stage3_orb.cu)
+        // Input: ws.d_blurX + ws.d_kpX từ S2; output: ws.d_descX cùng index keypoint.
         // ================================================================
-        float t_s3 = 0.0f;
-        std::vector<Descriptor> descA, descB;
-        {
-            CpuTimer s3_timer;
-            s3_timer.Start();
-            descA = stage3_orb_descriptors_cpu(blurA_host, h_kpA, t_s3);
-            float dummy3b = 0.0f;
-            descB = stage3_orb_descriptors_cpu(blurB_host, h_kpB, dummy3b);
-            t_s3  = s3_timer.Stop();
+        float t_s3A = stage3_orb_descriptors_gpu(ws.d_blurA, ws.d_kpA, nkpA, ws.d_descA, w, h);
+        float t_s3B = stage3_orb_descriptors_gpu(ws.d_blurB, ws.d_kpB, nkpB, ws.d_descB, w, h);
+        if (t_s3A < 0.0f || t_s3B < 0.0f) {
+            diag.status  = PipelineStatus::FAILURE;
+            diag.warning = "GPU Stage 3 execution failed (invalid keypoint count or kernel error)";
+            return false;
         }
+        float t_s3 = t_s3A + t_s3B;
+
+        // [DEBUG BRIDGE: S3 GPU -> S4 CPU stub (giai đoạn chuyển tiếp, tien/README.md Mục 3)]
+        // Xóa khi Tuấn thay S4 bằng stage4_matching_gpu(); thời gian tính vào control.
+        std::vector<Descriptor> descA(nkpA), descB(nkpB);
+        ctrl_timer.Start();
+        if (nkpA > 0) CHECK_CUDA(cudaMemcpy(descA.data(), ws.d_descA, nkpA * sizeof(Descriptor), cudaMemcpyDeviceToHost));
+        if (nkpB > 0) CHECK_CUDA(cudaMemcpy(descB.data(), ws.d_descB, nkpB * sizeof(Descriptor), cudaMemcpyDeviceToHost));
+        t_ctrl_s2_s3 += ctrl_timer.Stop();
 
         // ================================================================
         // Stage 4: Hamming Matching — CPU STUB
@@ -706,7 +704,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
 
     // ---- Benchmark runs ----
     std::cout << "[V1 Hybrid Scaffold] Bắt đầu " << runs << " benchmark run(s)...\n";
-    std::cout << "  [LƯU Ý ĐỘ TRUNG THỰC]: S1, S2, S5 chạy thuần GPU; S3, S4, S6 là CPU stub phục vụ tích hợp.\n";
+    std::cout << "  [LƯU Ý ĐỘ TRUNG THỰC]: S1, S2, S3, S5 chạy thuần GPU; S4, S6 là CPU stub phục vụ tích hợp.\n";
     PipelineDiagnostics last_diag{};
     Image last_pano;
     bool any_failure = false;
@@ -721,9 +719,9 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             any_failure = true;
             failure_warning = run_diag.warning;
         }
-        std::printf("[V1 Run %d/%d] S1(GPU): %.2f ms | S2(GPU): %.2f ms | S5(GPU): %.2f ms | Status: %s\n",
+        std::printf("[V1 Run %d/%d] S1(GPU): %.2f ms | S2(GPU): %.2f ms | S3(GPU): %.2f ms | S5(GPU): %.2f ms | Status: %s\n",
                     r + 1, runs,
-                    t_s1.back(), t_s2.back(), t_s5.back(),
+                    t_s1.back(), t_s2.back(), t_s3.back(), t_s5.back(),
                     status_to_string(run_diag.status));
     }
 
@@ -750,16 +748,16 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     result.timings.stage5_ransac          = make_timing_entry(t_s5);
     result.timings.stage6_warping_blending = make_timing_entry(t_s6);
 
-    // kernel_total: CHỈ TÍNH THỜI GIAN GPU KERNEL THỰC SỰ (S1 + S2 + S5), KHÔNG CỘNG CPU STUBS
+    // kernel_total: CHỈ TÍNH THỜI GIAN GPU KERNEL THỰC SỰ (S1 + S2 + S3 + S5), KHÔNG CỘNG CPU STUBS
     // Plan v4 Section 20.4: Tính trung thực của đo lường
     std::vector<float> t_gpu_kernels(runs);
     for (int r = 0; r < runs; r++) {
-        t_gpu_kernels[r] = t_s1[r] + t_s2[r] + t_s5[r];
+        t_gpu_kernels[r] = t_s1[r] + t_s2[r] + t_s3[r] + t_s5[r];
     }
     result.timings.kernel_total = make_timing_entry(t_gpu_kernels);
     result.timings.end_to_end   = make_timing_entry(t_e2e);
 
-    std::printf("[V1 GPU Kernels S1+S2+S5] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
+    std::printf("[V1 GPU Kernels S1+S2+S3+S5] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
                 result.timings.kernel_total.avg,
                 result.timings.kernel_total.median,
                 result.timings.kernel_total.min);
@@ -770,6 +768,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     if (result.timings.end_to_end.avg > 0.0f) {
         float par = result.timings.stage1_preprocess.avg
                   + result.timings.stage2_fast_nms_topk.avg
+                  + result.timings.stage3_orb_descriptor.avg
                   + result.timings.stage5_ransac.avg;
         result.amdahl_parallel_fraction = par / result.timings.end_to_end.avg;
         float seq_frac = 1.0f - result.amdahl_parallel_fraction;
