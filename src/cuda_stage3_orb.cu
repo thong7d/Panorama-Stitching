@@ -2,7 +2,8 @@
 // CSC14120 - Lập trình song song
 // Đồ án: Ghép ảnh Panorama
 // Module: Stage 3 CUDA Kernel — ORB Descriptor 256-bit (Oriented BRIEF), V1
-// Phụ trách: Nguyen Le Tan Tien (23120369)
+// Phụ trách & Tác giả chính: Nguyen Le Tan Tien (23120369)
+// Nhóm tác giả: Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369), Dao Quoc Tuan (23120392)
 // External sources: Bảng 256 cặp kiểm tra là OpenCV bit_pattern_31_
 //   (modules/features2d/src/orb.cpp, BSD-3-Clause), dùng lại qua mảng host
 //   ORB_PATTERN_PAIRS của V0 (xem THIRD_PARTY_NOTICES.md). Thuật toán theo

@@ -121,7 +121,7 @@ compute-sanitizer --tool memcheck ./stitch \
 - [x] Không có dynamic allocation trong vòng lặp (CUB scratch dùng buffer tĩnh `ws.d_sort_tmp`).
 - [x] CudaWorkspace có move constructor/assignment `noexcept` và idempotent `free_all()`.
 - [x] Pano capacity mở rộng an toàn $8N$ ($7,372,800\text{ px}$ cho 720p), hỗ trợ mọi fixture hình học hợp lệ.
-- [ ] **Việc Tiến cần làm:** Tạo `src/cuda_stage3_orb.cu`, triển khai `stage3_orb_descriptors_gpu`.
-- [ ] **Việc Tiến cần làm:** Đảm bảo công thức làm tròn $\text{clamp}(\text{round}(kp + \text{rot}))$, kiểm thử fixture half-integer âm và góc xoay.
-- [ ] **Việc Tiến cần làm:** So sánh descriptor bit-by-bit (256 bits) với V0 CPU stub trên cùng tập keypoints.
-- [ ] **Reviewer:** PENDING (Thông & Tuấn sẽ review khi Tiến nộp PR).
+- [x] **Việc Tiến đã làm (nhánh `tien` commit `74a85c7`):** Tạo `src/cuda_stage3_orb.cu`, triển khai `stage3_orb_descriptors_gpu`.
+- [x] **Việc Tiến đã làm:** Đảm bảo công thức làm tròn $\text{clamp}(\text{round}(kp + \text{rot}))$, kiểm thử fixture half-integer âm và góc xoay.
+- [x] **Việc Tiến đã làm:** So sánh descriptor bit-by-bit (256 bits) với V0 CPU trên cùng tập keypoints.
+- [ ] **Reviewer:** Thông đã tích hợp vào `main` và chạy kiểm thử GPU; chờ Tuấn review chéo interface/tests theo Mục 18.5.

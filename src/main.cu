@@ -33,7 +33,7 @@
 constexpr int EXIT_CLI_ERROR = 2;
 constexpr int EXIT_PIPELINE_ERROR = 3;
 constexpr int EXIT_IO_ERROR = 4;
-constexpr int EXIT_CUDA_ERR = 5;
+[[maybe_unused]] constexpr int EXIT_CUDA_ERR = 5;
 
 void print_usage(const char* prog) {
     std::cout << "Hướng dẫn sử dụng: " << prog << " <anh_trai> <anh_phai> <anh_dau_ra> --version <0|1|2|3|4|5> [--runs N] [--metrics-json <duong_dan>]\n";
@@ -129,8 +129,8 @@ int main(int argc, char** argv) {
         result.device_name = device_name;
 #if defined(__CUDACC__) || defined(__CUDA_RUNTIME_H__)
     } else if (version == 1) {
-        // V1: Basic CUDA Scaffold (Phase C, Plan v4 Mục 18)
-        // Stage 1 & 5 GPU: Phạm Minh Thông (23120364) — ĐÃ HOÀN TẤT
+        // V1: Basic CUDA — Toàn bộ 6 stage chạy thuần trên GPU (Phase C, Plan v4 Mục 18)
+        // Stage 1 & 5 GPU + Workspace/Dispatcher: Phạm Minh Thông (23120364)
         // Stage 2 & 3 GPU: Nguyễn Lê Tấn Tiến (23120369)
         // Stage 4 & 6 GPU: Đào Quốc Tuấn (23120392)
         result = run_v1_basic_cuda(imgA, imgB, runs);

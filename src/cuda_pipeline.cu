@@ -3,10 +3,9 @@
 // Đồ án: Ghép ảnh Panorama
 // Module: CudaWorkspace Implementation + V1 Pipeline Orchestrator (Phase C)
 // Phụ trách & Trưởng nhóm: Pham Minh Thong (23120364)
-//   - CudaWorkspace RAII, điều phối viên run_v1_basic_cuda, H2D/D2H
-//   - Tích hợp Stage 1 (Preprocess GPU) và Stage 5 (RANSAC DLT GPU)
-//   - Stubs CPU cho Stage 4 và 6 để kiểm tra tích hợp trong lúc bàn giao
-//   - Tích hợp Stage 3 GPU + debug bridge descriptor cho S4 stub: Nguyen Le Tan Tien
+//   - CudaWorkspace RAII, điều phối viên run_v1_basic_cuda, H2D/D2H, CanvasBounds
+//   - Tích hợp toàn diện 6 stage thuần GPU (không còn CPU stub / debug bridge)
+//   - Stage 1 (Preprocess GPU) và Stage 5 (RANSAC DLT + Fallback GPU)
 // Phụ trách Stage 2 & 3: Nguyen Le Tan Tien (23120369)
 // Phụ trách Stage 4 & 6: Dao Quoc Tuan (23120392)
 // External sources: NVIDIA CUDA Best Practices Guide (developer.nvidia.com);
@@ -451,12 +450,12 @@ static StageMetric make_timing_entry(const std::vector<float>& runs) {
 }
 
 // ============================================================================
-// run_v1_basic_cuda — Điều phối viên V1 Pipeline (Scaffold Hybrid)
+// run_v1_basic_cuda — Điều phối viên V1 Basic CUDA (Đầy đủ 6 Stage trên GPU)
 // ============================================================================
 PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs) {
     PipelineResult result;
     result.version_str = "V1";
-    result.optimization_str = "V1 Hybrid Scaffold (S1+S2+S3+S5 GPU, S4+S6 CPU Stub - NOT Full V1 Benchmark)";
+    result.optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
     result.runs = runs;
     result.warmups = 1;
     result.image_width = imgA.w;
@@ -502,8 +501,8 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     }
 
     // ============================================================
-    // Lambda: thực thi một lần đầy đủ pipeline và điền timing vào
-    // các vector tương ứng. Dùng cho cả warm-up và benchmark runs.
+    // Lambda: thực thi một lần đầy đủ 6 stage trên GPU và điền timing
+    // vào các vector tương ứng. Dùng cho cả warm-up và benchmark runs.
     // ============================================================
     auto run_once = [&](
         std::vector<float>& t_h2d_runs,
@@ -525,19 +524,19 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
         CpuTimer e2e_timer;
         e2e_timer.Start();
 
-        // ---- H2D: Copy ảnh lên GPU ----
+        // ---- H2D: Copy ảnh đầu vào lên GPU ----
         GpuTimer h2d_timer;
         h2d_timer.Start();
         CHECK_CUDA(cudaMemcpy(ws.d_imgA, imgA.data, N * sizeof(uchar4), cudaMemcpyHostToDevice));
         CHECK_CUDA(cudaMemcpy(ws.d_imgB, imgB.data, N * sizeof(uchar4), cudaMemcpyHostToDevice));
         float t_h2d = h2d_timer.Stop();
 
-        // ---- Stage 1: Grayscale + Gaussian Blur (GPU) ----
+        // ---- Stage 1: Grayscale + Gaussian Blur 5×5 (GPU — Thông) ----
         float t_s1A = stage1_preprocess_gpu(ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h);
         float t_s1B = stage1_preprocess_gpu(ws.d_imgB, ws.d_grayB, ws.d_blurB, w, h);
         float t_s1  = t_s1A + t_s1B;
 
-        // ---- Stage 2: FAST-9 + NMS + Top-K (GPU) ----
+        // ---- Stage 2: FAST-9 + NMS + Top-K (GPU — Thông khởi tạo / Tiến quản lý) ----
         float t_s2A = stage2_fast_nms_topk_gpu(
             ws.d_blurA, ws.d_respA,
             ws.d_candA, ws.d_ncandA,
@@ -554,88 +553,75 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             w, h, DEFAULT_TOP_K);
         float t_s2 = t_s2A + t_s2B;
 
-        if (t_s1 < 0.0f || t_s2A < 0.0f || t_s2B < 0.0f) {
+        if (t_s1A < 0.0f || t_s1B < 0.0f || t_s2A < 0.0f || t_s2B < 0.0f) {
+            out_pano.free();
             diag.status  = PipelineStatus::FAILURE;
             diag.warning = "GPU Stage 1 or Stage 2 execution failed (kernel error or scratch overflow)";
             return false;
         }
 
-        // ---- Control copy: chỉ lấy count nA/nB (scalar) về host (Plan v4 Mục 17.4) ----
+        // ---- Control copy 1: chỉ lấy scalar count nA/nB (8 bytes D2H, Plan v4 Mục 17.4) ----
         CpuTimer ctrl_timer;
         ctrl_timer.Start();
-
         int nkpA = 0, nkpB = 0;
         CHECK_CUDA(cudaMemcpy(&nkpA, ws.d_nkpA, sizeof(int), cudaMemcpyDeviceToHost));
         CHECK_CUDA(cudaMemcpy(&nkpB, ws.d_nkpB, sizeof(int), cudaMemcpyDeviceToHost));
-        float t_ctrl_s2_s3 = ctrl_timer.Stop();
+        float t_ctrl = ctrl_timer.Stop();
 
-        // ================================================================
-        // Stage 3: ORB Descriptor — GPU (Tiến phụ trách, cuda_stage3_orb.cu)
-        // Input: ws.d_blurX + ws.d_kpX từ S2; output: ws.d_descX cùng index keypoint.
-        // ================================================================
+        // ---- Stage 3: ORB Descriptor 256-bit (GPU — Tiến) ----
         float t_s3A = stage3_orb_descriptors_gpu(ws.d_blurA, ws.d_kpA, nkpA, ws.d_descA, w, h);
         float t_s3B = stage3_orb_descriptors_gpu(ws.d_blurB, ws.d_kpB, nkpB, ws.d_descB, w, h);
         if (t_s3A < 0.0f || t_s3B < 0.0f) {
+            out_pano.free();
             diag.status  = PipelineStatus::FAILURE;
             diag.warning = "GPU Stage 3 execution failed (invalid keypoint count or kernel error)";
             return false;
         }
         float t_s3 = t_s3A + t_s3B;
 
-        // [DEBUG BRIDGE: S3 GPU -> S4 CPU stub (giai đoạn chuyển tiếp, tien/README.md Mục 3)]
-        // Xóa khi Tuấn thay S4 bằng stage4_matching_gpu(); thời gian tính vào control.
-        std::vector<Descriptor> descA(nkpA), descB(nkpB);
-        ctrl_timer.Start();
-        if (nkpA > 0) CHECK_CUDA(cudaMemcpy(descA.data(), ws.d_descA, nkpA * sizeof(Descriptor), cudaMemcpyDeviceToHost));
-        if (nkpB > 0) CHECK_CUDA(cudaMemcpy(descB.data(), ws.d_descB, nkpB * sizeof(Descriptor), cudaMemcpyDeviceToHost));
-        t_ctrl_s2_s3 += ctrl_timer.Stop();
-
-        // ================================================================
-        // Stage 4: Hamming Matching — CPU STUB
-        // TODO(Tuấn): Thay bằng stage4_matching_gpu()
-        // ================================================================
-        float t_s4 = 0.0f;
-        std::vector<Match> matches;
-        {
-            matches = stage4_matching_cpu(descA, descB, t_s4);
+        // ---- Stage 4: Hamming Matching + Lowe's Ratio (GPU — Tuấn) ----
+        // Nhận trực tiếp ws.d_descA/B trên device, không qua bất kỳ cầu nối host nào.
+        float t_s4 = stage4_matching_gpu(
+            ws.d_descA, nkpA,
+            ws.d_descB, nkpB,
+            ws.d_matches, ws.d_nmatches,
+            RATIO_THRESH);
+        if (t_s4 < 0.0f) {
+            out_pano.free();
+            diag.status  = PipelineStatus::FAILURE;
+            diag.warning = "GPU Stage 4 execution failed (invalid descriptor count or kernel error)";
+            return false;
         }
 
-        // ================================================================
-        // Stage 5: RANSAC Homography — GPU (Thông phụ trách - Plan v4 Mục 18.2)
-        // ================================================================
+        // ---- Control copy 2: lấy scalar n_matches (4 bytes D2H) ----
+        ctrl_timer.Start();
+        int n_matches = 0;
+        CHECK_CUDA(cudaMemcpy(&n_matches, ws.d_nmatches, sizeof(int), cudaMemcpyDeviceToHost));
+        t_ctrl += ctrl_timer.Stop();
+
+        // ---- Stage 5: RANSAC Homography + Refit + Fallback (GPU — Thông) ----
+        // ws.d_matches và ws.d_kpA/B đã nằm sẵn trên GPU.
         float t_s5 = 0.0f;
         Homography best_H{};
         int inliers = 0;
-        bool homo_ok = false;
-        {
-            ctrl_timer.Start();
-            int n_matches = static_cast<int>(matches.size());
-            if (n_matches > 0) {
-                CHECK_CUDA(cudaMemcpy(ws.d_matches, matches.data(), n_matches * sizeof(Match), cudaMemcpyHostToDevice));
-            }
-            CHECK_CUDA(cudaMemcpy(ws.d_nmatches, &n_matches, sizeof(int), cudaMemcpyHostToDevice));
-            float t_ctrl_s4_s5 = ctrl_timer.Stop();
-            t_ctrl_s2_s3 += t_ctrl_s4_s5;
-
-            homo_ok = stage5_ransac_gpu(
-                ws.d_matches, n_matches, ws.d_kpA, ws.d_kpB,
-                ws, w, h, best_H, inliers, t_s5);
-        }
+        bool homo_ok = stage5_ransac_gpu(
+            ws.d_matches, n_matches, ws.d_kpA, ws.d_kpB,
+            ws, w, h, best_H, inliers, t_s5);
 
         // Điền diagnostics và đánh giá trạng thái đúng chuẩn V0 (Plan v4 Section 18.2)
         diag.keypoints_a  = nkpA;
         diag.keypoints_b  = nkpB;
-        diag.matches      = static_cast<int>(matches.size());
+        diag.matches      = n_matches;
         diag.inliers      = inliers;
-        diag.inlier_ratio = (matches.size() > 0)
-                            ? static_cast<float>(inliers) / matches.size()
+        diag.inlier_ratio = (n_matches > 0)
+                            ? static_cast<float>(inliers) / static_cast<float>(n_matches)
                             : 0.0f;
         diag.H = best_H;
 
         if (!homo_ok || inliers < 4) {
             diag.status  = PipelineStatus::FAILURE;
             diag.warning = "RANSAC failed: less than 4 inliers or singular system";
-        } else if (inliers < std::max(12, static_cast<int>(0.15f * matches.size()))) {
+        } else if (inliers < std::max(12, static_cast<int>(0.15f * n_matches))) {
             diag.status  = PipelineStatus::LOW_CONFIDENCE;
             diag.warning = best_H.used_translation_fallback
                 ? "Unstable homography rejected; translation fallback has low consensus"
@@ -648,32 +634,47 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             diag.warning = "None";
         }
 
-        // ================================================================
-        // Stage 6: Warp + Blend (CPU STUB trong bản scaffold)
-        // Kiểm tra hợp lệ hình học của Canvas Bounds trước khi warp
-        // ================================================================
-        float t_s6 = 0.0f;
-        bool warp_ok = false;
+        // ---- Stage 6: Inverse Warping + Feathering Blend (GPU — Tuấn) ----
+        float t_s6  = 0.0f;
+        float t_d2h = 0.0f;
         if (diag.status != PipelineStatus::FAILURE) {
+            ctrl_timer.Start();
             CanvasBounds bounds = compute_canvas_bounds(w, h, w, h, best_H);
+            t_ctrl += ctrl_timer.Stop();
+
             if (!bounds.is_valid) {
+                out_pano.free();
                 diag.status  = PipelineStatus::FAILURE;
                 diag.warning = "Canvas bounds validation failed: exceeds safety threshold or singular projection";
             } else if (bounds.total_pixels > ws.pano_capacity) {
+                out_pano.free();
                 diag.status  = PipelineStatus::FAILURE;
                 diag.warning = "Canvas bounds validation failed: total pixels exceed preallocated workspace capacity";
             } else {
-                // [STUB] Gọi V0 CPU warp+blend
-                out_pano = stage6_warp_blend_cpu(imgA, imgB, best_H, warp_ok, t_s6);
-                if (!warp_ok) {
+                t_s6 = stage6_warp_blend_gpu(
+                    ws.d_imgA, ws.d_imgB, w, h, best_H, bounds, ws.d_pano, ws.d_pano_mask);
+
+                if (t_s6 < 0.0f) {
+                    out_pano.free();
                     diag.status  = PipelineStatus::FAILURE;
-                    diag.warning = "Warping and blending failed: invalid canvas or interpolation error";
+                    diag.warning = "Warping and blending failed on GPU";
+                } else {
+                    // Chỉ cấp phát bộ đệm ảnh trên host khi kích thước thay đổi (tránh cấp phát lặp lại mỗi run)
+                    if (out_pano.empty() || out_pano.w != bounds.width || out_pano.h != bounds.height) {
+                        out_pano.allocate(bounds.width, bounds.height);
+                    }
+                    // D2H: Chuyển ảnh panorama từ GPU về host
+                    GpuTimer d2h_timer;
+                    d2h_timer.Start();
+                    CHECK_CUDA(cudaMemcpy(out_pano.data, ws.d_pano,
+                                          bounds.total_pixels * sizeof(uchar4),
+                                          cudaMemcpyDeviceToHost));
+                    t_d2h = d2h_timer.Stop();
                 }
             }
+        } else {
+            out_pano.free();
         }
-
-        // D2H: trong bản scaffold hybrid, panorama được tạo bởi CPU stub nên không có D2H thực sự
-        float t_d2h = 0.0f;
 
         float t_e2e = e2e_timer.Stop();
 
@@ -685,7 +686,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             t_s4_runs  .push_back(t_s4);
             t_s5_runs  .push_back(t_s5);
             t_s6_runs  .push_back(t_s6);
-            t_ctrl_runs.push_back(t_ctrl_s2_s3);
+            t_ctrl_runs.push_back(t_ctrl);
             t_d2h_runs .push_back(t_d2h);
             t_e2e_runs .push_back(t_e2e);
         }
@@ -695,18 +696,16 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     // ---- Vectơ lưu raw timing ----
     std::vector<float> t_h2d, t_s1, t_s2, t_s3, t_s4, t_s5, t_s6, t_ctrl, t_d2h, t_e2e;
 
-    // ---- Warm-up: 1 lần đầy đủ, không ghi timing ----
+    // ---- Warm-up: 1 lần đầy đủ, không ghi timing (cấp phát sẵn bộ nhớ host panorama để reuse) ----
     PipelineDiagnostics warmup_diag{};
-    Image warmup_pano;
-    std::cout << "[V1 Hybrid Scaffold] Warm-up run...\n";
+    Image last_pano;
+    std::cout << "[V1 Basic CUDA] Warm-up run...\n";
     run_once(t_h2d, t_s1, t_s2, t_s3, t_s4, t_s5, t_s6, t_ctrl, t_d2h, t_e2e,
-             warmup_pano, warmup_diag, /*record=*/false);
+             last_pano, warmup_diag, /*record=*/false);
 
     // ---- Benchmark runs ----
-    std::cout << "[V1 Hybrid Scaffold] Bắt đầu " << runs << " benchmark run(s)...\n";
-    std::cout << "  [LƯU Ý ĐỘ TRUNG THỰC]: S1, S2, S3, S5 chạy thuần GPU; S4, S6 là CPU stub phục vụ tích hợp.\n";
+    std::cout << "[V1 Basic CUDA] Bắt đầu " << runs << " benchmark run(s) (đầy đủ 6 stage thuần GPU)...\n";
     PipelineDiagnostics last_diag{};
-    Image last_pano;
     bool any_failure = false;
     std::string failure_warning;
 
@@ -719,9 +718,9 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             any_failure = true;
             failure_warning = run_diag.warning;
         }
-        std::printf("[V1 Run %d/%d] S1(GPU): %.2f ms | S2(GPU): %.2f ms | S3(GPU): %.2f ms | S5(GPU): %.2f ms | Status: %s\n",
+        std::printf("[V1 Run %d/%d] S1: %.2f | S2: %.2f | S3: %.2f | S4: %.2f | S5: %.2f | S6: %.2f | D2H: %.2f ms | %s\n",
                     r + 1, runs,
-                    t_s1.back(), t_s2.back(), t_s3.back(), t_s5.back(),
+                    t_s1.back(), t_s2.back(), t_s3.back(), t_s4.back(), t_s5.back(), t_s6.back(), t_d2h.back(),
                     status_to_string(run_diag.status));
     }
 
@@ -741,41 +740,37 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     result.timings.d2h     = d2h_entry;
     result.timings.control = ctrl_entry;
 
-    result.timings.stage1_preprocess      = make_timing_entry(t_s1);
-    result.timings.stage2_fast_nms_topk   = make_timing_entry(t_s2);
-    result.timings.stage3_orb_descriptor  = make_timing_entry(t_s3);
-    result.timings.stage4_matching        = make_timing_entry(t_s4);
-    result.timings.stage5_ransac          = make_timing_entry(t_s5);
+    result.timings.stage1_preprocess       = make_timing_entry(t_s1);
+    result.timings.stage2_fast_nms_topk    = make_timing_entry(t_s2);
+    result.timings.stage3_orb_descriptor   = make_timing_entry(t_s3);
+    result.timings.stage4_matching         = make_timing_entry(t_s4);
+    result.timings.stage5_ransac           = make_timing_entry(t_s5);
     result.timings.stage6_warping_blending = make_timing_entry(t_s6);
 
-    // kernel_total: CHỈ TÍNH THỜI GIAN GPU KERNEL THỰC SỰ (S1 + S2 + S3 + S5), KHÔNG CỘNG CPU STUBS
-    // Plan v4 Section 20.4: Tính trung thực của đo lường
+    // kernel_total: Tổng thời gian compute thực tế của đầy đủ 6 stage trên GPU (Plan v4 Section 20.4)
     std::vector<float> t_gpu_kernels(runs);
     for (int r = 0; r < runs; r++) {
-        t_gpu_kernels[r] = t_s1[r] + t_s2[r] + t_s3[r] + t_s5[r];
+        t_gpu_kernels[r] = t_s1[r] + t_s2[r] + t_s3[r] + t_s4[r] + t_s5[r] + t_s6[r];
     }
     result.timings.kernel_total = make_timing_entry(t_gpu_kernels);
     result.timings.end_to_end   = make_timing_entry(t_e2e);
 
-    std::printf("[V1 GPU Kernels S1+S2+S3+S5] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
+    std::printf("[V1 GPU Kernels S1..S6] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
                 result.timings.kernel_total.avg,
                 result.timings.kernel_total.median,
                 result.timings.kernel_total.min);
-    std::printf("[V1 Scaffold Transfers] H2D: %.3f ms | Control/Bridge: %.3f ms | D2H: %.3f ms\n",
+    std::printf("[V1 Transfers] H2D: %.3f ms | Control: %.3f ms | D2H: %.3f ms\n",
                 h2d_entry.avg, ctrl_entry.avg, d2h_entry.avg);
 
-    // Amdahl analysis cho V1 Scaffold
+    // Tỷ trọng compute GPU trên End-to-End (phục vụ tương thích schema JSON metrics)
     if (result.timings.end_to_end.avg > 0.0f) {
-        float par = result.timings.stage1_preprocess.avg
-                  + result.timings.stage2_fast_nms_topk.avg
-                  + result.timings.stage3_orb_descriptor.avg
-                  + result.timings.stage5_ransac.avg;
-        result.amdahl_parallel_fraction = par / result.timings.end_to_end.avg;
+        float par = result.timings.kernel_total.avg / result.timings.end_to_end.avg;
+        result.amdahl_parallel_fraction = std::min(0.999f, std::max(0.0f, par));
         float seq_frac = 1.0f - result.amdahl_parallel_fraction;
         result.amdahl_max_speedup = (seq_frac > 1e-6f) ? (1.0f / seq_frac) : 999.0f;
     }
 
-    std::cout << "[V1 Scaffold] Hoàn thành. Keypoints A=" << result.diagnostics.keypoints_a
+    std::cout << "[V1 Basic CUDA] Hoàn thành. Keypoints A=" << result.diagnostics.keypoints_a
               << " B=" << result.diagnostics.keypoints_b
               << " Matches=" << result.diagnostics.matches
               << " Inliers=" << result.diagnostics.inliers
