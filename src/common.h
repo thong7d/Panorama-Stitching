@@ -298,6 +298,7 @@ struct PipelineResult {
     int warmups = 1;
     std::string device_name;
     std::string version_str;
+    std::string parent_version_str = "None";
     std::string optimization_str;
     int image_width = 0;
     int image_height = 0;

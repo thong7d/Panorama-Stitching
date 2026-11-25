@@ -1238,7 +1238,7 @@ bool PipelineResult::export_metrics_json(const std::string& json_path) const {
     ofs << "  \"schema_version\": \"4.0\",\n";
     ofs << "  \"timestamp\": \"" << buf << "\",\n";
     ofs << "  \"version\": \"" << version_str << "\",\n";
-    ofs << "  \"parent_version\": \"None\",\n";
+    ofs << "  \"parent_version\": \"" << parent_version_str << "\",\n";
     ofs << "  \"optimization\": \"" << optimization_str << "\",\n";
     ofs << "  \"device_name\": \"" << device_name << "\",\n";
     ofs << "  \"image_width\": " << image_width << ",\n";

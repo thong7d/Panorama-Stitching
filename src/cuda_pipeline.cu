@@ -455,6 +455,7 @@ static StageMetric make_timing_entry(const std::vector<float>& runs) {
 PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs) {
     PipelineResult result;
     result.version_str = "V1";
+    result.parent_version_str = "V0";
     result.optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
     result.runs = runs;
     result.warmups = 1;
