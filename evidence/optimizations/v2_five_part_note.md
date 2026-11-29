@@ -8,22 +8,23 @@ External sources: project_plan.md; notebooks/v1_check.ipynb; notebooks/v2_check.
 
 # V2 — Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)
 
-> **Trạng thái:** đã điền số liệu thật từ session `v2p2-20261129-a` (Colab Tesla T4).
-> **Chờ review G2** và chờ đo lại CV (xem 4.4). Mọi số trong mục 4–5 được trích
-> từ artifact của session này; số V1 ở mục 1 là parent evidence từ `v1_check.ipynb`.
+> **Trạng thái:** số liệu chính thức lấy từ session **`v2p2-20261130-b`** (Colab Tesla T4, chạy từ
+> `git clone` commit `c54def2`) và lần đo lại 10 runs `v2p2-20261130-b-cv10`. **Chờ review G2**;
+> còn một cấu hình CV > 10% cần đo lại (mục 4.4). Số V1 ở mục 1 là parent evidence từ `v1_check.ipynb`.
+> Session `v2p2-20261129-a` (chạy từ zip, không có SHA) giữ làm lịch sử ở mục 4.6.
 
 | Mục | Giá trị |
 |---|---|
 | Version / parent | `V2` / `V1` (`version_manifest.json`) |
 | Owner tối ưu | Phạm Minh Thông (23120364) |
 | Người viết note | Đào Quốc Tuấn (23120392) |
-| Session benchmark | `v2p2-20261129-a` |
-| Source | `source_sha = null` (chạy từ zip không có `.git`); `source_hash = 59dcefee8f0aea0ad5e9f29b3c749b58058112afaebbd1e75541178cd014129e` |
-| data_hash / config_hash | `e433fa1ffc0439477e93bae9a0c8b628e50fb75a2d89ba1e3476d4e54ccd35e8` / `22aeaf277e882bac2925a803c7ffce4d9e8f17ec095523603809706de2c98dc0` |
+| Session chính | `v2p2-20261130-b` (+ `v2p2-20261130-b-cv10` cho `challenging/medium`) |
+| Source | `source_sha = c54def2f438abbff7c088364eb9295e2d7019662`, `source_tree_dirty = false`; `source_hash = 59dcefee8f0aea0ad5e9f29b3c749b58058112afaebbd1e75541178cd014129e` |
+| data_hash / config_hash | `e433fa1ffc0439477e93bae9a0c8b628e50fb75a2d89ba1e3476d4e54ccd35e8` / `1444c9d5c41538358fdd5bf0b07cc7a5fa585c18890f94fd05441f409416dbd4` |
 | GPU / driver / toolchain | Tesla T4 15360 MiB / 580.82.07 / CUDA 13.0 (`cuda_13.0.r13.0`), g++ 13.3.0, Python 3.13 |
 | Flags | `NVCC_FLAGS = -O3 -arch=sm_75 -std=c++17 -Xcompiler -Wall,-Wextra,-Wno-missing-field-initializers` |
-| Lệnh | `python3 scripts/run_v2_p2.py --phase all --session-id v2p2-20261129-a` |
-| Artifact | `evidence/optimizations/v2p2-20261129-a/` (summary.md, aggregate.json/.csv, raw_runs.jsonl, session.json, correctness/); `evidence/profiles/v2p2-20261129-a/` (build/bench/sanitizer/nsys logs, `p2_summary.json`); panorama PNG + log từng lệnh ở `output/final/v2p2-20261129-a/` (không commit) |
+| Lệnh | `git clone --branch feat/tuan-v2-harness …` → `python3 scripts/run_v2_p2.py --phase all --session-id v2p2-20261130-b` → `python3 scripts/benchmark_final.py --versions 0 1 2 --cases challenging --sizes medium --runs 10 --session-id v2p2-20261130-b-cv10` |
+| Artifact | `evidence/optimizations/v2p2-20261130-b/` và `…-b-cv10/` (summary.md, aggregate.json/.csv, raw_runs.jsonl, session.json, correctness/); `evidence/profiles/v2p2-20261130-b/` (build/bench/sanitizer/nsys logs, `p2_summary.json`); panorama PNG + log từng lệnh ở `output/final/` (không commit) |
 
 ---
 
@@ -92,13 +93,13 @@ Data movement: không thêm transfer; control copy giữ như V1.
 
 ## 4. Result — correctness, Avg/Median/Min, speedup
 
-### 4.1 Build, test và sanitizer (`evidence/profiles/v2p2-20261129-a/p2_summary.json`)
+### 4.1 Build, test và sanitizer (`evidence/profiles/v2p2-20261130-b/p2_summary.json`)
 
 | Kiểm tra | Kết quả |
 |---|---|
 | `make cpu` / `make cuda` / `make test_cuda` | exit 0, 0 compiler warning |
-| `make test`, `tests/test_scripts.py` | PASS; test_scripts 11/11, gồm Test 9 negative CLI (7 ca, exit 2) chạy trên binary thật |
-| `./test_cuda` | PASS toàn bộ, gồm V1 E2E và V2 Stage 5 (Test 10); 0 dòng `[SKIP]` |
+| `make test`, `tests/test_scripts.py` | PASS; test_scripts 12/12, gồm Test 9 negative CLI (7 ca, exit 2) trên binary thật |
+| `./test_cuda` | PASS toàn bộ, 0 dòng `[SKIP]`; `kpA 852/852`, `kpB 917/917`, `matches 259/259`, `inliers 253/253`; Test 10.3: grid RMSE V2 vs V0 = vs V1 = 0.000000 px |
 | compute-sanitizer 7/7 | memcheck/racecheck/synccheck trên `test_cuda`, `stitch` V2 small, memcheck `stitch` V2 4K: `0 errors`, `0 bytes leaked in 0 allocations`, `0 hazards` |
 
 ### 4.2 Correctness (`correctness/V2_vs_V0.json`, `scripts/validate_cpu_gpu.py`)
@@ -113,7 +114,7 @@ Data movement: không thêm transfer; control copy giữ như V1.
 | synthetic GT RMSE small/medium/large | ≤ 0.1% đường chéo (1.47 / 2.20 / 4.41 px) | **0.49578 / 0.31865 / 0.23763 px** (= V0 = V1) |
 | Ca LOW_CONFIDENCE | ghi rõ | `site3_custom/large`: inliers 8/15 < 12, ở cả V0, V1, V2 |
 
-Toàn bộ khớp tuyệt đối với mốc chuẩn Mục 25.8.2.
+Toàn bộ khớp tuyệt đối với mốc chuẩn Mục 25.8.2 và với session a.
 
 ### 4.3 Timing (1 warm-up + 5 timed runs, không profiler)
 
@@ -121,91 +122,116 @@ Toàn bộ khớp tuyệt đối với mốc chuẩn Mục 25.8.2.
 
 | Size | Version | S5 avg (ms) | Kernel avg (ms) | E2E avg / median / min (ms) | Speedup vs V0 | Speedup vs parent |
 |---|---|---:|---:|---:|---:|---:|
-| small | V0 | 2.665 | 225.269 | 225.277 / 220.510 / 218.632 | 1.00× | N/A |
-| small | V1 | 3.034 | 5.453 | 9.041 / 9.090 / 8.660 | 24.92× | 24.92× |
-| small | V2 | **1.637** | 4.036 | **7.391** / 7.414 / 7.277 | **30.48×** | **1.22×** |
-| medium | V0 | 2.748 | 397.842 | 397.855 / 399.113 / 381.999 | 1.00× | N/A |
-| medium | V1 | 2.228 | 4.963 | 11.854 / 11.768 / 11.658 | 33.56× | 33.56× |
-| medium | V2 | **1.098** | 3.594 | **10.711** / 10.735 / 10.514 | **37.14×** | **1.11×** |
-| large | V0 | 2.332 | 1178.616 | 1180.644 / 1114.977 / 1098.735 | 1.00× | N/A |
-| large | V1 | 2.441 | 10.412 | 37.969 / 37.887 / 37.840 | 31.09× | 31.09× |
-| large | V2 | **1.278** | 8.107 | **37.094** / 36.587 / 36.278 | **31.83×** | **1.02×** |
+| small | V0 | 2.738 | 233.476 | 233.486 / 233.031 / 222.801 | 1.00× | N/A |
+| small | V1 | 2.826 | 5.103 | 8.458 / 8.340 / 8.275 | 27.61× | 27.61× |
+| small | V2 | **1.478** | 3.699 | **6.959** / 6.901 / 6.840 | **33.55×** | **1.22×** |
+| medium | V0 | 2.771 | 382.107 | 382.121 / 383.089 / 376.777 | 1.00× | N/A |
+| medium | V1 | 2.249 | 5.012 | 11.971 / 11.966 / 11.867 | 31.92× | 31.92× |
+| medium | V2 | **1.169** | 3.812 | **10.971** / 10.973 / 10.773 | **34.83×** | **1.09×** |
+| large | V0 | 2.342 | 1205.028 | 1206.863 / 1120.445 / 1112.650 | 1.00× | N/A |
+| large | V1 | 1.885 | 8.385 | 36.122 / 36.032 / 35.632 | 33.41× | 33.41× |
+| large | V2 | **1.410** | 8.839 | **39.679** / 39.967 / 37.520 | **30.42×** | **0.91×** |
 
 **Trung bình 5 case theo size (cách trình bày Mục 25.8):**
 
 | Size | S5 V1 → V2 (ms) | Kernel V1 → V2 (ms) | H2D + D2H V2 (ms) | E2E V0 / V1 / V2 (ms) | E2E V2 vs V1 | E2E V2 vs V0 |
 |---|---|---|---:|---|---:|---:|
-| small | 2.628 → 1.351 (**1.94×**) | 4.784 → 3.348 (1.43×) | 3.142 | 185.750 / 8.208 / 6.701 | **1.22×** | 27.72× |
-| medium | 3.013 → 1.104 (**2.73×**) | 5.751 → 3.560 (1.62×) | 6.946 | 379.198 / 12.979 / 10.713 | **1.21×** | 35.40× |
-| large | 2.910 → 1.406 (**2.07×**) | 10.278 → 8.887 (1.16×) | 29.237 | 1202.545 / 38.465 / 38.384 | **1.00×** | 31.33× |
+| small | 2.786 → 1.368 (**2.04×**) | 5.016 → 3.395 (1.48×) | 3.139 | 188.696 / 8.534 / 6.747 | **1.26×** | 27.97× |
+| medium | 3.127 → 1.275 (**2.45×**) | 6.115 → 4.055 (1.51×) | 6.977 | 370.996 / 13.614 / 11.239 | **1.21×** | 33.01× |
+| large | 2.831 → 1.524 (**1.86×**) | 10.210 → 9.490 (1.08×) | 30.155 | 1221.180 / 38.100 / 40.003 | **0.95×** | 30.53× |
 
 Speedup S5 và kernel_total là thước đo phụ có nhãn riêng; E2E là thước đo chính theo đề.
 
-### 4.4 Độ ổn định (CV)
+**Kết quả âm ở 4K (giữ nguyên trong report theo Gate G2):** E2E V2 chậm hơn V1 5% (trung bình 5 case,
+40.003 so với 38.100 ms) và 10% ở scene chính (39.679 so với 36.122 ms). Nguyên nhân không nằm ở Stage 5 (S5 vẫn nhanh hơn 1.86×, kernel_total 1.08×) mà ở
+phần copy dữ liệu mà V2 không thay đổi: trung bình 4K, H2D 14.42 → 15.59 ms và D2H 13.25 → 14.56 ms
+(+2.48 ms), lớn hơn toàn bộ phần kernel tiết kiệm được (0.72 ms). Xem phân tích ở mục 5.4.
 
-- V2: CV kernel_sum (S1..S6 từng run) ≤ 3.0% ở cả 15 cấu hình (lớn nhất 3.0% ở `site2_outdoor/large`).
-- **`challenging/medium/V1`: CV kernel_sum = 13.1% > 10%.** Theo Mục 20.5 phải giữ log 5 runs gốc,
-  kiểm tải nền/nhiệt và **đo lại 10 runs cho V0/V1/V2 của cấu hình đó** trong cùng chính sách
-  (`--cases challenging --sizes medium --runs 10`). Trạng thái: **chưa đo lại**.
-- Giới hạn: binary chưa in E2E/H2D từng run và V0 không in per-run, nên CV E2E = N/A
-  (`raw_runs.jsonl` ghi `per_run_available: false` cho V0).
+### 4.4 Độ ổn định (CV) và đo lại
+
+- **`challenging/medium` — đã đo lại 10 runs** (`v2p2-20261130-b-cv10`, vì session a có CV V1 = 13.1%):
+  CV kernel_sum V1 = 1.42%, V2 = 0.80%; correctness PASS. Kết quả 10 runs:
+
+  | Version | E2E avg / median / min (ms) | S5 avg (ms) | vs V0 | vs parent |
+  |---|---:|---:|---:|---:|
+  | V0 | 416.590 / 464.546 / 290.933 | 3.896 | 1.00× | N/A |
+  | V1 | 11.980 / 11.861 / 11.600 | 2.263 | 34.77× | 34.77× |
+  | V2 | 9.910 / 9.948 / 9.416 | 0.878 | 42.04× | 1.21× |
+
+  V0 dao động lớn (min 290.9 ms, median 464.5 ms) nhưng binary không in per-run cho V0 nên không có
+  CV V0; Average vẫn là số chính theo Mục 20.5.
+- **`challenging/small/V1`: CV kernel_sum = 10.2% > 10% ở session b — CHƯA đo lại.** Chỉ run 1 lệch
+  (S2 1.31 ms so với ~0.37 ms ở 4 run còn lại); không tự bỏ outlier. Việc đo lại 10 runs cho
+  V0/V1/V2 của cấu hình này giao cho **Thông** (owner phần V1 theo quyết định nhóm):
+  `python3 scripts/benchmark_final.py --versions 0 1 2 --cases challenging --sizes small --runs 10 --session-id <id>-cv10s`.
+- V2: CV kernel_sum ≤ 2.1% ở cả 15 cấu hình.
+- Giới hạn: binary chưa in E2E/H2D từng run và V0 không in per-run, nên CV E2E = N/A.
 
 ### 4.5 Đối chiếu mốc chuẩn Mục 25.8 (Thông, `notebooks/v2_check.ipynb`)
 
-| Size | S5 V1/V2 — session này (25.8) | E2E V2 vs V1 — session này (25.8) | Cùng xu hướng? |
+| Size | S5 V1/V2 — session b (25.8) | E2E V2 vs V1 — session b (25.8) | Cùng xu hướng? |
 |---|---|---|---|
-| small | 1.94× (1.91×) | 1.22× (1.21×) | Có |
-| medium | 2.73× (2.86×) | 1.21× (1.22×) | Có |
-| large | 2.07× (1.70×) | 1.00× (0.99×) | Có; E2E 4K vẫn ~1× do PCIe |
+| small | 2.04× (1.91×) | 1.26× (1.21×) | Có |
+| medium | 2.45× (2.86×) | 1.21× (1.22×) | Có |
+| large | 1.86× (1.70×) | 0.95× (0.99×) | Có: không có lợi E2E ở 4K; session này thấp hơn do PCIe |
+
+### 4.6 Lịch sử: session `v2p2-20261129-a` (chạy từ zip, không có `source_sha`)
+
+Cùng `source_hash` và `data_hash` với session b. Correctness giống hệt. Trung bình 5 case:
+E2E V2 vs V1 = 1.22× / 1.21× / 1.00× và S5 V1/V2 = 1.94× / 2.73× / 2.07× (small/medium/large).
+Artifact: `evidence/optimizations/v2p2-20261129-a/`, `evidence/profiles/v2p2-20261129-a/`.
+Hai session cho thấy E2E 4K của V2 so với V1 dao động 0.95–1.00× giữa các phiên đo.
 
 ## 5. Analysis — kỳ vọng so với thực tế, giải thích profiler, trade-off
 
-Nguồn: `evidence/profiles/v2p2-20261129-a/nsys/stats-*_cuda_gpu_kern_sum.csv`
+Nguồn: `evidence/profiles/v2p2-20261130-b/nsys/stats-*_cuda_gpu_kern_sum.csv`
 (synthetic, `--runs 1` nên mỗi kernel có 2 lần gọi: warm-up + run 1; số dưới đây là trung bình/lần gọi).
 
 | Kernel Stage 5 (4K) | V1 (ms/lần) | V2 (ms/lần) | Thay đổi |
 |---|---:|---:|---:|
-| refit_and_finalize | 6.027 | 0.298 | **≈ 20.3× nhanh hơn** |
-| generate_samples | 1.185 | 1.323 | **≈ 0.90× (chậm hơn 12%)** |
-| hypotheses_and_inliers | 0.418 | 0.351 | ≈ 1.19× |
+| refit_and_finalize | 5.468 | 0.295 | **≈ 18.5× nhanh hơn** |
+| generate_samples | 1.063 | 1.306 | **≈ 0.81× (chậm hơn 23%)** |
+| hypotheses_and_inliers | 0.375 | 0.345 | ≈ 1.09× |
 
 1. **Kernel refit (đúng kỳ vọng):** song song hóa 256 thread loại bỏ gần hết chi phí lớn nhất của
-   V1 (từ 36.4% GPU kernel time ở V1 4K xuống 2.6% ở V2 4K). Bước khử Gauss 8×8 còn tuần tự trên
+   V1 (từ 36.2% GPU kernel time ở V1 4K xuống 2.6% ở V2 4K). Bước khử Gauss 8×8 còn tuần tự trên
    thread 0 nhưng chỉ ~512 phép tính nên không còn đáng kể.
-2. **Sinh mẫu (không đạt kỳ vọng):** đệm 4 chỉ số trong thanh ghi **không** làm kernel nhanh hơn.
-   Chuỗi LCG 2000×4 vẫn tuần tự trên 1 thread do yêu cầu khớp bit-exact với V0, nên chi phí bị
-   chi phối bởi chuỗi phụ thuộc lệnh, không phải truy cập global. Đây hiện là kernel S5 tốn nhất:
-   11.4% GPU kernel time ở V2 4K và **20.8% ở V2 1080p** (kernel lớn nhất của V2 medium).
-   Đề xuất cho Thông: ghi nhận kết quả âm này trong report, không coi là phần đóng góp speedup.
-3. **Warp-per-hypothesis:** cải thiện nhỏ (~1.19×), đúng như dự đoán vì kernel này chỉ chiếm
+2. **Sinh mẫu (không đạt kỳ vọng, lặp lại ở cả hai session):** đệm 4 chỉ số trong thanh ghi **không**
+   làm kernel nhanh hơn mà còn chậm hơn (0.81× ở session b, 0.90× ở session a). Chuỗi LCG 2000×4 vẫn
+   tuần tự trên 1 thread do yêu cầu khớp bit-exact với V0, nên chi phí bị chi phối bởi chuỗi phụ thuộc
+   lệnh, không phải truy cập global. Đây là kernel S5 tốn nhất: 11.4% GPU kernel time ở V2 4K và
+   **20.9% ở V2 1080p** (kernel lớn nhất của V2 medium). Báo cho Thông; ghi là kết quả âm, không coi
+   là phần đóng góp speedup.
+3. **Warp-per-hypothesis:** cải thiện nhỏ (~1.09×), đúng như dự đoán vì kernel này chỉ chiếm
    2.4–3.5% ở V1.
-4. **E2E vs kernel:** S5 nhanh hơn 1.94–2.73× và kernel_total nhanh hơn 1.16–1.62×, nhưng E2E chỉ
-   nhanh hơn 1.21–1.22× ở 720p/1080p và **1.00× ở 4K**. Ở 4K, H2D + D2H của V2 = 29.24 ms trên
-   38.38 ms E2E (**76.2%**, chủ yếu do D2H panorama), đúng giới hạn Amdahl/PCIe đã nêu ở mục 1.
-   Kết quả 4K không có cải thiện E2E được giữ nguyên trong report (yêu cầu G2).
-5. **Stage không đổi mã (S1–S4, S6):** chênh lệch V1/V2 trung bình ≤ 0.08 ms ở mọi size (ví dụ 4K:
-   S1 2.560 vs 2.569 ms) — là jitter giữa các process, không phải hiệu ứng tối ưu.
+4. **E2E vs kernel:** S5 nhanh hơn 1.86–2.45× và kernel_total nhanh hơn 1.08–1.51×, nhưng E2E chỉ
+   nhanh hơn 1.21–1.26× ở 720p/1080p và **chậm hơn ở 4K (0.95×)**. Ở 4K, H2D + D2H của V2 = 30.16 ms
+   trên 40.00 ms E2E (**75.4%**). Phần copy không đổi mã nhưng dao động khoảng 2.5 ms giữa các process,
+   lớn hơn toàn bộ phần tiết kiệm của S5 ở 4K (~1.3 ms), nên dấu của speedup E2E 4K phụ thuộc vào
+   jitter PCIe của phiên đo. Đây là giới hạn Amdahl/PCIe đã nêu ở mục 1.
+5. **Stage không đổi mã (S1–S4, S6):** chênh lệch V1/V2 trung bình ≤ 0.08 ms ở 720p/1080p và
+   ≤ 0.22 ms ở 4K — là jitter giữa các process, không phải hiệu ứng tối ưu.
 6. **Trade-off:** thêm shared memory/thanh ghi cho từng warp và block 256 thread; cây thu gọn tất
    định đổi thứ tự cộng FP64 so với V0 nhưng H sau khi ép float vẫn trùng V0 (grid RMSE 0.000000 px).
 
 ### 5.1 Hệ quả cho việc chọn V3 (cần cả nhóm quyết định tại G2)
 
-Tỷ trọng stage trên `kernel_total` của V2 (CUDA events, trung bình 5 case — cùng phương pháp đã dùng chọn V2):
+Tỷ trọng stage trên `kernel_total` của V2 (CUDA events, session b, trung bình 5 case — cùng phương pháp đã dùng chọn V2):
 
 | Stage | Medium | Large | Trung bình Med+Large |
 |---|---:|---:|---:|
-| S5 RANSAC | 31.0% | 15.8% | **23.4%** |
-| S2 FAST + NMS + Top-K | 17.6% | 26.8% | **22.2%** |
-| S1 Gray + Gaussian | 14.5% | 28.9% | **21.7%** |
-| S3 ORB | 15.5% | 8.4% | 12.0% |
-| S4 Matching | 15.3% | 8.3% | 11.8% |
-| S6 Warp + blend | 6.2% | 11.8% | 9.0% |
+| S5 RANSAC | 31.4% | 16.1% | **23.8%** |
+| S2 FAST + NMS + Top-K | 17.8% | 27.1% | **22.5%** |
+| S1 Gray + Gaussian | 14.3% | 28.8% | **21.6%** |
+| S4 Matching | 15.5% | 8.2% | 11.9% |
+| S3 ORB | 15.0% | 8.2% | 11.6% |
+| S6 Warp + blend | 5.9% | 11.6% | 8.8% |
 
 - Áp **đúng quy tắc Mục 9 D1** (trung bình Medium/Large) thì S5 vẫn đứng #1, nhưng ba stage đầu
-  chỉ cách nhau 1.7 điểm phần trăm. Phần còn lại của S5 chủ yếu là kernel sinh mẫu tuần tự,
-  bị khóa bởi yêu cầu khớp chuỗi LCG với V0, nên khó tối ưu thêm mà không đổi thuật toán.
+  chỉ cách nhau 2.2 điểm phần trăm (thứ hạng giống session a). Phần còn lại của S5 chủ yếu là kernel
+  sinh mẫu tuần tự, bị khóa bởi yêu cầu khớp chuỗi LCG với V0, nên khó tối ưu thêm mà không đổi thuật toán.
 - Mục 25.5 (chặng 4) đề xuất chọn V3 theo nsys 4K, nơi S1 (gaussian 23.5% + gray 6.6%) và
-  S2 (fast 14.5% + nms 6.5% + sort) dẫn đầu — kết quả session này xác nhận lại thứ hạng 4K đó.
+  S2 (fast 14.5% + nms 6.5% + sort) dẫn đầu — session b xác nhận lại thứ hạng 4K đó.
 - **Đề xuất:** nhóm ghi rõ trong `evidence/reviews/G2.md` là chọn V3 theo tiêu chí nào. Nếu giữ
   đúng Mục 9 D1 thì cần giải thích vì sao không làm tiếp S5. Nếu chọn S1 hoặc S2, ghi lý do:
   S5 còn lại là phần tuần tự bị ràng buộc thuật toán, còn S1/S2 tăng theo độ phân giải. Tie-break
@@ -215,9 +241,10 @@ Tỷ trọng stage trên `kernel_total` của V2 (CUDA events, trung bình 5 cas
 
 ### Checklist review (Gate G2)
 
-- [x] Mọi số liệu lấy từ **một** session (`v2p2-20261129-a`); hash khớp `session.json`.
+- [x] Số liệu chính lấy từ **một** session (`v2p2-20261130-b`) có `source_sha` và hash khớp `session.json`;
+      lần đo lại 10 runs ghi riêng (`…-b-cv10`, `data_hash` chỉ phủ 2 ảnh `challenging/medium`).
 - [x] `correctness/V2_vs_V0.json` có `overall = PASS`; ca LOW_CONFIDENCE được ghi đúng.
 - [x] Benchmark chạy không profiler; nsys/sanitizer có log riêng.
-- [ ] Đo lại 10 runs cho `challenging/medium` (CV V1 13.1%).
-- [ ] Có `source_sha` cho bản source đã đo (chạy lại từ git clone hoặc ghi SHA commit tương ứng `source_hash`).
+- [x] Đo lại 10 runs cho `challenging/medium` (CV V1 13.1% → 1.42%).
+- [ ] Đo lại 10 runs cho `challenging/small` (CV V1 10.2% ở session b) — giao Thông.
 - [ ] Reviewer Thông (biên đo/công thức): ⟨chữ ký/ngày⟩ — Reviewer Tiến (số liệu): ⟨chữ ký/ngày⟩.
