@@ -14,7 +14,6 @@
 #include <iomanip>
 #include <algorithm>
 #include <string>
-#include <cstring>
 
 #include "cuda_pipeline.cuh"
 #include "v0_sequential.h"
@@ -995,8 +994,6 @@ void test_stage4_cuda_correctness() {
     // Test 7.2: Exactly 1 descriptor in B (nB=1, ratio test undefined -> 0 matches)
     {
         std::vector<Descriptor> h_descA(10), h_descB(1);
-        std::memset(h_descA.data(), 0, 10 * sizeof(Descriptor));
-        std::memset(h_descB.data(), 0, 1 * sizeof(Descriptor));
         CHECK_CUDA(cudaMemcpy(ws.d_descA, h_descA.data(), 10 * sizeof(Descriptor), cudaMemcpyHostToDevice));
         CHECK_CUDA(cudaMemcpy(ws.d_descB, h_descB.data(), 1 * sizeof(Descriptor), cudaMemcpyHostToDevice));
 
@@ -1010,8 +1007,6 @@ void test_stage4_cuda_correctness() {
     // Test 7.3: Tied descriptors (best1 == best2 -> reject)
     {
         std::vector<Descriptor> h_descA(1), h_descB(2);
-        std::memset(h_descA.data(), 0, 1 * sizeof(Descriptor));
-        std::memset(h_descB.data(), 0, 2 * sizeof(Descriptor));
         h_descB[0].words[0] = 0x3FF; // 10 bits 1
         h_descB[1].words[0] = 0x3FF; // 10 bits 1
         CHECK_CUDA(cudaMemcpy(ws.d_descA, h_descA.data(), 1 * sizeof(Descriptor), cudaMemcpyHostToDevice));
@@ -1027,8 +1022,6 @@ void test_stage4_cuda_correctness() {
     // Test 7.4: Lowe's ratio test boundary conditions (0.75 threshold)
     {
         std::vector<Descriptor> h_descA(2), h_descB(2);
-        std::memset(h_descA.data(), 0, 2 * sizeof(Descriptor));
-        std::memset(h_descB.data(), 0, 2 * sizeof(Descriptor));
 
         h_descB[0].words[0] = 0x3FFF;  // 14 bits
         h_descB[1].words[0] = 0xFFFFF; // 20 bits
@@ -1053,8 +1046,6 @@ void test_stage4_cuda_correctness() {
     {
         const int N = 100;
         std::vector<Descriptor> h_descA(N), h_descB(N);
-        std::memset(h_descA.data(), 0, N * sizeof(Descriptor));
-        std::memset(h_descB.data(), 0, N * sizeof(Descriptor));
 
         for (int i = 0; i < N; i++) {
             h_descB[i].words[0] = (static_cast<uint32_t>(i) + 1) * 0x11111111u;
@@ -1336,11 +1327,198 @@ void test_full_v1_e2e_vs_v0() {
 }
 
 // ============================================================================
+// TEST SUITE 10: V2 Stage 5 Optimization (Cooperative Warp/Block RANSAC & Refit)
+// Tác giả: Pham Minh Thong (23120364)
+// Kiểm thử: bảng mẫu 2000x4 khớp 100% V0/V1, refit/projective/noisy/fallback/
+// state-isolation, tất định qua nhiều run và E2E run_v2_opt1_cuda vs V0/V1.
+// ============================================================================
+static double compute_grid_rmse_h(const Homography& a, const Homography& b, int w, int h) {
+    double sum_sq = 0.0;
+    int cnt = 0;
+    for (int gy = 0; gy < 10; gy++) {
+        for (int gx = 0; gx < 10; gx++) {
+            double ax = (gx + 0.5) * w / 10.0;
+            double ay = (gy + 0.5) * h / 10.0;
+            double wa = a.h[6] * ax + a.h[7] * ay + a.h[8];
+            double wb = b.h[6] * ax + b.h[7] * ay + b.h[8];
+            double u0 = (a.h[0] * ax + a.h[1] * ay + a.h[2]) / wa;
+            double v0 = (a.h[3] * ax + a.h[4] * ay + a.h[5]) / wa;
+            double u1 = (b.h[0] * ax + b.h[1] * ay + b.h[2]) / wb;
+            double v1 = (b.h[3] * ax + b.h[4] * ay + b.h[5]) / wb;
+            sum_sq += (u1 - u0) * (u1 - u0) + (v1 - v0) * (v1 - v0);
+            cnt++;
+        }
+    }
+    return std::sqrt(sum_sq / cnt);
+}
+
+void test_stage5_v2_and_pipeline_correctness() {
+    std::cout << "[Test 10] Testing V2 Stage 5 (Cooperative Warp/Block RANSAC & Refit)...\n";
+
+    CudaWorkspace ws;
+    ws.allocate(1280, 720);
+
+    // Test 10.1: Bảng mẫu V2 2000x4 khớp 100% V0 CPU
+    {
+        const int test_Ms[] = {4, 20, 259, 2000};
+        std::vector<int> h_gpu(RANSAC_ITERS * 4);
+        for (int M : test_Ms) {
+            CHECK_CUDA(cudaMemset(ws.d_sample_indices, 0xFF, RANSAC_ITERS * 4 * sizeof(int)));
+            kernel_ransac_generate_samples_v2<<<1, 1>>>(ws.d_sample_indices, M, RANSAC_ITERS);
+            CHECK_CUDA(cudaGetLastError());
+            CHECK_CUDA(cudaDeviceSynchronize());
+            CHECK_CUDA(cudaMemcpy(h_gpu.data(), ws.d_sample_indices, RANSAC_ITERS * 4 * sizeof(int), cudaMemcpyDeviceToHost));
+
+            LcgRngCpu rng(42);
+            for (int iter = 0; iter < RANSAC_ITERS; iter++) {
+                int cpu_s[4];
+                for (int i = 0; i < 4; i++) {
+                    bool unique = false;
+                    while (!unique) {
+                        cpu_s[i] = rng.next_int(M);
+                        unique = true;
+                        for (int p = 0; p < i; p++) {
+                            if (cpu_s[i] == cpu_s[p]) { unique = false; break; }
+                        }
+                    }
+                    TEST_ASSERT(h_gpu[iter * 4 + i] == cpu_s[i], "V2 sample table must match V0 LCG sequence");
+                }
+            }
+        }
+        std::cout << "  -> Test 10.1 (V2 2000x4 LCG sample table bit-exact vs V0): PASS\n";
+    }
+
+    // Test 10.2: Projective refit + noisy outliers (khớp V1 <= 1e-3 px) + Fallback + Multi-run determinism
+    {
+        const int w = 1280, h = 720;
+        const int M = 24;
+        std::vector<Keypoint> kpA(M), kpB(M);
+        std::vector<Match> matches(M);
+        LcgRngCpu noise_rng(77);
+        double H_true[9] = {1.05, 0.08, -220.0, -0.05, 0.96, 35.0, 0.00012, -0.00004, 1.0};
+
+        for (int i = 0; i < M; i++) {
+            float xa = 120.0f + (i % 6) * 180.0f;
+            float ya = 100.0f + (i / 6) * 140.0f;
+            kpA[i].x = xa;
+            kpA[i].y = ya;
+            if (i < 18) {
+                double dw = H_true[6] * xa + H_true[7] * ya + H_true[8];
+                float nx = (float)((noise_rng.next_int(11) - 5) * 0.08);
+                float ny = (float)((noise_rng.next_int(11) - 5) * 0.08);
+                kpB[i].x = (float)((H_true[0] * xa + H_true[1] * ya + H_true[2]) / dw) + nx;
+                kpB[i].y = (float)((H_true[3] * xa + H_true[4] * ya + H_true[5]) / dw) + ny;
+            } else {
+                kpB[i].x = xa + 450.0f;
+                kpB[i].y = ya - 250.0f;
+            }
+            matches[i] = Match{i, i, 0};
+        }
+        CHECK_CUDA(cudaMemcpy(ws.d_kpA, kpA.data(), M * sizeof(Keypoint), cudaMemcpyHostToDevice));
+        CHECK_CUDA(cudaMemcpy(ws.d_kpB, kpB.data(), M * sizeof(Keypoint), cudaMemcpyHostToDevice));
+        CHECK_CUDA(cudaMemcpy(ws.d_matches, matches.data(), M * sizeof(Match), cudaMemcpyHostToDevice));
+
+        Homography H_v1{}, H_v2_a{}, H_v2_b{};
+        int inl_v1 = 0, inl_v2_a = 0, inl_v2_b = 0;
+        float t1 = 0.0f, t2a = 0.0f, t2b = 0.0f;
+        bool ok1  = stage5_ransac_gpu   (ws.d_matches, M, ws.d_kpA, ws.d_kpB, ws, w, h, H_v1, inl_v1, t1);
+        bool ok2a = stage5_ransac_v2_gpu(ws.d_matches, M, ws.d_kpA, ws.d_kpB, ws, w, h, H_v2_a, inl_v2_a, t2a);
+        bool ok2b = stage5_ransac_v2_gpu(ws.d_matches, M, ws.d_kpA, ws.d_kpB, ws, w, h, H_v2_b, inl_v2_b, t2b);
+
+        TEST_ASSERT(ok1 && ok2a && ok2b, "Projective noisy fixture must succeed on both V1 and V2");
+        TEST_ASSERT(inl_v2_a == inl_v1 && inl_v2_b == inl_v1, "V2 inlier count must match V1 and be repeatable");
+        double diff_v1_v2 = compute_grid_rmse_h(H_v1, H_v2_a, w, h);
+        TEST_ASSERT(diff_v1_v2 <= 1e-2, "V2 projective refit H must match V1 within 0.01 px");
+        for (int i = 0; i < 9; i++) {
+            TEST_ASSERT(H_v2_a.h[i] == H_v2_b.h[i], "V2 repeated runs must be bit-identical");
+        }
+
+        // Translation fallback với tie-break & upper median khớp 100% V1
+        std::vector<Keypoint> fbA(16), fbB(16);
+        std::vector<Match> fbM(16);
+        for (int i = 0; i < 16; i++) {
+            fbA[i].x = 450.0f + (i % 4) * 50.0f;
+            fbA[i].y = 200.0f + (i / 4) * 40.0f;
+            if (i < 10) {
+                fbB[i].x = fbA[i].x - 360.0f + (float)(i % 5);
+                fbB[i].y = fbA[i].y + 15.0f + (float)(i / 3);
+            } else {
+                // Điểm ép geometry fail (không đồng nhất với d_x=-360) hoặc tạo 3-point projective fail
+                fbB[i].x = fbA[i].x - 360.0f;
+                fbB[i].y = fbA[i].y + 15.0f;
+            }
+            fbM[i] = Match{i, i, 0};
+        }
+        // Tạo ma trận suy biến projective bằng cách đặt 14 điểm thẳng hàng trên trục x nhưng dịch chuyển khác
+        for (int i = 0; i < 16; i++) {
+            fbA[i].y = 300.0f;
+            fbB[i].y = 320.0f + (i % 2) * 0.5f;
+        }
+        CHECK_CUDA(cudaMemcpy(ws.d_kpA, fbA.data(), 16 * sizeof(Keypoint), cudaMemcpyHostToDevice));
+        CHECK_CUDA(cudaMemcpy(ws.d_kpB, fbB.data(), 16 * sizeof(Keypoint), cudaMemcpyHostToDevice));
+        CHECK_CUDA(cudaMemcpy(ws.d_matches, fbM.data(), 16 * sizeof(Match), cudaMemcpyHostToDevice));
+
+        Homography H_fb1{}, H_fb2{};
+        int inl_fb1 = 0, inl_fb2 = 0;
+        bool fb_ok1 = stage5_ransac_gpu   (ws.d_matches, 16, ws.d_kpA, ws.d_kpB, ws, w, h, H_fb1, inl_fb1, t1);
+        bool fb_ok2 = stage5_ransac_v2_gpu(ws.d_matches, 16, ws.d_kpA, ws.d_kpB, ws, w, h, H_fb2, inl_fb2, t2a);
+        TEST_ASSERT(fb_ok1 && fb_ok2, "V2 collinear fallback must succeed like V1");
+        TEST_ASSERT(H_fb2.used_translation_fallback == H_fb1.used_translation_fallback &&
+                    H_fb2.used_translation_fallback, "V2 must trigger translation_fallback");
+        TEST_ASSERT(inl_fb2 == inl_fb1, "V2 fallback inliers must match V1");
+        TEST_ASSERT(std::fabs(H_fb2.h[2] - H_fb1.h[2]) < 1e-5f &&
+                    std::fabs(H_fb2.h[5] - H_fb1.h[5]) < 1e-5f,
+                    "V2 fallback translation median must match V1 exactly");
+
+        // Failure case M=2 -> State Reset
+        Homography H_fail{};
+        int inl_fail = -1;
+        bool ok_fail = stage5_ransac_v2_gpu(ws.d_matches, 2, ws.d_kpA, ws.d_kpB, ws, w, h, H_fail, inl_fail, t2b);
+        TEST_ASSERT(!ok_fail && inl_fail == 0 && !H_fail.is_valid, "V2 with M<4 must fail cleanly");
+        std::cout << "  -> Test 10.2 (V2 Refit/Fallback/Determinism vs V1, grid diff = "
+                  << std::setprecision(6) << diff_v1_v2 << " px): PASS\n";
+    }
+
+    // Test 10.3: Full End-to-End V2 vs V0 & V1 trên synthetic/small + Metadata parent_version & origin
+    {
+        Image imgA, imgB;
+        if (!load_image("dataset/synthetic/left_small.jpg", imgA) ||
+            !load_image("dataset/synthetic/right_small.jpg", imgB)) {
+            std::cout << "  -> [SKIP] dataset/synthetic/*_small.jpg not found in cwd.\n";
+            return;
+        }
+        PipelineResult v0 = run_v0_pipeline(imgA, imgB, 1);
+        PipelineResult v1 = run_v1_basic_cuda(imgA, imgB, 2);
+        PipelineResult v2 = run_v2_opt1_cuda(imgA, imgB, 2);
+
+        TEST_ASSERT(v2.version_str == "V2", "V2 version_str must be V2");
+        TEST_ASSERT(v2.parent_version_str == "V1", "V2 parent_version_str must be V1");
+        TEST_ASSERT(v1.parent_version_str == "V0", "V1 parent_version_str must be V0");
+        TEST_ASSERT(v0.parent_version_str == "None", "V0 parent_version_str must be None");
+        TEST_ASSERT(v2.diagnostics.status == v0.diagnostics.status &&
+                    v2.diagnostics.H.used_translation_fallback == v0.diagnostics.H.used_translation_fallback,
+                    "V2 status & model must match V0");
+        TEST_ASSERT(v2.canvas_origin_x == v0.canvas_origin_x && v2.canvas_origin_y == v0.canvas_origin_y &&
+                    v2.panorama_width == v2.panorama.w && v2.panorama_height == v2.panorama.h,
+                    "V2 canvas origin and dimensions metadata must match V0 and panorama buffer");
+
+        double rmse_v0 = compute_grid_rmse_h(v0.diagnostics.H, v2.diagnostics.H, imgA.w, imgA.h);
+        double rmse_v1 = compute_grid_rmse_h(v1.diagnostics.H, v2.diagnostics.H, imgA.w, imgA.h);
+        TEST_ASSERT(rmse_v0 <= 1.0 && rmse_v1 <= 1.0, "V2 E2E projected-grid RMSE vs V0/V1 must be <= 1.0 px");
+
+        std::cout << "  -> Test 10.3 (V2 E2E synthetic/small: Grid RMSE vs V0="
+                  << std::setprecision(6) << rmse_v0 << " px, vs V1=" << rmse_v1
+                  << " px, S5 V1=" << std::setprecision(3) << v1.timings.stage5_ransac.avg
+                  << " ms -> V2=" << v2.timings.stage5_ransac.avg << " ms): PASS\n";
+    }
+}
+
+// ============================================================================
 // MAIN RUNNER
 // ============================================================================
 int main() {
     std::cout << "==============================================================================\n";
-    std::cout << "     CSC14120 — CUDA VERIFICATION TEST SUITE (FULL V1 BASIC CUDA S1..S6)      \n";
+    std::cout << "     CSC14120 — CUDA VERIFICATION TEST SUITE (V1 & V2 STAGE 5 OPT S1..S6)     \n";
     std::cout << "==============================================================================\n";
 
     test_workspace_lifecycle();
@@ -1352,12 +1530,14 @@ int main() {
     test_stage4_cuda_correctness();
     test_stage6_cuda_correctness();
     test_full_v1_e2e_vs_v0();
+    test_stage5_v2_and_pipeline_correctness();
 
     std::cout << "==============================================================================\n";
     std::cout << "[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!\n";
     std::cout << "[TIEN_STAGE3_READY]   Stage 2 & Stage 3 ORB Descriptors GPU: PASS!\n";
     std::cout << "[TUAN_STAGE4_6_READY] Stage 4 Matching & Stage 6 Warp/Blend GPU: PASS!\n";
     std::cout << "[V1_FULL_CUDA_PASS]   Toàn bộ 6 stage V1 Basic CUDA + E2E vs V0 đã PASS!\n";
+    std::cout << "[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!\n";
     std::cout << "==============================================================================\n";
     return 0;
 }

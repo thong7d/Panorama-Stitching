@@ -129,11 +129,16 @@ int main(int argc, char** argv) {
         result.device_name = device_name;
 #if defined(__CUDACC__) || defined(__CUDA_RUNTIME_H__)
     } else if (version == 1) {
-        // V1: Basic CUDA — Toàn bộ 6 stage chạy thuần trên GPU (Phase C, Plan v4 Mục 18)
+        // V1: Basic CUDA — Toàn bộ 6 stage chạy thuần trên GPU (Phase C, Plan Mục 18)
         // Stage 1 & 5 GPU + Workspace/Dispatcher: Phạm Minh Thông (23120364)
         // Stage 2 & 3 GPU: Nguyễn Lê Tấn Tiến (23120369)
         // Stage 4 & 6 GPU: Đào Quốc Tuấn (23120392)
         result = run_v1_basic_cuda(imgA, imgB, runs);
+        result.device_name = device_name;
+    } else if (version == 2) {
+        // V2: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5, parent V1 — Mục 25)
+        // Owner V2 Stage 5 + Tích hợp: Phạm Minh Thông (23120364)
+        result = run_v2_opt1_cuda(imgA, imgB, runs);
         result.device_name = device_name;
 #endif
     } else {

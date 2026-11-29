@@ -1084,6 +1084,66 @@ static uchar4 sample_bilinear(const Image& img, float x, float y) {
     return make_uchar4(r, g, b, a);
 }
 
+// Helper dùng chung tính canvas origin & dimensions trong frame A cho CPU Stage 6 và metadata JSON
+static bool compute_canvas_bounds_cpu(int wA, int hA, int wB, int hB, const Homography& H,
+                                      int& x_min, int& y_min, int& canvas_w, int& canvas_h) {
+    if (!H.is_valid || !H.check_finite() || wA <= 0 || hA <= 0 || wB <= 0 || hB <= 0) {
+        return false;
+    }
+
+    float invH[9];
+    if (!invert_3x3(H.h, invH)) {
+        return false;
+    }
+
+    const float corners_B[4][2] = {
+        { 0.0f, 0.0f },
+        { static_cast<float>(wB), 0.0f },
+        { 0.0f, static_cast<float>(hB) },
+        { static_cast<float>(wB), static_cast<float>(hB) }
+    };
+
+    float min_x = 0.0f, max_x = static_cast<float>(wA);
+    float min_y = 0.0f, max_y = static_cast<float>(hA);
+
+    for (int i = 0; i < 4; i++) {
+        float bx = corners_B[i][0];
+        float by = corners_B[i][1];
+        float w = invH[6] * bx + invH[7] * by + invH[8];
+        if (std::abs(w) <= 1e-6f) {
+            return false;
+        }
+        float ax = (invH[0] * bx + invH[1] * by + invH[2]) / w;
+        float ay = (invH[3] * bx + invH[4] * by + invH[5]) / w;
+        if (!std::isfinite(ax) || !std::isfinite(ay)) {
+            return false;
+        }
+        min_x = std::min(min_x, ax);
+        max_x = std::max(max_x, ax);
+        min_y = std::min(min_y, ay);
+        max_y = std::max(max_y, ay);
+    }
+
+    x_min = static_cast<int>(std::floor(min_x));
+    const int x_max = static_cast<int>(std::ceil(max_x));
+    y_min = static_cast<int>(std::floor(min_y));
+    const int y_max = static_cast<int>(std::ceil(max_y));
+
+    canvas_w = x_max - x_min;
+    canvas_h = y_max - y_min;
+
+    const int max_allowed_w = wA * 4;
+    const int max_allowed_h = hA * 4;
+    const size_t max_allowed_pixels = static_cast<size_t>(wA * hA) * 16;
+
+    if (canvas_w <= 0 || canvas_h <= 0 ||
+        canvas_w > max_allowed_w || canvas_h > max_allowed_h ||
+        static_cast<size_t>(canvas_w) * canvas_h > max_allowed_pixels) {
+        return false;
+    }
+    return true;
+}
+
 Image stage6_warp_blend_cpu(const Image& imgA, 
                             const Image& imgB, 
                             const Homography& H, 
@@ -1093,67 +1153,15 @@ Image stage6_warp_blend_cpu(const Image& imgA,
     timer.Start();
     out_success = false;
 
-    if (!H.is_valid || !H.check_finite()) {
-        elapsed_ms = timer.Stop();
-        return Image();
-    }
-
-    float invH[9];
-    if (!invert_3x3(H.h, invH)) {
-        elapsed_ms = timer.Stop();
-        return Image();
-    }
-
-    // Các góc của Image B được chiếu về hệ tọa độ Image A bằng invH
-    float corners_B[4][2] = {
-        { 0.0f, 0.0f },
-        { static_cast<float>(imgB.w), 0.0f },
-        { 0.0f, static_cast<float>(imgB.h) },
-        { static_cast<float>(imgB.w), static_cast<float>(imgB.h) }
-    };
-
-    float min_x = 0.0f, max_x = static_cast<float>(imgA.w);
-    float min_y = 0.0f, max_y = static_cast<float>(imgA.h);
-
-    for (int i = 0; i < 4; i++) {
-        float bx = corners_B[i][0];
-        float by = corners_B[i][1];
-        float w = invH[6] * bx + invH[7] * by + invH[8];
-        if (std::abs(w) > 1e-6f) {
-            float ax = (invH[0] * bx + invH[1] * by + invH[2]) / w;
-            float ay = (invH[3] * bx + invH[4] * by + invH[5]) / w;
-            if (!std::isfinite(ax) || !std::isfinite(ay)) {
-                elapsed_ms = timer.Stop();
-                return Image();
-            }
-            min_x = std::min(min_x, ax);
-            max_x = std::max(max_x, ax);
-            min_y = std::min(min_y, ay);
-            max_y = std::max(max_y, ay);
-        } else {
-            elapsed_ms = timer.Stop();
-            return Image();
+    int canvas_x_min = 0, canvas_y_min = 0, canvas_w = 0, canvas_h = 0;
+    if (!compute_canvas_bounds_cpu(imgA.w, imgA.h, imgB.w, imgB.h, H,
+                                   canvas_x_min, canvas_y_min, canvas_w, canvas_h)) {
+        if (canvas_w > imgA.w * 4 || canvas_h > imgA.h * 4 ||
+            (canvas_w > 0 && canvas_h > 0 &&
+             static_cast<size_t>(canvas_w) * canvas_h > static_cast<size_t>(imgA.w * imgA.h) * 16)) {
+            std::cerr << "[Error] Canvas bounds validation failed: " << canvas_w << "x" << canvas_h 
+                      << " exceeds safety threshold!\n";
         }
-    }
-
-    int canvas_x_min = static_cast<int>(std::floor(min_x));
-    int canvas_x_max = static_cast<int>(std::ceil(max_x));
-    int canvas_y_min = static_cast<int>(std::floor(min_y));
-    int canvas_y_max = static_cast<int>(std::ceil(max_y));
-
-    int canvas_w = canvas_x_max - canvas_x_min;
-    int canvas_h = canvas_y_max - canvas_y_min;
-
-    // Validate canvas bounds: Không clamp âm thầm, kiểm tra giới hạn an toàn Plan v4
-    int max_allowed_w = imgA.w * 4;
-    int max_allowed_h = imgA.h * 4;
-    size_t max_allowed_pixels = static_cast<size_t>(imgA.w * imgA.h) * 16;
-
-    if (canvas_w <= 0 || canvas_h <= 0 ||
-        canvas_w > max_allowed_w || canvas_h > max_allowed_h ||
-        static_cast<size_t>(canvas_w) * canvas_h > max_allowed_pixels) {
-        std::cerr << "[Error] Canvas bounds validation failed: " << canvas_w << "x" << canvas_h 
-                  << " exceeds safety threshold!\n";
         elapsed_ms = timer.Stop();
         return Image();
     }
@@ -1243,6 +1251,10 @@ bool PipelineResult::export_metrics_json(const std::string& json_path) const {
     ofs << "  \"device_name\": \"" << device_name << "\",\n";
     ofs << "  \"image_width\": " << image_width << ",\n";
     ofs << "  \"image_height\": " << image_height << ",\n";
+    ofs << "  \"canvas_origin_x\": " << canvas_origin_x << ",\n";
+    ofs << "  \"canvas_origin_y\": " << canvas_origin_y << ",\n";
+    ofs << "  \"panorama_width\": " << panorama_width << ",\n";
+    ofs << "  \"panorama_height\": " << panorama_height << ",\n";
     ofs << "  \"runs\": " << runs << ",\n";
     ofs << "  \"warmups\": " << warmups << ",\n";
     ofs << "  \"amdahl_model\": \"Selected hot stages S1+S2+S6 over median end-to-end\",\n";
@@ -1263,7 +1275,7 @@ bool PipelineResult::export_metrics_json(const std::string& json_path) const {
 
     ofs << "  \"homography_a_to_b\": [";
     for (int i = 0; i < 9; i++) {
-        ofs << std::setprecision(6) << diagnostics.H.h[i] << (i < 8 ? ", " : "");
+        ofs << std::fixed << std::setprecision(9) << diagnostics.H.h[i] << (i < 8 ? ", " : "");
     }
     ofs << "],\n";
 
@@ -1304,6 +1316,7 @@ PipelineResult run_v0_pipeline(const Image& imgA,
     result.runs = runs;
     result.warmups = 1;
     result.version_str = "V0";
+    result.parent_version_str = "None";
     result.optimization_str = "Sequential Baseline (Single-thread C++)";
     result.image_width = imgA.w;
     result.image_height = imgA.h;
@@ -1392,10 +1405,28 @@ PipelineResult run_v0_pipeline(const Image& imgA,
         if (ok_ransac) {
             Image pano = stage6_warp_blend_cpu(imgA, imgB, H, ok_warp, t6);
             if (r == runs - 1 && ok_warp) {
+                int ox = 0, oy = 0, cw = 0, ch = 0;
+                if (compute_canvas_bounds_cpu(imgA.w, imgA.h, imgB.w, imgB.h, H, ox, oy, cw, ch)) {
+                    result.canvas_origin_x = ox;
+                    result.canvas_origin_y = oy;
+                    result.panorama_width  = cw;
+                    result.panorama_height = ch;
+                }
                 result.panorama = std::move(pano);
+            } else if (r == runs - 1) {
+                result.canvas_origin_x = 0;
+                result.canvas_origin_y = 0;
+                result.panorama_width  = 0;
+                result.panorama_height = 0;
             }
         } else {
             t6 = 0.0f;
+            if (r == runs - 1) {
+                result.canvas_origin_x = 0;
+                result.canvas_origin_y = 0;
+                result.panorama_width  = 0;
+                result.panorama_height = 0;
+            }
         }
         t_s6[r] = t6;
 

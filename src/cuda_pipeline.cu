@@ -450,24 +450,30 @@ static StageMetric make_timing_entry(const std::vector<float>& runs) {
 }
 
 // ============================================================================
-// run_v1_basic_cuda — Điều phối viên V1 Basic CUDA (Đầy đủ 6 Stage trên GPU)
+// run_cuda_pipeline_with_config — Điều phối viên dùng chung cho V1 và V2 (Plan Mục 17.4 & 25.3)
+// Bảo toàn hoàn toàn S1–S4 và S6 giữa các version; chỉ chuyển Stage 5 theo config.
 // ============================================================================
-PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs) {
+static PipelineResult run_cuda_pipeline_with_config(
+    const Image& imgA,
+    const Image& imgB,
+    int runs,
+    const CudaPipelineConfig& cfg)
+{
     PipelineResult result;
-    result.version_str = "V1";
-    result.parent_version_str = "V0";
-    result.optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
+    result.version_str = cfg.version_str;
+    result.parent_version_str = cfg.parent_version_str;
+    result.optimization_str = cfg.optimization_str;
     result.runs = runs;
     result.warmups = 1;
     result.image_width = imgA.w;
     result.image_height = imgA.h;
 
-    // Validate kích thước đầu vào và tham số (Plan v4 Mục 18.2)
+    // Validate kích thước đầu vào và tham số (Plan Mục 18.2)
     if (imgA.empty() || imgB.empty() || imgA.data == nullptr || imgB.data == nullptr ||
         imgA.w <= 0 || imgA.h <= 0 || imgB.w <= 0 || imgB.h <= 0 ||
         imgA.w != imgB.w || imgA.h != imgB.h ||
         imgA.w > MAX_IMG_W || imgA.h > MAX_IMG_H || runs <= 0) {
-        std::cerr << "[Lỗi Pipeline V1] Ảnh đầu vào hoặc tham số runs không hợp lệ!\n";
+        std::cerr << "[Lỗi Pipeline " << cfg.version_str << "] Ảnh đầu vào hoặc tham số runs không hợp lệ!\n";
         result.diagnostics.status = PipelineStatus::FAILURE;
         result.diagnostics.warning = "Invalid input dimensions, null image data, or runs <= 0";
         return result;
@@ -495,7 +501,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     result.timings.setup.min    = t_setup;
 
     if (ws.d_imgA == nullptr || ws.pano_capacity == 0) {
-        std::cerr << "[Lỗi Pipeline V1] Cấp phát CudaWorkspace thất bại (không đủ VRAM)!\n";
+        std::cerr << "[Lỗi Pipeline " << cfg.version_str << "] Cấp phát CudaWorkspace thất bại (không đủ VRAM)!\n";
         result.diagnostics.status = PipelineStatus::FAILURE;
         result.diagnostics.warning = "CudaWorkspace allocation failed: insufficient GPU memory";
         return result;
@@ -517,10 +523,18 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
         std::vector<float>& t_d2h_runs,
         std::vector<float>& t_e2e_runs,
         Image& out_pano,
+        int& out_origin_x,
+        int& out_origin_y,
+        int& out_pano_w,
+        int& out_pano_h,
         PipelineDiagnostics& diag,
         bool record
     ) -> bool {
         ws.reset_counters();
+        out_origin_x = 0;
+        out_origin_y = 0;
+        out_pano_w   = 0;
+        out_pano_h   = 0;
 
         CpuTimer e2e_timer;
         e2e_timer.Start();
@@ -561,7 +575,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
             return false;
         }
 
-        // ---- Control copy 1: chỉ lấy scalar count nA/nB (8 bytes D2H, Plan v4 Mục 17.4) ----
+        // ---- Control copy 1: chỉ lấy scalar count nA/nB (8 bytes D2H, Plan Mục 17.4) ----
         CpuTimer ctrl_timer;
         ctrl_timer.Start();
         int nkpA = 0, nkpB = 0;
@@ -601,15 +615,14 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
         t_ctrl += ctrl_timer.Stop();
 
         // ---- Stage 5: RANSAC Homography + Refit + Fallback (GPU — Thông) ----
-        // ws.d_matches và ws.d_kpA/B đã nằm sẵn trên GPU.
         float t_s5 = 0.0f;
         Homography best_H{};
         int inliers = 0;
-        bool homo_ok = stage5_ransac_gpu(
-            ws.d_matches, n_matches, ws.d_kpA, ws.d_kpB,
-            ws, w, h, best_H, inliers, t_s5);
+        bool homo_ok = cfg.use_v2_stage5
+            ? stage5_ransac_v2_gpu(ws.d_matches, n_matches, ws.d_kpA, ws.d_kpB, ws, w, h, best_H, inliers, t_s5)
+            : stage5_ransac_gpu   (ws.d_matches, n_matches, ws.d_kpA, ws.d_kpB, ws, w, h, best_H, inliers, t_s5);
 
-        // Điền diagnostics và đánh giá trạng thái đúng chuẩn V0 (Plan v4 Section 18.2)
+        // Điền diagnostics và đánh giá trạng thái đúng chuẩn V0 (Plan Section 18.2)
         diag.keypoints_a  = nkpA;
         diag.keypoints_b  = nkpB;
         diag.matches      = n_matches;
@@ -660,7 +673,6 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
                     diag.status  = PipelineStatus::FAILURE;
                     diag.warning = "Warping and blending failed on GPU";
                 } else {
-                    // Chỉ cấp phát bộ đệm ảnh trên host khi kích thước thay đổi (tránh cấp phát lặp lại mỗi run)
                     if (out_pano.empty() || out_pano.w != bounds.width || out_pano.h != bounds.height) {
                         out_pano.allocate(bounds.width, bounds.height);
                     }
@@ -671,6 +683,10 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
                                           bounds.total_pixels * sizeof(uchar4),
                                           cudaMemcpyDeviceToHost));
                     t_d2h = d2h_timer.Stop();
+                    out_origin_x = bounds.x_min;
+                    out_origin_y = bounds.y_min;
+                    out_pano_w   = bounds.width;
+                    out_pano_h   = bounds.height;
                 }
             }
         } else {
@@ -700,12 +716,13 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     // ---- Warm-up: 1 lần đầy đủ, không ghi timing (cấp phát sẵn bộ nhớ host panorama để reuse) ----
     PipelineDiagnostics warmup_diag{};
     Image last_pano;
-    std::cout << "[V1 Basic CUDA] Warm-up run...\n";
+    int origin_x = 0, origin_y = 0, pano_w = 0, pano_h = 0;
+    std::cout << "[" << cfg.version_str << " CUDA] Warm-up run...\n";
     run_once(t_h2d, t_s1, t_s2, t_s3, t_s4, t_s5, t_s6, t_ctrl, t_d2h, t_e2e,
-             last_pano, warmup_diag, /*record=*/false);
+             last_pano, origin_x, origin_y, pano_w, pano_h, warmup_diag, /*record=*/false);
 
     // ---- Benchmark runs ----
-    std::cout << "[V1 Basic CUDA] Bắt đầu " << runs << " benchmark run(s) (đầy đủ 6 stage thuần GPU)...\n";
+    std::cout << "[" << cfg.version_str << " CUDA] Bắt đầu " << runs << " benchmark run(s) (" << cfg.optimization_str << ")...\n";
     PipelineDiagnostics last_diag{};
     bool any_failure = false;
     std::string failure_warning;
@@ -713,14 +730,14 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     for (int r = 0; r < runs; r++) {
         PipelineDiagnostics run_diag{};
         bool ok = run_once(t_h2d, t_s1, t_s2, t_s3, t_s4, t_s5, t_s6, t_ctrl, t_d2h, t_e2e,
-                           last_pano, run_diag, /*record=*/true);
+                           last_pano, origin_x, origin_y, pano_w, pano_h, run_diag, /*record=*/true);
         last_diag = run_diag;
         if (!ok) {
             any_failure = true;
             failure_warning = run_diag.warning;
         }
-        std::printf("[V1 Run %d/%d] S1: %.2f | S2: %.2f | S3: %.2f | S4: %.2f | S5: %.2f | S6: %.2f | D2H: %.2f ms | %s\n",
-                    r + 1, runs,
+        std::printf("[%s Run %d/%d] S1: %.2f | S2: %.2f | S3: %.2f | S4: %.2f | S5: %.2f | S6: %.2f | D2H: %.2f ms | %s\n",
+                    cfg.version_str, r + 1, runs,
                     t_s1.back(), t_s2.back(), t_s3.back(), t_s4.back(), t_s5.back(), t_s6.back(), t_d2h.back(),
                     status_to_string(run_diag.status));
     }
@@ -730,6 +747,12 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     if (any_failure && result.diagnostics.status != PipelineStatus::FAILURE) {
         result.diagnostics.status = PipelineStatus::FAILURE;
         result.diagnostics.warning = "At least one run failed during benchmark: " + failure_warning;
+    }
+    if (result.diagnostics.status != PipelineStatus::FAILURE) {
+        result.canvas_origin_x = origin_x;
+        result.canvas_origin_y = origin_y;
+        result.panorama_width  = pano_w;
+        result.panorama_height = pano_h;
     }
     result.panorama = std::move(last_pano);
 
@@ -748,7 +771,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     result.timings.stage5_ransac           = make_timing_entry(t_s5);
     result.timings.stage6_warping_blending = make_timing_entry(t_s6);
 
-    // kernel_total: Tổng thời gian compute thực tế của đầy đủ 6 stage trên GPU (Plan v4 Section 20.4)
+    // kernel_total: Tổng thời gian compute thực tế của đầy đủ 6 stage trên GPU (Plan Section 20.4)
     std::vector<float> t_gpu_kernels(runs);
     for (int r = 0; r < runs; r++) {
         t_gpu_kernels[r] = t_s1[r] + t_s2[r] + t_s3[r] + t_s4[r] + t_s5[r] + t_s6[r];
@@ -756,11 +779,13 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     result.timings.kernel_total = make_timing_entry(t_gpu_kernels);
     result.timings.end_to_end   = make_timing_entry(t_e2e);
 
-    std::printf("[V1 GPU Kernels S1..S6] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
+    std::printf("[%s GPU Kernels S1..S6] TB: %.3f ms | Trung vị: %.3f ms | Min: %.3f ms\n",
+                cfg.version_str,
                 result.timings.kernel_total.avg,
                 result.timings.kernel_total.median,
                 result.timings.kernel_total.min);
-    std::printf("[V1 Transfers] H2D: %.3f ms | Control: %.3f ms | D2H: %.3f ms\n",
+    std::printf("[%s Transfers] H2D: %.3f ms | Control: %.3f ms | D2H: %.3f ms\n",
+                cfg.version_str,
                 h2d_entry.avg, ctrl_entry.avg, d2h_entry.avg);
 
     // Tỷ trọng compute GPU trên End-to-End (phục vụ tương thích schema JSON metrics)
@@ -771,11 +796,29 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
         result.amdahl_max_speedup = (seq_frac > 1e-6f) ? (1.0f / seq_frac) : 999.0f;
     }
 
-    std::cout << "[V1 Basic CUDA] Hoàn thành. Keypoints A=" << result.diagnostics.keypoints_a
+    std::cout << "[" << cfg.version_str << " CUDA] Hoàn thành. Keypoints A=" << result.diagnostics.keypoints_a
               << " B=" << result.diagnostics.keypoints_b
               << " Matches=" << result.diagnostics.matches
               << " Inliers=" << result.diagnostics.inliers
               << " Status=" << status_to_string(result.diagnostics.status) << "\n";
 
     return result;
+}
+
+PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs) {
+    CudaPipelineConfig cfg;
+    cfg.version_str = "V1";
+    cfg.parent_version_str = "V0";
+    cfg.optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
+    cfg.use_v2_stage5 = false;
+    return run_cuda_pipeline_with_config(imgA, imgB, runs, cfg);
+}
+
+PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB, int runs) {
+    CudaPipelineConfig cfg;
+    cfg.version_str = "V2";
+    cfg.parent_version_str = "V1";
+    cfg.optimization_str = "Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)";
+    cfg.use_v2_stage5 = true;
+    return run_cuda_pipeline_with_config(imgA, imgB, runs, cfg);
 }

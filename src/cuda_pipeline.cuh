@@ -242,6 +242,23 @@ bool stage5_ransac_gpu(const Match*    d_matches,
                        int&            out_inliers,
                        float&          elapsed_ms);
 
+// V2 Stage 5: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Plan v4/md Mục 25)
+__global__ void kernel_ransac_generate_samples_v2(
+    int* __restrict__ d_samples,
+    int n_matches,
+    int iters);
+
+bool stage5_ransac_v2_gpu(const Match*    d_matches,
+                          int             n_matches,
+                          const Keypoint* d_kpA,
+                          const Keypoint* d_kpB,
+                          CudaWorkspace&  ws,
+                          int image_w,
+                          int image_h,
+                          Homography&     best_H,
+                          int&            out_inliers,
+                          float&          elapsed_ms);
+
 // ============================================================================
 // API CONTRACT FOR TIẾN (STAGE 3 — ORB DESCRIPTORS)
 // File đích: src/cuda_stage3_orb.cu do Nguyễn Lê Tấn Tiến triển khai
@@ -301,9 +318,19 @@ float stage6_warp_blend_gpu(const uchar4*       d_imgA,
                             cudaStream_t        stream = 0);
 
 // ============================================================================
-// PIPELINE ENTRY POINT — V1 Basic CUDA
+// PIPELINE CONFIGURATION & ENTRY POINTS — V1 Basic CUDA & V2 Opt1 CUDA
 // Định nghĩa trong cuda_pipeline.cu; được gọi từ main.cu qua versions.h
 // ============================================================================
+struct CudaPipelineConfig {
+    const char* version_str = "V1";
+    const char* parent_version_str = "V0";
+    const char* optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
+    bool use_v2_stage5 = false;
+};
+
 PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB,
-                                  int runs = DEFAULT_RUNS);
+                                 int runs = DEFAULT_RUNS);
+
+PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB,
+                                int runs = DEFAULT_RUNS);
 

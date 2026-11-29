@@ -28,7 +28,10 @@
 // run_v1_basic_cuda đã được khai báo trong cuda_pipeline.cuh
 #endif
 
-// V2 & V3: Các phiên bản tối ưu hóa (Tên và thứ tự được khóa sau khi profile V1)
-// PipelineResult run_v2_opt1(...);
+// V2: Tối ưu Stage 5 — Cooperative Warp/Block-Parallel RANSAC & Refit (parent V1)
+// PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB, int runs = DEFAULT_RUNS);
+// Đã được khai báo trong cuda_pipeline.cuh khi biên dịch CUDA.
+
+// V3: Phiên bản tối ưu thứ hai (Tên và thứ tự khóa sau khi profile V2)
 // PipelineResult run_v3_opt2(...);
 

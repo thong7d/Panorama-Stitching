@@ -302,6 +302,10 @@ struct PipelineResult {
     std::string optimization_str;
     int image_width = 0;
     int image_height = 0;
+    int canvas_origin_x = 0;
+    int canvas_origin_y = 0;
+    int panorama_width = 0;
+    int panorama_height = 0;
     float amdahl_parallel_fraction = 0.0f;
     float amdahl_max_speedup = 1.0f;
 
