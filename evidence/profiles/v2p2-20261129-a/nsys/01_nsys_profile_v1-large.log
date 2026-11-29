@@ -1,0 +1,63 @@
+$ /usr/local/bin/nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --force-overwrite=true -o /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/nsys-v1-large ./stitch dataset/synthetic/left_large.jpg dataset/synthetic/right_large.jpg /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/pano-v1-large.png --version 1 --runs 1
+# exit=0
+--- stdout ---
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V1 | Số lần chạy: 1
+Ảnh trái:    dataset/synthetic/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/synthetic/right_large.jpg (3840x2160)
+Đầu ra:      /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/pano-v1-large.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14779 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 1 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/1] S1: 3.01 | S2: 2.61 | S3: 0.78 | S4: 0.92 | S5: 7.00 | S6: 1.23 | D2H: 12.93 ms | SUCCESS
+[V1 GPU Kernels S1..S6] TB: 15.551 ms | Trung vị: 15.551 ms | Min: 15.551 ms
+[V1 Transfers] H2D: 14.335 ms | Control: 0.046 ms | D2H: 12.935 ms
+[V1 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=612 Inliers=606 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    3.013 ms | Trung vị:    3.013 ms | Tối thiểu:    3.013 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    2.606 ms | Trung vị:    2.606 ms | Tối thiểu:    2.606 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    0.782 ms | Trung vị:    0.782 ms | Tối thiểu:    0.782 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    0.925 ms | Trung vị:    0.925 ms | Tối thiểu:    0.925 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    6.996 ms | Trung vị:    6.996 ms | Tối thiểu:    6.996 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    1.230 ms | Trung vị:    1.230 ms | Tối thiểu:    1.230 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   15.551 ms | Trung vị:   15.551 ms | Tối thiểu:   15.551 ms
+  Toàn quy trình End-to-End:     TB:   43.386 ms | Trung vị:   43.386 ms | Tối thiểu:   43.386 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      612 | Số inliers: 606 (99.02%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01610,    -0.02106, -2318.07275]
+    [    0.02137,     1.01604,   -57.56240]
+    [    0.00001,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/pano-v1-large.png (6297x2259)
+Collecting data...
+Generating '/tmp/nsys-report-cd59.qdstrm'
+
+[1/1] [0%                          ] nsys-v1-large.nsys-rep
+[1/1] [0%                          ] nsys-v1-large.nsys-rep
+[1/1] [================69%         ] nsys-v1-large.nsys-rep
+[1/1] [================70%         ] nsys-v1-large.nsys-rep
+[1/1] [================71%         ] nsys-v1-large.nsys-rep
+[1/1] [=================73%        ] nsys-v1-large.nsys-rep
+[1/1] [==================77%       ] nsys-v1-large.nsys-rep
+[1/1] [===================80%      ] nsys-v1-large.nsys-rep
+[1/1] [===================81%      ] nsys-v1-large.nsys-rep
+[1/1] [===================82%      ] nsys-v1-large.nsys-rep
+[1/1] [========================100%] nsys-v1-large.nsys-rep
+[1/1] [========================100%] nsys-v1-large.nsys-rep
+Generated:
+	/content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/nsys-v1-large.nsys-rep
+
+--- stderr ---
+

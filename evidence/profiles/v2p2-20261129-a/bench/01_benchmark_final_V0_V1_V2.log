@@ -1,0 +1,100 @@
+$ /usr/bin/python3 scripts/benchmark_final.py --versions 0 1 2 --runs 5 --session-id v2p2-20261129-a --output-root /content/Panorama-Stitching/output/final
+# exit=0
+--- stdout ---
+=========================================================
+Session v2p2-20261129-a | GPU: Tesla T4, 580.82.07, 15360 MiB
+Source SHA: None (dirty=None)
+Ma trận: 3 version × 5 case × 3 size, runs=5
+=========================================================
+  synthetic      small  V0 | PASS    | exit=0 | SUCCESS        | S5=4.407 | E2E=140.493 ms
+  synthetic      small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.538 | E2E=7.447 ms
+  synthetic      small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.046 | E2E=5.823 ms
+  synthetic      medium V0 | PASS    | exit=0 | SUCCESS        | S5=10.790 | E2E=374.132 ms
+  synthetic      medium V1 | PASS    | exit=0 | SUCCESS        | S5=5.970 | E2E=16.051 ms
+  synthetic      medium V2 | PASS    | exit=0 | SUCCESS        | S5=0.954 | E2E=10.287 ms
+  synthetic      large  V0 | PASS    | exit=0 | SUCCESS        | S5=11.084 | E2E=1188.223 ms
+  synthetic      large  V1 | PASS    | exit=0 | SUCCESS        | S5=6.609 | E2E=42.056 ms
+  synthetic      large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.546 | E2E=39.186 ms
+  site1_indoor   small  V0 | PASS    | exit=0 | SUCCESS        | S5=3.507 | E2E=162.470 ms
+  site1_indoor   small  V1 | PASS    | exit=0 | SUCCESS        | S5=3.373 | E2E=8.856 ms
+  site1_indoor   small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.652 | E2E=7.084 ms
+  site1_indoor   medium V0 | PASS    | exit=0 | SUCCESS        | S5=3.358 | E2E=347.216 ms
+  site1_indoor   medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.848 | E2E=12.699 ms
+  site1_indoor   medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.246 | E2E=10.700 ms
+  site1_indoor   large  V0 | PASS    | exit=0 | SUCCESS        | S5=3.221 | E2E=1209.642 ms
+  site1_indoor   large  V1 | PASS    | exit=0 | SUCCESS        | S5=2.115 | E2E=35.681 ms
+  site1_indoor   large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.408 | E2E=40.692 ms
+  site2_outdoor  small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.665 | E2E=225.277 ms
+  site2_outdoor  small  V1 | PASS    | exit=0 | SUCCESS        | S5=3.034 | E2E=9.041 ms
+  site2_outdoor  small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.637 | E2E=7.391 ms
+  site2_outdoor  medium V0 | PASS    | exit=0 | SUCCESS        | S5=2.748 | E2E=397.855 ms
+  site2_outdoor  medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.228 | E2E=11.854 ms
+  site2_outdoor  medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.098 | E2E=10.711 ms
+  site2_outdoor  large  V0 | PASS    | exit=0 | SUCCESS        | S5=2.332 | E2E=1180.644 ms
+  site2_outdoor  large  V1 | PASS    | exit=0 | SUCCESS        | S5=2.441 | E2E=37.969 ms
+  site2_outdoor  large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.278 | E2E=37.094 ms
+  site3_custom   small  V0 | PASS    | exit=0 | SUCCESS        | S5=1.329 | E2E=248.927 ms
+  site3_custom   small  V1 | PASS    | exit=0 | SUCCESS        | S5=1.786 | E2E=8.245 ms
+  site3_custom   small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.109 | E2E=6.785 ms
+  site3_custom   medium V0 | PASS    | exit=0 | SUCCESS        | S5=1.346 | E2E=408.964 ms
+  site3_custom   medium V1 | PASS    | exit=0 | SUCCESS        | S5=1.197 | E2E=11.472 ms
+  site3_custom   medium V2 | PASS    | exit=0 | SUCCESS        | S5=0.987 | E2E=11.299 ms
+  site3_custom   large  V0 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.133 | E2E=1356.329 ms
+  site3_custom   large  V1 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.151 | E2E=39.603 ms
+  site3_custom   large  V2 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.426 | E2E=38.624 ms
+  challenging    small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.656 | E2E=151.581 ms
+  challenging    small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.411 | E2E=7.452 ms
+  challenging    small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.313 | E2E=6.424 ms
+  challenging    medium V0 | PASS    | exit=0 | SUCCESS        | S5=3.114 | E2E=367.823 ms
+  challenging    medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.824 | E2E=12.818 ms
+  challenging    medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.237 | E2E=10.566 ms
+  challenging    large  V0 | PASS    | exit=0 | SUCCESS        | S5=2.154 | E2E=1077.886 ms
+  challenging    large  V1 | PASS    | exit=0 | SUCCESS        | S5=2.235 | E2E=37.016 ms
+  challenging    large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.371 | E2E=36.322 ms
+
+=== Đối chiếu /content/Panorama-Stitching/output/final/v2p2-20261129-a/V1 với baseline /content/Panorama-Stitching/output/final/v2p2-20261129-a/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/Panorama-Stitching/output/final/v2p2-20261129-a/V2 với baseline /content/Panorama-Stitching/output/final/v2p2-20261129-a/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | vs_V1=0.000000 px | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+Kết luận: PASS
+
+=== Speedup trung bình trên các case (E2E avg) ===
+  small  | V0=185.75ms(vsV0=1.00x, vsParent=N/Ax) | V1=8.21ms(vsV0=22.63x, vsParent=22.63x) | V2=6.70ms(vsV0=27.72x, vsParent=1.22x)
+  medium | V0=379.20ms(vsV0=1.00x, vsParent=N/Ax) | V1=12.98ms(vsV0=29.22x, vsParent=29.22x) | V2=10.71ms(vsV0=35.40x, vsParent=1.21x)
+  large  | V0=1202.54ms(vsV0=1.00x, vsParent=N/Ax) | V1=38.46ms(vsV0=31.26x, vsParent=31.26x) | V2=38.38ms(vsV0=31.33x, vsParent=1.00x)
+
+[OK] Kết quả lưu tại /content/Panorama-Stitching/output/final/v2p2-20261129-a
+  raw_runs.jsonl, aggregate.json, aggregate.csv, summary.md, correctness/, logs/
+
+--- stderr ---
+

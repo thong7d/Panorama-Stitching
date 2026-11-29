@@ -1,0 +1,49 @@
+$ /usr/local/cuda/bin/compute-sanitizer --error-exitcode 99 --tool memcheck --leak-check full ./stitch dataset/synthetic/left_large.jpg dataset/synthetic/right_large.jpg /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/san_v2_large.png --version 2 --runs 1
+# exit=0
+--- stdout ---
+========= COMPUTE-SANITIZER
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V2 | Số lần chạy: 1
+Ảnh trái:    dataset/synthetic/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/synthetic/right_large.jpg (3840x2160)
+Đầu ra:      /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/san_v2_large.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14759 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 1 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/1] S1: 586.62 | S2: 175.79 | S3: 9.20 | S4: 32.91 | S5: 30.55 | S6: 100.07 | D2H: 13.52 ms | SUCCESS
+[V2 GPU Kernels S1..S6] TB: 935.135 ms | Trung vị: 935.135 ms | Min: 935.135 ms
+[V2 Transfers] H2D: 14.370 ms | Control: 0.376 ms | D2H: 13.523 ms
+[V2 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=612 Inliers=606 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:  586.618 ms | Trung vị:  586.618 ms | Tối thiểu:  586.618 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:  175.787 ms | Trung vị:  175.787 ms | Tối thiểu:  175.787 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    9.203 ms | Trung vị:    9.203 ms | Tối thiểu:    9.203 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:   32.909 ms | Trung vị:   32.909 ms | Tối thiểu:   32.909 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:   30.548 ms | Trung vị:   30.548 ms | Tối thiểu:   30.548 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:  100.070 ms | Trung vị:  100.070 ms | Tối thiểu:  100.070 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:  935.135 ms | Trung vị:  935.135 ms | Tối thiểu:  935.135 ms
+  Toàn quy trình End-to-End:     TB:  964.614 ms | Trung vị:  964.614 ms | Tối thiểu:  964.614 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      612 | Số inliers: 606 (99.02%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01610,    -0.02106, -2318.07275]
+    [    0.02137,     1.01604,   -57.56240]
+    [    0.00001,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /content/Panorama-Stitching/output/v2_p2/v2p2-20261129-a/san_v2_large.png (6297x2259)
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
+
+--- stderr ---
+

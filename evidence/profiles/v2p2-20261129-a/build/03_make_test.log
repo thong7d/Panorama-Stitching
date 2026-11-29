@@ -1,0 +1,26 @@
+$ make test
+# exit=0
+--- stdout ---
+=========================================================
+Running Phase A CPU Unit Tests (Plan v4 Quality Gate A)
+=========================================================
+[Test 1] Testing ORB bit pattern properties (OpenCV bit_pattern_31_)...
+  -> Count: 256 pairs | Unique: 256 | Max coord: 13 | Max radius: 18.3848 px (PASS)
+[Test 2] Testing RAII move-only contracts for Image & GrayImage...
+  -> Image and GrayImage RAII move-only semantics verified (PASS)
+[Test 3] Testing 256-bit Hamming Distance (8x32-bit popcount)...
+  -> Hamming distances: 0, 1, 256 exact (PASS)
+[Test 4] Testing Homography validation & normalization...
+  -> Homography finite and normalization checks passed (PASS)
+[Test 5] Testing FAST-9 shortcut does not reject valid 9-pixel arcs...
+  -> Valid two-cardinal FAST-9 arc retained (PASS)
+[Test 6] Testing RANSAC consensus refit on noisy correspondences...
+  -> Inliers: 50 | grid RMSE: 0.0132675 px (PASS)
+[Test 7] Testing geometric rejection and translation fallback...
+  -> Rejected 3x projective model; fallback inliers: 12 (PASS)
+=========================================================
+[ALL UNIT TESTS PASSED SUCCESSFULLY]
+=========================================================
+
+--- stderr ---
+
