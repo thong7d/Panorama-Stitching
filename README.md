@@ -7,8 +7,8 @@ Dao Quoc Tuan (23120392).
 The Midterm milestone is complete. For the Final work, use the single
 [execution guide in project_plan.md](project_plan.md#v2-execution-plan)
 (including the V1 T4 audit, V2 optimization plan, named 3-member assignments,
-stage input/output contracts and acceptance checklists). Agents follow
-[AGENTS.md](AGENTS.md) and the same guide.
+stage input/output contracts and acceptance checklists). Both team members and
+AI agents follow that single guide.
 
 This repository implements and parallelizes an end-to-end **Panorama Image Stitching** pipeline using CUDA and modern C++17, comprising:
 1. **Stage 1 (Preprocessing):** Luminance grayscale conversion ($Y = 0.299R + 0.587G + 0.114B$) and 5×5 Gaussian convolution ($\sigma = 1.0$).

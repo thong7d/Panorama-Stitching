@@ -9,7 +9,7 @@ File này (`project_plan.md`) là tài liệu kế hoạch duy nhất của nhó
 
 **Kế hoạch 20 ngày:** D01 = 05/11/2026, D20 = 24/11/2026, múi giờ Asia/Bangkok (UTC+7); cập nhật thực thi giai đoạn V2 ngày 25/11/2026 tại [Mục 25](#v2-execution-plan). Đây là lịch điều phối nội bộ của nhóm; nếu deadline Moodle thay đổi thì điều chỉnh phạm vi tùy chọn nhưng giữ trọn vẹn V0–V3, correctness và bằng chứng đo đạc.
 
-**Cách đọc:** cả nhóm và AI agent đọc `AGENTS.md`, Mục 1–4, Mục 9, Mục 18–22 và đặc biệt **[Mục 25](#v2-execution-plan)** (kết quả nghiệm thu V1 trên T4, hướng tối ưu V2 đã khóa từ dữ liệu `nsys` + CUDA events, chia việc cụ thể cho Thông/Tiến/Tuấn và task card/prompt cho từng người). Mục 6–7 lưu quy trình/tiêu chí Midterm đã hoàn thành, không làm lại.
+**Cách đọc:** cả nhóm và AI agent đọc `project_plan.md` (tài liệu quy chuẩn duy nhất), trọng tâm Mục 1–4, Mục 9, Mục 18–22 và đặc biệt **[Mục 25](#v2-execution-plan)** (kết quả nghiệm thu V1 trên T4, hướng tối ưu V2 đã khóa từ dữ liệu `nsys` + CUDA events, chia việc cụ thể cho Thông/Tiến/Tuấn, mốc chuẩn V2 và task card/prompt cho từng người). Mục 6–7 lưu quy trình/tiêu chí Midterm đã hoàn thành, không làm lại.
 
 **Thứ tự căn cứ:** đề `CSC14120_2026_Final Project.pdf` và thông báo giảng viên → hợp đồng đã khóa trong tài liệu này → code/test đã nghiệm thu → tài liệu lịch sử. Nếu phát hiện lệch nhau, ghi issue và đồng bộ trước khi đo; không chọn tùy tiện quy định dễ đạt hơn.
 
@@ -1534,7 +1534,7 @@ ghi IMPLEMENTED/NOT_RUN; người có GPU phải nghiệm thu trước merge gat
 Sao chép mẫu, điền task ID/owner/files thực; acceptance lấy nguyên từ plan:
 
 ```text
-Đọc AGENTS.md và project_plan.md, đặc biệt Mục 3–4, 18, 20–22 và 25.
+Đọc project_plan.md, đặc biệt Mục 3–4, 18, 20–22 và 25.
 Thực hiện task <ID> cho <owner>, prerequisite <IDs> đã PASS tại commit <SHA>.
 Chỉ sửa <file paths được giao>; giữ các thay đổi của người khác.
 Input/output và tiêu chí nghiệm thu theo task card đính kèm.
@@ -1570,6 +1570,16 @@ quyền sẵn có; routine edit/test trong scope không cần xin duyệt lại 
   phần chưa chạy và đề xuất task tiếp. Reviewer có thể kiểm lại không cần hỏi.
 - Cuối ngày: cập nhật Mục 15/gate note theo thực tế; không sửa tiêu chí để biến
   việc chưa xong thành hoàn thành.
+
+### 22.5 Quy tắc bắt buộc cho Repository & AI Agent (Hợp nhất duy nhất vào `project_plan.md`)
+
+Mọi thành viên và AI agent làm việc trên repository phải tuân thủ đồng thời các nguyên tắc sau:
+
+1. **Giới hạn phạm vi & quyền hạn:** Không tự cấp quyền triển khai mọi task, đổi thuật toán, bỏ test/nới tolerance, tự đánh dấu reviewer đã duyệt, push/publish/nộp bài hoặc liên lạc bên ngoài khi chưa có ủy quyền. Nếu chỉ được yêu cầu viết/review hướng dẫn, chỉ sửa tài liệu, không tự triển khai CUDA.
+2. **Kiểm tra trước khi sửa:** Đọc `git status`/diff, xác định đúng task ID, owner/reviewer, input SHA/data/config, file scope và output; không ghi đè thay đổi của người khác. Kiểm công cụ/môi trường thực tế (có compiler CPU không đồng nghĩa có GPU/NVCC; CPU fixture/test không thay cho CUDA execution/sanitizer).
+3. **Bất biến thuật toán & phần cứng:** `K = 2000`, `FAST T = 20`, `ratio = 0.75`, `RANSAC = 2000`, `seed LCG = 42`, `border = 20`; ORB pattern, rounding/order/refit/geometry/translation fallback theo V0 đã khóa (`H_A_to_B` ánh xạ `A→B`, panorama trong frame `A`). Cùng seed không đồng nghĩa cùng sample sequence (tuân thủ Mục 18.2). V1 đủ 6 stage trên GPU kể cả refit/fallback (không dùng CPU solver/OpenCV thay trong đường chạy CUDA). V2 dựa V1, V3 dựa V2; mỗi version một tối ưu chính có parent profiling evidence.
+4. **Trung thực dữ liệu & kiểm chứng:** Không chạy benchmark chính dưới profiler/sanitizer, không trộn session hoặc timing policy; Average bắt buộc và lưu `raw_runs.jsonl`. Không báo chạy thành công một file/lệnh chỉ mới được mô tả trong plan mà chưa tồn tại/chưa chạy thật; thiếu công cụ/GPU/dataset phải ghi rõ `NOT_RUN` / `BLOCKED`.
+5. **Học thuật & ngôn ngữ:** Mọi file viết/sửa có header tác giả/nguồn, cite tại nơi dùng và References; AI usage declaration đúng thực tế. Comment/report tiếng Việt có dấu; identifiers và git commit tiếng Anh.
 
 ---
 
@@ -1871,7 +1881,7 @@ Mỗi thành viên khi dùng AI agent sao chép đúng khối prompt của mình
 
 #### 1. Prompt dành cho Agent của Thông (`Task V2-0 & V2-K5`)
 ```text
-Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 9, 17.4, 18.2, 20–22 và toàn bộ Mục 25).
+Đọc project_plan.md (đặc biệt Mục 3–4, 9, 17.4, 18.2, 20–22 và toàn bộ Mục 25).
 Thực hiện Task V2-0 và V2-K5 của Phạm Minh Thông:
 - Chỉ sửa trong phạm vi file được giao cho Thông tại Mục 25.4; giữ nguyên thay đổi hợp lệ của thành viên khác.
 - V2-0: Khôi phục parent_version_str ("None" cho V0, "V0" cho V1, "V1" cho V2); xuất thêm canvas_origin_x, canvas_origin_y, panorama_width, panorama_height và in homography_a_to_b với setprecision(9) trong export_metrics_json; thay std::memset trên Descriptor bằng khởi tạo giá trị chuẩn để hết cảnh báo -Wclass-memaccess trong tests/test_cuda.cu.
@@ -1884,7 +1894,7 @@ Thực hiện Task V2-0 và V2-K5 của Phạm Minh Thông:
 
 #### 2. Prompt dành cho Agent của Tiến (`Task V2-T1, V2-T2 & V2-T3`)
 ```text
-Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 18.3, 20–22 và toàn bộ Mục 25).
+Đọc project_plan.md (đặc biệt Mục 3–4, 18.3, 20–22 và toàn bộ Mục 25).
 Thực hiện Task V2-T1, V2-T2 và V2-T3 của Nguyễn Lê Tấn Tiến:
 - Chỉ làm việc trong phạm vi file của Tiến tại Mục 25.4; không tự sửa kernel S1/S4/S5/S6 hay tạo tối ưu S2 mới trong V2.
 - V2-T1: Viết bộ unit test cô lập cho Stage 2 GPU (tests/test_stage2_cuda.cuh để tích hợp sạch vào tests/test_cuda.cu) kiểm tra ảnh phẳng = 0 keypoint, góc đơn biết trước, biên 20 px, tie-break khóa ghép (response DESC, linear_index ASC), số lượng candidates và tính tất định qua nhiều lần chạy lặp lại đối chiếu 1:1 với stage2_fast_nms_topk_cpu.
@@ -1894,7 +1904,7 @@ Thực hiện Task V2-T1, V2-T2 và V2-T3 của Nguyễn Lê Tấn Tiến:
 
 #### 3. Prompt dành cho Agent của Tuấn (`Task V2-B0, V2-P2 & V2-R2`)
 ```text
-Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 9, 18.4, 20–22 và toàn bộ Mục 25).
+Đọc project_plan.md (đặc biệt Mục 3–4, 9, 18.4, 20–22 và toàn bộ Mục 25).
 Thực hiện Task V2-B0, chuẩn bị kịch bản V2-P2 và khung V2-R2 của Đào Quốc Tuấn:
 - Chỉ sửa trong phạm vi file của Tuấn tại Mục 25.4 (scripts/*, tests/test_scripts.py, version_manifest.json, evidence/optimizations/*).
 - V2-B0:
