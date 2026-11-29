@@ -2,7 +2,7 @@
 
 ## Nguồn quyết định
 
-- Đọc `project_plan_v4.md` trước khi nhận việc; đây là kế hoạch duy nhất.
+- Đọc `project_plan.md` trước khi nhận việc; đây là kế hoạch duy nhất (xem thêm Mục 25 cho kế hoạch V2 đã khóa từ profile V1).
 - Đề `CSC14120_2026_Final Project.pdf` và thông báo giảng viên là căn cứ requirements.
 - Mục 16–24 của plan là hướng dẫn Final 20 ngày, 05/11–24/11/2026 (UTC+7).
 - Midterm đã nộp; bảo toàn bản nộp. Viết Final bằng artifact mới.

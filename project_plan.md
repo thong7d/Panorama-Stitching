@@ -1,27 +1,28 @@
-# PROJECT PLAN v4 — CUDA-Accelerated Panorama Image Stitching
+# PROJECT PLAN — CUDA-Accelerated Panorama Image Stitching
 
-> **Trạng thái:** Nguồn kế hoạch duy nhất; hướng dẫn Final cập nhật ngày 05/11/2026
+> **Trạng thái:** Nguồn kế hoạch duy nhất cho cả thành viên và AI agent; cập nhật ngày 25/11/2026 sau nghiệm thu kỹ thuật V1 trên Colab Tesla T4 (`notebooks/v1_check.ipynb`)
 > **Môn học:** CSC14120 — Parallel Programming  
 > **Chủ đề:** Panorama Image Stitching với FAST-9, Oriented BRIEF/ORB, Hamming Matching, RANSAC Homography và CUDA  
-> **Phạm vi:** Midterm, V0 Sequential, V1 Basic CUDA, ít nhất hai phiên bản tối ưu, Final Report và Oral Defense
+> **Phạm vi:** Midterm, V0 Sequential, V1 Basic CUDA (đã hoàn thành 6 stage GPU), V2 & V3 Profiling-Driven CUDA Optimizations, Final Report và Oral Defense
 
-File này hợp nhất các nội dung còn giá trị của plan v3 với kết quả audit kỹ thuật trong v4. Khi có mâu thuẫn với tài liệu cũ, **quyết định trong file này được ưu tiên**. Không triển khai theo các version/tối ưu cũ nếu chưa vượt qua quality gate tương ứng.
+File này (`project_plan.md`) là tài liệu kế hoạch duy nhất của nhóm. Khi có mâu thuẫn với tài liệu cũ hoặc ghi chú bàn giao rời rạc, **quyết định trong file này được ưu tiên**. Không triển khai theo các version/tối ưu cũ nếu chưa vượt qua quality gate tương ứng.
 
-**Kế hoạch 20 ngày:** D01 = 05/11/2026, D20 = 24/11/2026, múi giờ Asia/Bangkok (UTC+7). Mục tiêu hoàn tất kỹ thuật D18; D19–D20 là dự phòng và bàn giao. Đây là deadline nội bộ do yêu cầu nhóm, không phải khẳng định deadline môn học. Nếu deadline Moodle sớm hơn, lấy mốc sớm hơn và rút bớt phạm vi tùy chọn.
+**Kế hoạch 20 ngày:** D01 = 05/11/2026, D20 = 24/11/2026, múi giờ Asia/Bangkok (UTC+7); cập nhật thực thi giai đoạn V2 ngày 25/11/2026 tại [Mục 25](#v2-execution-plan). Đây là lịch điều phối nội bộ của nhóm; nếu deadline Moodle thay đổi thì điều chỉnh phạm vi tùy chọn nhưng giữ trọn vẹn V0–V3, correctness và bằng chứng đo đạc.
 
-**Cách đọc:** cả nhóm đọc Mục 1–4 và 12; sau đó làm theo hướng dẫn Mục 16–24. Mục 6–7 lưu quy trình/tiêu chí Midterm đã hoàn thành, không phải danh sách phải làm lại. Mục 8–11 là hợp đồng kỹ thuật Final; Mục 16–24 cụ thể hóa bằng task ID, artifact và checklist. `AGENTS.md` chỉ định quy trình dùng tài liệu này, không tạo kế hoạch thứ hai.
+**Cách đọc:** cả nhóm và AI agent đọc `AGENTS.md`, Mục 1–4, Mục 9, Mục 18–22 và đặc biệt **[Mục 25](#v2-execution-plan)** (kết quả nghiệm thu V1 trên T4, hướng tối ưu V2 đã khóa từ dữ liệu `nsys` + CUDA events, chia việc cụ thể cho Thông/Tiến/Tuấn và task card/prompt cho từng người). Mục 6–7 lưu quy trình/tiêu chí Midterm đã hoàn thành, không làm lại.
 
 **Thứ tự căn cứ:** đề `CSC14120_2026_Final Project.pdf` và thông báo giảng viên → hợp đồng đã khóa trong tài liệu này → code/test đã nghiệm thu → tài liệu lịch sử. Nếu phát hiện lệch nhau, ghi issue và đồng bộ trước khi đo; không chọn tùy tiện quy định dễ đạt hơn.
 
-Điểm bắt đầu đã kiểm tra ngày 05/11/2026: commit `240e694730dd0c51b67febc8f79c88ac5d087831` (`feat: midterm v1`), worktree sạch trước lần cập nhật hướng dẫn này. Commit này là mốc tham chiếu lịch sử, không thay thế commit SHA được chốt khi bắt đầu Final.
+Điểm bắt đầu Midterm đã kiểm tra ngày 05/11/2026: commit `240e694730dd0c51b67febc8f79c88ac5d087831` (`feat: midterm v1`). Mốc tích hợp đầy đủ 6 stage GPU cho V1 đã kiểm chứng trên Tesla T4 ngày 25/11/2026: commit `fbea610` / `6cae425` (bằng chứng lưu trong `notebooks/v1_check.ipynb`).
 
-### Tra cứu nhanh hướng dẫn Final
+### Tra cứu nhanh hướng dẫn Final & V2
 
 | Cần xem | Đi tới |
 |---|---|
+| **Nghiệm thu V1 & Kế hoạch chia việc V2 (Thông / Tiến / Tuấn)** | **[Mục 25](#v2-execution-plan)** |
 | Requirements và bằng chứng | [Mục 16](#final-requirements) |
 | Môi trường, công cụ, API tích hợp | [Mục 17](#final-environment) |
-| I/O các stage và việc cụ thể từng người | [Mục 18](#final-members) |
+| I/O các stage và việc cụ thể từng người (V1–Final) | [Mục 18](#final-members) |
 | Lịch đủ 20 ngày và xử lý khi trễ | [Mục 19](#final-timeline) |
 | Correctness, timing, benchmark, profiler | [Mục 20](#final-testing) |
 | Checklist nghiệm thu G0–G6 | [G0 tại Mục 16](#final-requirements), [G1–G6 tại Mục 21](#final-gates) |
@@ -485,11 +486,11 @@ Xếp hạng theo tỷ trọng stage trung bình Medium/Large; tie-break: Matchi
 `version_manifest` phải ghi mapping thực tế:
 
 ```text
-V0: sequential reference
-V1: basic CUDA
-V2: <optimization selected from V1 profile>, parent V1
-V3: <optimization selected from V2 profile>, parent V2
-V4+: optional, parent previous
+V0: sequential reference (Single-thread C++)
+V1: basic CUDA (All 6 stages on GPU, preallocated CudaWorkspace), parent V0
+V2: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5), parent V1  [ĐÃ KHÓA TỪ PROFILE V1 T4 — XEM MỤC 25]
+V3: <optimization selected from V2 profile>, parent V2  [CHỈ KHÓA SAU KHI ĐO PROFILE V2]
+V4+: optional, parent previous (ngoài phạm vi bắt buộc)
 ```
 
 ### D2. Candidate A — Descriptor matching tiling
@@ -738,9 +739,9 @@ Không trả lời “đây là phần của thành viên khác”.
 - [x] Gate A.
 - [x] Phase B Midterm notebook/package.
 - [x] Gate B.
-- [ ] Phase C V1 CUDA.
-- [ ] Gate C + profiling.
-- [ ] Phase D V2 rồi V3 theo profiling.
+- [x] Phase C V1 CUDA (đầy đủ 6 stage trên GPU, pass 9/9 CUDA unit suites, 30/30 cấu hình V0/V1 và 5/5 Compute Sanitizer trên Tesla T4 trong `notebooks/v1_check.ipynb`).
+- [x] Profiling V1 trên Tesla T4 (`nsys` + per-stage CUDA events Medium/Large tại `notebooks/v1_check.ipynb`); còn các mục metadata/harness tồn đọng từ G1 được đóng trong `V2-0` & `V2-B0` (Mục 25.1).
+- [ ] Phase D V2 (đã khóa hướng Stage 5 tại Mục 25.2) rồi V3 theo profiling của V2.
 - [ ] Phase E Final integration/submission.
 
 ### Definition of Done toàn dự án
@@ -1533,7 +1534,7 @@ ghi IMPLEMENTED/NOT_RUN; người có GPU phải nghiệm thu trước merge gat
 Sao chép mẫu, điền task ID/owner/files thực; acceptance lấy nguyên từ plan:
 
 ```text
-Đọc AGENTS.md và project_plan_v4.md, đặc biệt Mục 3–4, 18 và 20–22.
+Đọc AGENTS.md và project_plan.md, đặc biệt Mục 3–4, 18, 20–22 và 25.
 Thực hiện task <ID> cho <owner>, prerequisite <IDs> đã PASS tại commit <SHA>.
 Chỉ sửa <file paths được giao>; giữ các thay đổi của người khác.
 Input/output và tiêu chí nghiệm thu theo task card đính kèm.
@@ -1663,7 +1664,7 @@ Group19_Final.zip
   requirements.txt
   requirements-colab.lock.txt
   THIRD_PARTY_NOTICES.md
-  project_plan_v4.md
+  project_plan.md
   version_manifest.json
   src/                         # tất cả source/kernels cần build
   scripts/                     # các script notebook gọi và dependencies nội bộ
@@ -1748,3 +1749,222 @@ Hướng dẫn này là sản phẩm lập kế hoạch. V1/V2/V3, harness và f
 tài liệu hoặc prompt đã tồn tại.
 
 ---
+
+<a id="v2-execution-plan"></a>
+
+## 25. Kết quả nghiệm thu V1 trên Tesla T4 và Kế hoạch thực thi V2 cho 3 thành viên
+
+> **Nguồn quyết định thực thi hiện hành (cập nhật 25/11/2026):** Cả ba thành viên (Thông, Tiến, Tuấn) và mọi AI agent làm việc trong giai đoạn V2 **đọc trực tiếp mục này** cùng với Mục 3–4, 9, 18 và 20–22. Không đọc hoặc phụ thuộc các tài liệu bàn giao rời rạc từ Phase C.
+
+---
+
+### 25.1 Tổng kết nghiệm thu kỹ thuật V1 (`notebooks/v1_check.ipynb` — Colab Tesla T4)
+
+Phiên nghiệm thu thực tế trên **NVIDIA Tesla T4 (`15360 MiB`, Driver `580.82.07`, CUDA `13.0`, `nvcc V13.0.88`, `g++ 13.3.0`)** tại [`notebooks/v1_check.ipynb`](notebooks/v1_check.ipynb) (21 cells, khớp 71/71 file snapshot `0e1b78b7d513d3ef42d8e1c4b31df7f995fd404aed3d9a148e10eaed3ac112eb` và khớp SHA-256 100% với 41 file trên Google Drive) xác nhận:
+
+1. **Biên dịch & Unit/Integration Tests — ĐẠT 100%:**
+   - `cpu_build` và `gpu_build` (`stitch`): `exit = 0`, **0 compiler warnings**.
+   - `cpu_tests`: **7/7** suites PASS; `python_tests` (`tests/test_scripts.py`): **7/7** tests PASS.
+   - `cuda_tests` (`test_cuda`): **9/9** suites PASS, không có `[SKIP]`. Trên `synthetic/small` (`1280×720`): `kpA = 852/852`, `kpB = 917/917`, `matches = 259/259`, `inliers = 253/253`, `Grid RMSE = 0.000000 px`, `Coverage IoU = 1.00000`, `Common ROI MAE = 0.0020 LSB`.
+2. **An toàn bộ nhớ & đồng bộ (`compute-sanitizer`) — ĐẠT 5/5:**
+   - `memcheck --leak-check full`, `racecheck`, `synccheck` trên `./test_cuda`: `0 errors`, `0 bytes leaked`, `0 hazards`.
+   - `memcheck --leak-check full` toàn tuyến trên `./stitch --version 1 --runs 1` ở cả `synthetic/small` (`720p`) và `synthetic/large` (`4K`): `0 errors`, `0 bytes leaked in 0 allocations`.
+3. **Ma trận 30 cấu hình V0 & V1 (`5 pairs × 3 sizes × 5 timed runs` sau 1 warm-up) — ĐẠT 30/30:**
+   - Mọi lệnh thoát `exit = 0`, vượt qua `scripts/validate_metrics.py` (`exit = 0`).
+   - Trạng thái mô hình giữa V0 và V1 trùng khớp **15/15 cặp**: 14 cặp `SUCCESS`; riêng `site3_custom-large` (`matches = 15, inliers = 8 < 12`) cả V0 và V1 đều trả `LOW_CONFIDENCE`.
+   - **Độ chính xác số học & hình ảnh thực tế (15/15 cặp):** `grid_rmse_vs_v0 = 0.000000 px` (`<= 1.0 px`), `SSIM = 0.999959 – 1.000000` (`>= 0.98`), `coverage_iou = 1.000000` (`>= 0.99`); sai số so với Ground Truth trên `synthetic` (V0 = V1): `0.4952 px` (`small`), `0.3307 px` (`medium`), `0.4611 px` (`large`).
+   - **Hiệu năng nền V1 so với V0 trên T4:**
+     - `Small (720p)`: Speedup E2E `14.83× – 37.76×` | Speedup Kernels `22.20× – 76.01×`.
+     - `Medium (1080p)`: Speedup E2E `23.37× – 38.04×` | Speedup Kernels `46.11× – 97.83×`.
+     - `Large (4K)`: Speedup E2E `28.97× – 33.43×` | Speedup Kernels `87.54× – 151.77×`.
+
+4. **Bốn tồn đọng kỹ thuật/hạ tầng phát hiện từ vòng G1 bắt buộc đóng ngay đầu giai đoạn V2 (không đổi thuật toán V0/V1):**
+   - **[H1] Working tree `parent_version`:** Khôi phục trường `parent_version_str` đang bị revert cục bộ trong `src/common.h`, `src/cuda_pipeline.cu`, `src/v0_sequential.cpp` để JSON xuất đúng `"None"` (V0), `"V0"` (V1), `"V1"` (V2), `"V2"` (V3).
+   - **[H2] Metadata tọa độ gốc Canvas & độ chính xác `H` JSON:** `export_metrics_json` đang in `homography_a_to_b` với `setprecision(6)`, làm `H[6]=7e-06, H[7]=3e-06` mất chữ số có nghĩa ở 4K khiến phép tính ngược `canvas_origin` lệch 1 px chiều cao (`2258` so với ảnh thực `2259×6297` ở `synthetic-large`). Cần tăng độ chính xác in `homography_a_to_b` lên `setprecision(9)` đồng thời xuất tường minh `canvas_origin_x`, `canvas_origin_y`, `panorama_width`, `panorama_height` trong JSON (tương thích ngược).
+   - **[H3] Validator & Raw-run Collector:** Tránh dùng trực tiếp `numpy.int64` khi `json.dumps` trong validator Python (`validate_cpu_gpu.py`), đọc `canvas_origin_x/y` thật từ JSON, bổ sung lưu `raw_runs.jsonl` từng lần chạy và bộ test CLI âm tính (`cli_failure_tests`).
+   - **[H4] Cảnh báo biên dịch & Unit test Stage 2 cô lập:** Dọn sạch cảnh báo `-Wclass-memaccess` (`std::memset` trên struct `Descriptor` tại `tests/test_cuda.cu` dòng 998–1057) và bổ sung suite kiểm thử cô lập cho Stage 2 (`test_stage2_cuda_correctness`).
+
+---
+
+### 25.2 Bằng chứng Profiling V1 trên Tesla T4 và Quyết định khóa hướng đi V2
+
+#### A. Bảng tỷ trọng thời gian từng Stage trên `kernel_total` của V1 (trung bình 5 bộ ảnh, Cell 12 `v1_check.ipynb`)
+
+| Stage | Medium (`1920×1080`) | Large (`3840×2160`) | Trung bình (Med + Large) | Xếp hạng theo Mục 9 D1 |
+|---|---:|---:|---:|---|
+| **Stage 5 — RANSAC Homography + Refit + Fallback** | **49.58%** (`1.24–5.74 ms`) | **26.60%** (`1.47–6.61 ms`) | **38.09%** | **Hạng #1 (Chốt cho V2)** |
+| Stage 2 — FAST-9 + NMS + Top-K | 13.34% (`0.53–1.11 ms`) | 23.44% (`1.61–3.63 ms`) | 18.39% | Hạng #2 (Ứng viên V3) |
+| Stage 1 — Grayscale + Gaussian 5×5 | 10.44% (`0.55–0.82 ms`) | 25.34% (`2.13–3.12 ms`) | 17.89% | Hạng #3 (Ứng viên V3) |
+| Stage 4 — Brute-Force Hamming Matching | 11.38% (`0.63–1.00 ms`) | 7.22% (`0.44–0.96 ms`) | 9.30% | Hạng #4 |
+| Stage 3 — ORB 256-bit Descriptor | 10.96% (`0.57–0.81 ms`) | 7.22% (`0.63–0.87 ms`) | 9.09% | Hạng #5 |
+| Stage 6 — Inverse Warping + Feathering | 4.24% (`0.23–0.32 ms`) | 10.20% (`0.92–1.21 ms`) | 7.22% | Hạng #6 |
+
+> **Lưu ý tầng End-to-End 4K:** Trên độ phân giải Large (`4K`), truyền tải `H2D + D2H + Control` chiếm `26.02 – 30.60 ms` trên tổng `33.38 – 41.94 ms` E2E (`65% – 78%`, chủ yếu do copy D2H ảnh panorama `~56.9 MB`), trong khi tổng 6 stage compute (`kernel_total`) chỉ chiếm `7.20 – 14.38 ms`. Vì vậy báo cáo V2 bắt buộc trình bày song song cả **E2E Speedup** (thước đo chính theo đề) và **Stage 5 / Kernel-total Speedup** (thước đo tác động trực tiếp lên compute), giải thích rõ giới hạn Amdahl bởi băng thông PCIe ở 4K.
+
+#### B. Phân rã mức Kernel bên trong V1 từ `nsys profile` (Cell 16 `v1_check.ipynb` — `synthetic`)
+
+| Kernel CUDA trong V1 | Tỷ trọng GPU Kernel (Medium) | Thời gian TB/lần (Medium) | Tỷ trọng GPU Kernel (Large) | Thời gian TB/lần (Large) | Nguyên nhân phần cứng thực tế |
+|---|---:|---:|---:|---:|---|
+| `kernel_ransac_refit_and_finalize<<<1, 1>>>` | **57.8%** | `7.107 ms` | **35.8%** | `4.445 ms` | Chạy tuần tự trên **1 thread duy nhất**: 3 vòng lặp duyệt `n_matches`, gọi `sqrt()` chuẩn hóa Hartley và cộng dồn `144` phép tính FP64/inlier cho hệ normal `8×9` (trên T4 `sm_75`, thông lượng FP64 = 1/32 FP32 và chỉ 1 lane hoạt động). |
+| `kernel_ransac_generate_samples<<<1, 1>>>` | **9.3%** | `1.148 ms` | **6.8%** | `0.842 ms` | Chạy 1 thread sinh `2000×4` mẫu LCG nhưng đọc/ghi trực tiếp mảng global `d_sample_indices` ngay trong vòng lặp kiểm tra trùng chỉ số. |
+| `kernel_gaussian_blur` (Stage 1) | 5.0% | `0.308 ms` | **14.4%** | `0.891 ms` | Mỗi pixel đọc lặp 25 lần từ global memory (sẽ thành bottleneck lớn ở 4K sau khi tối ưu S5). |
+| `kernel_fast_response` (Stage 2) | 3.3% | `0.205 ms` | **9.2%** | `0.568 ms` | Mỗi pixel đọc vành tròn Bresenham 16 điểm từ global memory ở 4K. |
+| `kernel_stage6_warp_blend` (Stage 6) | 2.6% | `0.326 ms` | **8.3%** | `1.033 ms` | Nội suy bilinear trên canvas lớn 4K (`6297×2259`). |
+| `kernel_ransac_hypotheses_and_inliers<<<2000, 128>>>` | **3.5%** | `0.432 ms` | **2.4%** | `0.298 ms` | Mỗi block 128 threads chỉ xử lý 1 giả thuyết, tốn chi phí điều phối 2.000 block nhỏ và `__syncthreads()`. |
+
+#### C. Quyết định khóa tối ưu cho V2 (`parent: V1`)
+
+- **Phiên bản:** `V2` (`--version 2`), kế thừa trực tiếp `V1` (`parent_version = "V1"`).
+- **Một ý tưởng tối ưu chính duy nhất:** **Song song hóa khử tuần tự & thu gọn hợp tác mức Warp/Block cho Stage 5 RANSAC (`Cooperative Warp/Block-Parallel RANSAC & Consensus Refit`)**.
+- **Lý do kỹ thuật (đúng tinh thần Mục 9 D4 kết hợp thực chứng Mục 18.2 dòng 1020):** Nếu chỉ đổi `hypotheses_and_inliers` sang warp-per-hypothesis mà bỏ mặc kernel 1-thread `refit_and_finalize<<<1, 1>>>`, V2 chỉ tác động vào `2.4% – 3.5%` thời gian GPU và bỏ sót gần `90%` chi phí thực của Stage 5. Do đó V2 áp dụng thống nhất **một nguyên lý kiến trúc CUDA trên nội bộ Stage 5** — thay thế thực thi tuần tự đơn luồng / đồng bộ cấp block thưa thớt bằng **thu gọn song song mức warp (`__shfl_down_sync`) và cây nhị phân cố định thứ tự trên shared memory**:
+  1. **`kernel_ransac_refit_and_finalize_v2<<<1, 256>>>`:** Mở rộng từ `1` thread lên `256` threads (8 warps) cùng hợp tác xử lý tập `n_matches`:
+     - Song song hóa kiểm tra inliers và thu gọn tổng tọa độ centroid `(cax, cay, cbx, cby, n_inl)` theo cây nhị phân cố định thứ tự trên shared memory.
+     - Song song hóa phép tính khoảng cách `sqrt()` chuẩn hóa Hartley `(mean_a, mean_b)` trên 256 threads.
+     - Song song hóa tích lũy ma trận hệ phương trình chuẩn `8×9` (`double`) theo cây nhị phân cố định thứ tự (đảm bảo **tất định 100%** qua nhiều lần chạy lặp lại!); chỉ giữ bước khử Gauss `8×8` partial pivoting (`~512` phép tính vô hướng) trên thread 0, sau đó cả 256 threads đếm lại `refined_inliers` song song.
+     - Khi rơi vào nhánh `translation_fallback`: dùng 256 threads chấm điểm đồng thuận song song (`1 thread / candidate` với tie-break `idx` nhỏ nhất cố định) và đếm lại `fallback_inliers` song song thay cho vòng lặp bậc hai $O(n_{\text{cand}}^2)$ trên 1 thread.
+  2. **`kernel_ransac_hypotheses_and_inliers_v2` (Warp-per-Hypothesis — Candidate C):** Gom 1 warp (`32` threads) xử lý 1 giả thuyết (block `256` threads = `8` giả thuyết/block, tổng cộng `250` blocks thay vì `2.000` blocks), lane 0 giải 4-point normalized DLT trên vùng shared memory riêng của từng warp, 32 lanes chia đều `n_matches` và thu gọn số inliers bằng `__shfl_down_sync(0xffffffffu, ...)`, loại bỏ hoàn toàn `__syncthreads()` trong vòng đếm inliers.
+  3. **Lưu mẫu trên thanh ghi ở `kernel_ransac_generate_samples_v2`:** Vẫn giữ nguyên thuật toán LCG `seed = 42` tuần tự xuyên giả thuyết để bảng `2000×4` **khớp từng chỉ số 100% với V0 và V1**, nhưng giữ 4 chỉ số đang chọn trong thanh ghi `int chosen[4]` rồi ghi một lần ra `d_sample_indices` thay vì đọc ngược từ global memory trong vòng lặp loại trùng.
+
+---
+
+### 25.3 Hợp đồng bất biến và kiến trúc code cho V2
+
+1. **Tuyệt đối bảo toàn V0 và V1:** Không sửa logic kernel của `V1` (`stage5_ransac_gpu` giữ nguyên để `./stitch --version 1` luôn chạy lại đúng từng con số cũ). Tạo hàm `stage5_ransac_v2_gpu(...)` khai báo rõ trong `src/cuda_pipeline.cuh`.
+2. **Không nhân bản toàn bộ pipeline (Mục 17.4):** Trong `src/cuda_pipeline.cu`, cấu trúc hóa hàm điều phối nội bộ dùng cấu hình `CudaPipelineConfig` (chọn phiên bản `V1` hay `V2`, chuỗi `version_str`, `parent_version_str`, `optimization_str`, và nhánh gọi Stage 5 tương ứng). Các Stage 1, 2, 3, 4, 6 dùng chung hoàn toàn giữa V1 và V2.
+3. **Không gộp sang tối ưu của Stage khác:** Nghiêm cấm sửa kernel Stage 1 (tiling/fusion), Stage 2, Stage 3, Stage 4 (shared tiling), Stage 6 (texture) hoặc thêm CUDA Streams / Pinned Memory trong V2. Những hạng mục đó để dành cho vòng bình xét V3 sau khi có profile của V2.
+4. **Đảm bảo tất định (Determinism) và ngưỡng sai số:**
+   - Bảng mẫu `2000×4` của V2 phải trùng khớp 100% với V0 và V1.
+   - Mọi phép cộng song song `double` trong bước refit phải dùng **cây thu gọn nhị phân theo thứ tự chỉ số thread cố định** (không dùng `atomicAdd` kiểu dấu phẩy động không tất định) để chạy lặp lại `N` lần luôn cho ra cùng một ma trận `H` bit-exact giữa các run của V2.
+   - Do phép cộng cây nhị phân `double` có thứ tự kết hợp khác phép cộng tuần tự của V0/V1 ở mức $\sim 10^{-13}$, `H` sau khi ép về `float` phải thỏa mãn nghiêm ngặt: cùng `status` và `transform_model`, `grid_rmse_vs_v0 <= 1.0 px` (kỳ vọng thực tế `< 10^{-3} px`), `synthetic` GT RMSE `<= 0.1%` đường chéo, `SSIM >= 0.98`, `coverage_iou >= 0.99`.
+
+---
+
+### 25.4 Bảng phân công chi tiết thực hiện V2 cho 3 thành viên
+
+| Thành viên | Vai trò trong V2 | Mã Task | Công việc cụ thể | Phạm vi File được phép sửa | Reviewer nghiệm thu |
+|---|---|---|---|---|---|
+| **Phạm Minh Thông** (`23120364`) | Trưởng nhóm, **Owner V2 Kernel (Stage 5)** & Tích hợp CLI/Pipeline | `V2-0`, `V2-K5` | **1. (`V2-0`)** Khôi phục `parent_version_str` (`None`/`V0`/`V1`); xuất thêm `canvas_origin_x/y`, `panorama_width/height` và tăng độ chính xác `homography_a_to_b` lên `setprecision(9)` trong `export_metrics_json`; dọn sạch warning `-Wclass-memaccess` trong `tests/test_cuda.cu`.<br>**2. (`V2-K5`)** Thiết kế `CudaPipelineConfig` dùng chung cho V1/V2 trong `src/cuda_pipeline.cu` (không copy pipeline); triển khai `stage5_ransac_v2_gpu` (Warp-per-hypothesis + Parallel `<<<1, 256>>>` Refit/Fallback tất định + Register sample buffering); nối `--version 2` trong `src/versions.h` & `src/main.cu`; viết `Test Suite 10` kiểm thử V2 vs V0/V1 trong `tests/test_cuda.cu`. | `src/common.h`, `src/v0_sequential.cpp` (chỉ phần JSON exporter), `src/versions.h`, `src/main.cu`, `src/cuda_pipeline.cuh`, `src/cuda_pipeline.cu`, `src/cuda_stage5_ransac.cu` (hoặc tách thêm `src/cuda_stage5_ransac_v2.cu` + cập nhật `Makefile`), `tests/test_cuda.cu` | **Tiến** (kiểm correctness/determinism)<br>**Tuấn** (kiểm timing/sanitizer/schema) |
+| **Nguyễn Lê Tấn Tiến** (`23120369`) | **Owner Verification S2/V2**, Visual/Dataset Audit & Khảo sát tiền V3 | `V2-T1`, `V2-T2`, `V2-T3` | **1. (`V2-T1`)** Viết bộ unit test cô lập cho Stage 2 GPU (`test_stage2_cuda_correctness`: ảnh phẳng = 0 kp, góc đơn biết trước, biên 20 px, tie-break khóa ghép `(response DESC, linear_index ASC)`, repeated-run determinism đối chiếu 1:1 với V0 CPU) để đóng mục `stage2_fixtures` từ G1.<br>**2. (`V2-T2`)** Kiểm định độc lập chất lượng ghép ảnh và mô hình cho V1 & V2 trên 15 cấu hình (`evidence/reviews/G1_G2_visual_audit.md`): soi vùng nối Small/Medium + crop vùng nối 4K, phân tích nguyên nhân ca `site3_custom-large` (`LOW_CONFIDENCE` do lưới chắn lặp lại + phối cảnh mạnh), kiểm tra LMS cho `dataset/provided/` và chuẩn bị hồ sơ failure case thực tế.<br>**3. (`V2-T3`)** Phân tích chi tiết cấu trúc truy cập bộ nhớ của Stage 2 trên 4K (`kernel_fast_response` + `kernel_nms_compact`, chiếm `23.44%` ở V1 4K) làm cơ sở kỹ thuật sẵn sàng so sánh với Stage 1 khi chọn V3 (chỉ phân tích, không sửa kernel S2 ở V2). | `tests/test_stage2_cuda.cuh` (hoặc hàm test S2 tích hợp vào `tests/test_cuda.cu` qua điều phối với Thông), `dataset/manifest.json` (chỉ khi cập nhật trạng thái `provided`/failure), `evidence/reviews/*` | **Thông** (kiểm memory/biên test S2)<br>**Tuấn** (kiểm tích hợp test runner) |
+| **Đào Quốc Tuấn** (`23120392`) | **Owner Benchmark/Validator Harness (`B0`)**, Profiling T4 & Báo cáo V2 | `V2-B0`, `V2-P2`, `V2-R2` | **1. (`V2-B0`)** Nâng cấp `scripts/validate_metrics.py` kiểm tra `parent_version` theo chuỗi kế thừa và trường `canvas_origin_x/y`, `panorama_width/height`; bổ sung negative CLI tests vào `tests/test_scripts.py`; xây dựng `scripts/validate_cpu_gpu.py` (dùng `canvas_origin` thật từ JSON, ép kiểu Python `int`/`float` chuẩn không bị lỗi `np.int64`) và `scripts/benchmark_final.py` (chạy tự động các version trong 1 session, trích xuất `raw_runs.jsonl`, tính `Avg/Median/Min/CV`, `speedup_vs_v0`, `speedup_vs_parent`); tạo `version_manifest.json`.<br>**2. (`V2-P2`)** Chạy trên cùng 1 phiên Colab Tesla T4: (a) bộ `test_cuda` + `compute-sanitizer` (`memcheck`, `racecheck`, `synccheck`) cho V2 Small & 4K; (b) ma trận benchmark sạch không profiler cho `V0, V1, V2` (`45` cấu hình × `5` timed runs); (c) phiên `nsys profile` (và `ncu` cho kernel Stage 5 nếu runtime cho phép) tách riêng trên V2 Medium & Large để định lượng mức giảm thời gian S5 và xếp hạng ứng viên V3.<br>**3. (`V2-R2`)** Viết báo cáo 5 phần của V2 (`evidence/optimizations/v2_five_part_note.md`) từ số liệu thật và khởi tạo khung `scripts/build_final_notebook.py`. | `scripts/validate_metrics.py`, `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, `scripts/build_final_notebook.py`, `tests/test_scripts.py`, `version_manifest.json`, `evidence/optimizations/*`, `evidence/profiles/*` | **Thông** (kiểm biên đo timing & công thức speedup)<br>**Tiến** (kiểm số liệu correctness & độc lập chạy lại) |
+
+---
+
+### 25.5 Trình tự phối hợp Git hiện hành (Thông đã hoàn tất `V2-0` + `V2-K5` trên `main`)
+
+1. **Chặng 1 — Thông đã khóa nền tảng `V2-0` + `V2-K5` trên nhánh `main` (ĐÃ XONG & NGHIỆM THU T4):**
+   - Thông đã hoàn tất `V2-0` (`parent_version_str`, `canvas_origin_x/y`, `panorama_width/height`, `setprecision(9)`, sửa `-Wclass-memaccess`) và `V2-K5` (`CudaPipelineConfig`, `stage5_ransac_v2_gpu`, `--version 2`, `Test Suite 10` trong `tests/test_cuda.cu`), đồng thời nghiệm thu hoàn chỉnh trên Colab Tesla T4 tại `notebooks/v2_check.ipynb` (mục `25.8`).
+2. **Chặng 2 — Tiến và Tuấn kéo `main` mới nhất về và làm phần việc còn lại trên 2 nhánh tách biệt:**
+   - **Tiến** (`feat/tien-v2-verify`, tạo từ `main`): làm `V2-T1` (`tests/test_stage2_cuda.cuh` + gọi từ `tests/test_cuda.cu`), `V2-T2` (`evidence/reviews/G1_G2_visual_audit.md`) và `V2-T3` (phân tích bộ nhớ Stage 2 trên 4K). **Không sửa** mã nguồn C++/CUDA của Thông ở `src/`.
+   - **Tuấn** (`feat/tuan-v2-harness`, tạo từ `main`): làm `V2-B0` (`scripts/validate_metrics.py`, `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, `tests/test_scripts.py`, `version_manifest.json`), chạy kiểm chứng lại `V2-P2` và đối chiếu khớp với chuẩn `25.8`, rồi hoàn tất `V2-R2` (`evidence/optimizations/v2_five_part_note.md`) và khung `scripts/build_final_notebook.py`. **Không sửa** `src/` hay `tests/test_cuda.cu`.
+3. **Chặng 3 — Hợp nhất & Kiểm tra chéo trên Colab Tesla T4:**
+   - Tiến và Tuấn tự chạy kiểm chứng nhánh của mình trên Colab T4 (hoặc môi trường hợp lệ tương ứng) và đối chiếu **trùng khớp tuyệt đối** với mốc chuẩn tại Mục `25.8` trước khi mở PR/bàn giao.
+   - Thông review và merge `feat/tien-v2-verify` và `feat/tuan-v2-harness` vào `main`.
+4. **Chặng 4 — Review chéo, Chốt Gate G2 & Khóa đề bài V3:**
+   - Tiến và Tuấn ký review code/số liệu V2 của Thông; Thông và Tiến ký review harness/báo cáo của Tuấn tại `evidence/reviews/G2.md`.
+   - Căn cứ số liệu `nsys` V2 4K tại Mục `25.8` (Stage 1 chiếm `30.2%`, Stage 2 chiếm `23.6%`), cả nhóm khóa chính thức tên tối ưu duy nhất cho **V3 (`parent: V2`)** vào Mục 9 D1.
+
+---
+
+### 25.6 Prompt chuẩn giao việc cho AI Agent của từng thành viên ở giai đoạn V2
+
+Mỗi thành viên khi dùng AI agent sao chép đúng khối prompt của mình dưới đây (không dùng một prompt yêu cầu làm thay phần của thành viên khác):
+
+#### 1. Prompt dành cho Agent của Thông (`Task V2-0 & V2-K5`)
+```text
+Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 9, 17.4, 18.2, 20–22 và toàn bộ Mục 25).
+Thực hiện Task V2-0 và V2-K5 của Phạm Minh Thông:
+- Chỉ sửa trong phạm vi file được giao cho Thông tại Mục 25.4; giữ nguyên thay đổi hợp lệ của thành viên khác.
+- V2-0: Khôi phục parent_version_str ("None" cho V0, "V0" cho V1, "V1" cho V2); xuất thêm canvas_origin_x, canvas_origin_y, panorama_width, panorama_height và in homography_a_to_b với setprecision(9) trong export_metrics_json; thay std::memset trên Descriptor bằng khởi tạo giá trị chuẩn để hết cảnh báo -Wclass-memaccess trong tests/test_cuda.cu.
+- V2-K5: Cấu trúc hóa điều phối dùng chung CudaPipelineConfig trong src/cuda_pipeline.cu (không nhân bản code S1–S6), bảo toàn nguyên vẹn đường chạy --version 1, và triển khai --version 2 (stage5_ransac_v2_gpu) với đúng một ý tưởng tối ưu trên Stage 5 theo Mục 25.2.C & 25.3:
+  (1) kernel_ransac_refit_and_finalize_v2<<<1, 256>>> thu gọn cây nhị phân cố định thứ tự trên shared memory cho centroid, chuẩn hóa Hartley, ma trận normal 8x9 double, đếm lại refined_inliers và chấm điểm song song translation fallback;
+  (2) kernel_ransac_hypotheses_and_inliers_v2 theo mô hình 1 warp/hypothesis dùng __shfl_down_sync;
+  (3) giữ nguyên chuỗi mẫu LCG seed=42 bảng 2000x4 khớp 100% V0/V1 với bộ đệm thanh ghi cục bộ.
+- Viết unit test kiểm chứng bảng mẫu, tính tất định qua nhiều runs, và độ khớp V2 vs V0/V1 (grid RMSE <= 1.0 px, cùng status/transform_model, SSIM >= 0.98, IoU >= 0.99). Không tự push hoặc đánh dấu reviewer đã duyệt.
+```
+
+#### 2. Prompt dành cho Agent của Tiến (`Task V2-T1, V2-T2 & V2-T3`)
+```text
+Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 18.3, 20–22 và toàn bộ Mục 25).
+Thực hiện Task V2-T1, V2-T2 và V2-T3 của Nguyễn Lê Tấn Tiến:
+- Chỉ làm việc trong phạm vi file của Tiến tại Mục 25.4; không tự sửa kernel S1/S4/S5/S6 hay tạo tối ưu S2 mới trong V2.
+- V2-T1: Viết bộ unit test cô lập cho Stage 2 GPU (tests/test_stage2_cuda.cuh để tích hợp sạch vào tests/test_cuda.cu) kiểm tra ảnh phẳng = 0 keypoint, góc đơn biết trước, biên 20 px, tie-break khóa ghép (response DESC, linear_index ASC), số lượng candidates và tính tất định qua nhiều lần chạy lặp lại đối chiếu 1:1 với stage2_fast_nms_topk_cpu.
+- V2-T2: Lập biên bản kiểm định chất lượng hình ảnh & mô hình cho V1/V2 tại evidence/reviews/G1_G2_visual_audit.md (kiểm tra vùng nối, giải thích ca LOW_CONFIDENCE ở site3_custom-large, rà soát trạng thái dataset provided và mô tả rõ 1 failure case thực tế theo Mục 18.3).
+- V2-T3: Đọc src/cuda_stage2_fast_nms_topk.cu và số liệu nsys ở Mục 25.2 để viết ghi chú phân tích chi phí truy cập bộ nhớ của Stage 2 ở 4K làm cơ sở đối chiếu với Stage 1 khi nhóm bình xét V3. Không tự push hoặc ký thay reviewer.
+```
+
+#### 3. Prompt dành cho Agent của Tuấn (`Task V2-B0, V2-P2 & V2-R2`)
+```text
+Đọc AGENTS.md và project_plan.md (đặc biệt Mục 3–4, 9, 18.4, 20–22 và toàn bộ Mục 25).
+Thực hiện Task V2-B0, chuẩn bị kịch bản V2-P2 và khung V2-R2 của Đào Quốc Tuấn:
+- Chỉ sửa trong phạm vi file của Tuấn tại Mục 25.4 (scripts/*, tests/test_scripts.py, version_manifest.json, evidence/optimizations/*).
+- V2-B0:
+  (1) Cập nhật scripts/validate_metrics.py kiểm tra parent_version đúng chuỗi kế thừa (V0->None, V1->V0, V2->V1, V3->V2) và kiểm tra các trường canvas_origin_x/y, panorama_width/height khi có mặt; bổ sung negative CLI tests vào tests/test_scripts.py.
+  (2) Viết scripts/validate_cpu_gpu.py đối chiếu tự động V1/V2 với V0 & synthetic GT (dùng trực tiếp canvas_origin_x/y từ JSON, ép kiểu Python int/float tường minh tránh lỗi numpy.int64 JSON, kiểm tra grid RMSE <= 1.0 px, SSIM >= 0.98 trên common valid mask, coverage IoU >= 0.99, cùng status và transform_model).
+  (3) Viết scripts/benchmark_final.py chạy ma trận V0/V1/V2 trong cùng một phiên GPU, trích xuất raw_runs.jsonl, tính Avg/Median/Min/CV và cả hai chỉ số speedup_vs_v0, speedup_vs_parent; khởi tạo version_manifest.json.
+- Chuẩn bị kịch bản chạy Colab T4 tách biệt vòng đo benchmark sạch với vòng nsys/compute-sanitizer (V2-P2) và tạo mẫu báo cáo 5 phần tại evidence/optimizations/v2_five_part_note.md (V2-R2). Không bịa số liệu GPU khi chưa chạy thật; không tự push.
+```
+
+---
+
+### 25.7 Checklist chốt Gate G2 trước khi mở V3
+
+- [x] `V2-0` hoàn tất (Thông): JSON xuất đúng `parent_version` (`"None"` cho V0, `"V0"` cho V1, `"V1"` cho V2) và `canvas_origin_x/y`, `panorama_width/height`; build `test_cuda` sạch `0` warnings (`notebooks/v2_check.ipynb`).
+- [x] `--version 0`, `--version 1`, `--version 2` cùng build và chạy từ một binary `./stitch`; kết quả `--version 1` giữ nguyên so với mốc G1 (`notebooks/v2_check.ipynb`).
+- [x] Bảng mẫu `2000×4` của V2 khớp 100% V0/V1; repeated runs của V2 cho cùng counts và cùng ma trận `H` tất định (`Test 10.1–10.3`).
+- [x] `compute-sanitizer` (`memcheck --leak-check full`, `racecheck`, `synccheck`) sạch `0 errors / 0 leaks / 0 hazards` trên V2 (`test_cuda` + `stitch` Small & 4K — 7/7 checks PASS).
+- [x] Ma trận 45 cấu hình `V0, V1, V2` (`5 pairs × 3 sizes × 5 timed runs`, không bật profiler) và `nsys` V2 Medium/Large đã chạy tại `notebooks/v2_check.ipynb`, lưu `raw_runs.jsonl` và đạt `SSIM >= 0.99996`, `IoU = 1.00000`, `grid_rmse_vs_v0 = 0.00000 px`.
+- [ ] **Tiến (`V2-T1..T3`):** Hoàn thành suite cô lập Stage 2 (`tests/test_stage2_cuda.cuh`), biên bản kiểm định ảnh `evidence/reviews/G1_G2_visual_audit.md` và ghi chú phân tích bộ nhớ S2 4K.
+- [ ] **Tuấn (`V2-B0`, `V2-R2`):** Đưa logic kiểm định/benchmark thành script chính thức trong repo (`scripts/validate_metrics.py`, `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, `tests/test_scripts.py`, `version_manifest.json`), chạy đối chiếu khớp mốc Mục `25.8`, hoàn tất `evidence/optimizations/v2_five_part_note.md`.
+- [ ] **Chốt Gate G2:** Chữ ký review chéo của cả 3 thành viên tại `evidence/reviews/G2.md` và khóa ứng viên số 1 cho **V3 (`parent: V2`)**.
+
+---
+
+### 25.8 Mốc chuẩn V2 của Thông đã nghiệm thu trên Tesla T4 (`notebooks/v2_check.ipynb`) & Giao ước bàn giao cho Tiến và Tuấn
+
+Mục này là **hợp đồng nghiệm thu chuẩn** sau khi Thông push mã nguồn V2 lên nhánh `main`. Tiến và Tuấn kéo `main` mới nhất về, làm phần việc của mình và **chỉ được coi là hoàn thành** khi kết quả chạy thực tế trên nhánh bàn giao **trùng khớp** các tiêu chuẩn và số liệu tham chiếu dưới đây.
+
+#### 1. Trạng thái mã nguồn V2 trên `main` và nguyên tắc bất biến
+- Toàn bộ code `V2-0` + `V2-K5` của Thông đã có sẵn trên `main` (`src/common.h`, `src/v0_sequential.cpp`, `src/versions.h`, `src/main.cu`, `src/cuda_pipeline.cuh`, `src/cuda_pipeline.cu`, `src/cuda_stage5_ransac.cu`, `tests/test_cuda.cu`, `Makefile`) kèm notebook chứng cứ `notebooks/v2_check.ipynb`.
+- **Cấm tuyệt đối:** Tiến và Tuấn **không viết lại, không sửa** thuật toán Stage 5 V2, không sửa Stage 1/3/4/6 hay đổi tolerance để ép PASS. Mọi thay đổi chỉ nằm trong phạm vi file được giao tại Mục `25.4`.
+
+#### 2. Bảng chuẩn bắt buộc đối chiếu khi nghiệm thu nhánh của Tiến & Tuấn
+
+1. **Biên dịch & Unit/Integration Tests (`make clean && make cpu && make test && make cuda && make test_cuda && python3 tests/test_scripts.py && ./test_cuda`):**
+   - `make cpu`, `make cuda`, `make test_cuda`: `exit = 0`, **0 compiler warnings**.
+   - `make test`: `7/7` PASS; `python3 tests/test_scripts.py`: `7/7` PASS (với Tuấn phải gồm thêm negative CLI tests).
+   - `./test_cuda`: toàn bộ `Test 1..10` (+ suite Stage 2 `V2-T1` sau khi Tiến tích hợp) đều **PASS, 0 `[SKIP]`**. Cụ thể tại `Test 9 & Test 10` (`synthetic/small`):
+     - `kpA = 852/852`, `kpB = 917/917`, `matches = 259/259`, `inliers = 253/253`.
+     - `grid RMSE vs V0 = 0.000000 px`, `grid RMSE vs V1 = 0.000000 px`, `Coverage IoU = 1.00000`, `Common ROI MAE = 0.0020 LSB`.
+2. **`compute-sanitizer` (7/7 kiểm tra bắt buộc sạch tuyệt đối trên Colab Tesla T4):**
+   - `compute-sanitizer --tool memcheck --leak-check full ./test_cuda` → `0 bytes leaked in 0 allocations`, `0 errors`.
+   - `compute-sanitizer --tool racecheck ./test_cuda` → `0 hazards displayed (0 errors, 0 warnings)`.
+   - `compute-sanitizer --tool synccheck ./test_cuda` → `0 errors`.
+   - `memcheck --leak-check full`, `racecheck`, `synccheck` trên `./stitch dataset/synthetic/left_small.jpg dataset/synthetic/right_small.jpg ... --version 2 --runs 1` → `0 errors / 0 leaks / 0 hazards`.
+   - `compute-sanitizer --tool memcheck --leak-check full ./stitch dataset/synthetic/left_large.jpg dataset/synthetic/right_large.jpg ... --version 2 --runs 1` → `0 bytes leaked in 0 allocations`, `0 errors`.
+3. **Negative CLI & Ma trận 45 cấu hình (`5 cases × 3 sizes × V0/V1/V2`, `--runs 5`, không bật profiler):**
+   - Negative CLI (`--version 3`, `--version 99`, `--runs 0`, file ảnh không tồn tại): bắt buộc thoát khác `0` (`exit = 2`).
+   - Toàn bộ `45/45` lượt chạy qua `scripts/validate_metrics.py` (`exit = 0`), đúng `parent_version` (`None` cho V0, `V0` cho V1, `V1` cho V2), đúng `canvas_origin_x/y` và kích thước ảnh PNG khớp `panorama_width × panorama_height`.
+   - **Độ chính xác bắt buộc khớp 100% ở cả 15 cấu hình (`V0 = V1 = V2`):**
+     - `status` & `transform_model`: `14` cấu hình `SUCCESS` (`homography`), riêng `site3_custom/large` là `LOW_CONFIDENCE` với `inliers = 8/15`.
+     - `grid_rmse_vs_v0 = 0.00000 px` (`<= 1.0 px`), `V2 - V1 = 0.000000 px`.
+     - `SSIM`: `0.99996 – 1.00000` (`>= 0.98`), `coverage_iou = 1.00000` (`>= 0.99`).
+     - `synthetic` Ground Truth RMSE (`V0 = V1 = V2`): `small = 0.49578 px`, `medium = 0.31865 px`, `large = 0.23763 px`.
+   - **Hiệu năng tham chiếu V2 trên Tesla T4 (trung bình 5 bộ ảnh, dùng để Tuấn đối chiếu trong `benchmark_final.py` & `v2_five_part_note.md`, sai số dao động nhỏ do jitter phần cứng T4 là bình thường nhưng xu hướng speedup phải nhất quán):**
+     - `small` (720p): `S5` `2.825 -> 1.478 ms` (`1.91x`) | `Kernel` `4.968 -> 3.579 ms` (`1.39x`) | `E2E` `183.91 (V0) / 8.22 (V1) / 6.78 ms (V2)` (`1.21x` vs V1, `27.14x` vs V0).
+     - `medium` (1080p): `S5` `3.695 -> 1.293 ms` (`2.86x`) | `Kernel` `6.866 -> 4.093 ms` (`1.68x`) | `E2E` `423.48 (V0) / 13.91 (V1) / 11.44 ms (V2)` (`1.22x` vs V1, `37.01x` vs V0).
+     - `large` (4K): `S5` `2.579 -> 1.519 ms` (`1.70x`) | `Kernel` `9.750 -> 9.411 ms` (`1.04x`) | `E2E` `1183.47 (V0) / 36.74 (V1) / 37.15 ms (V2)` (`0.99x` vs V1, `31.86x` vs V0; chuyển giao PCIe H2D `14.851 ms` + D2H `12.652 ms` chiếm ~`74%` E2E 4K).
+4. **Profile `nsys` V2 trên `synthetic/large` (`--runs 1`, gồm warmup + run 1) làm căn cứ cho V2-T3 & V3:**
+   - `kernel_ransac_refit_and_finalize_v2`: giảm từ `8.330 ms` (`35.6%` GPU kernel time ở V1) xuống `0.367 ms` (`2.4%` ở V2, ~`22.7x`).
+   - Tỷ trọng compute V2 4K hiện tại: **Stage 1 (`30.2%`)** (`kernel_gaussian_blur` `21.8%` + `kernel_rgb_to_gray` `8.4%`) > **Stage 2 (`23.6%`)** (`kernel_fast_response` `13.9%` + `kernel_nms_compact` `6.9%` + CUB sort `2.8%`) > **Stage 5 (`15.8%`)** > **Stage 6 (`12.9%`)** > **Stage 4 (`9.1%`)** > **Stage 3 (`8.2%`)**.
+
+#### 3. Quy trình thực hiện cụ thể cho Tiến và Tuấn sau khi kéo `main`
+- **Bước 1 (Chung):** `git fetch origin && git checkout -b <branch> origin/main` (`feat/tien-v2-verify` cho Tiến, `feat/tuan-v2-harness` cho Tuấn). Không dùng bản code cũ từ nhánh trước đó.
+- **Bước 2 — Hướng dẫn cho Tiến (`V2-T1`, `V2-T2`, `V2-T3`):**
+  1. Tạo `tests/test_stage2_cuda.cuh` kiểm thử cô lập Stage 2 GPU (ảnh phẳng `0 kp`, góc đơn biết trước, biên `20 px`, tie-break `(response DESC, linear_index ASC)`, repeated runs đối chiếu 1:1 `stage2_fast_nms_topk_cpu`). Nối gọi hàm test này trong `tests/test_cuda.cu` mà **không làm đổi** kết quả `Test 1..10` hay phát sinh warning/racecheck/leak mới.
+  2. Chạy `make test_cuda && ./test_cuda` và `compute-sanitizer` (memcheck/racecheck/synccheck) trên Colab T4 chứng minh vẫn đạt `0 warnings / 0 errors / 0 leaks / 0 hazards`.
+  3. Viết `evidence/reviews/G1_G2_visual_audit.md` (`V2-T2`) và ghi chú phân tích truy cập bộ nhớ Stage 2 trên 4K (`V2-T3`) dựa trên số liệu `nsys` ở mục `25.8.4`.
+- **Bước 3 — Hướng dẫn cho Tuấn (`V2-B0`, `V2-P2`, `V2-R2`):**
+  1. Cập nhật `scripts/validate_metrics.py`, `tests/test_scripts.py`, `version_manifest.json`, và viết `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, khung `scripts/build_final_notebook.py` đúng hợp đồng Mục `25.4` & `25.6`.
+  2. Chạy chính các script vừa viết trên Colab Tesla T4 (`45` cấu hình `--runs 5`, tách riêng với `compute-sanitizer` và `nsys`), kiểm chứng **100%** kết quả `validate_cpu_gpu.py` và `validate_metrics.py` khớp số liệu mục `25.8.2` (`SSIM`, `IoU`, `grid_rmse_vs_v0`, `status`, `synthetic GT`).
+  3. Viết `evidence/optimizations/v2_five_part_note.md` (`V2-R2`) từ số liệu chạy thật của `benchmark_final.py` + `nsys`.
+- **Bước 4 — Điều kiện bàn giao:** Push nhánh riêng lên GitHub kèm log/JSON/evidence đường dẫn rõ ràng và thông báo cho Thông review merge. Chỉ khi cả `V2-T1..T3`, `V2-B0/P2/R2` khớp chuẩn `25.8` và có đủ 3 chữ ký tại `evidence/reviews/G2.md` mới chuyển sang triển khai **V3**.

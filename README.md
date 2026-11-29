@@ -5,9 +5,9 @@
 Dao Quoc Tuan (23120392).
 
 The Midterm milestone is complete. For the Final work, use the single
-[20-day execution guide in project_plan_v4.md](project_plan_v4.md#final-start)
-(05–24 November 2026), including the named assignments, daily timeline,
-stage input/output contracts and acceptance checklists. Agents follow
+[execution guide in project_plan.md](project_plan.md#v2-execution-plan)
+(including the V1 T4 audit, V2 optimization plan, named 3-member assignments,
+stage input/output contracts and acceptance checklists). Agents follow
 [AGENTS.md](AGENTS.md) and the same guide.
 
 This repository implements and parallelizes an end-to-end **Panorama Image Stitching** pipeline using CUDA and modern C++17, comprising:
@@ -58,7 +58,7 @@ Prj/
 ├── Makefile                   # Automated build system: make cuda, make cpu, make test, make clean
 ├── requirements.txt           # Python dependency specifications
 ├── THIRD_PARTY_NOTICES.md     # Code/data attribution and algorithm references
-└── project_plan_v4.md         # Single authoritative project execution plan
+└── project_plan.md            # Single authoritative project execution plan
 ```
 
 ---
