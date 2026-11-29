@@ -2,7 +2,8 @@
 // CSC14120 - Lập trình song song
 // Đồ án: Ghép ảnh Panorama
 // Module: Test Suite 11 — Kiểm thử cô lập Stage 2 GPU (FAST-9 + 3×3 NMS + Top-K)
-// Tác giả: Nguyen Le Tan Tien (23120369) — Task V2-T1 (project_plan.md Mục 25.4, 25.8)
+// Nhóm tác giả: Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369), Dao Quoc Tuan (23120392)
+// Phụ trách file: Nguyen Le Tan Tien (23120369) — Task V2-T1 (project_plan.md Mục 25.4, 25.8)
 // External sources: Logic kiểm thử gốc của nhóm; fixture dựa trên định nghĩa
 //   FAST-9 (Rosten & Drummond, 2006) và tham chiếu V0 stage2_fast_nms_topk_cpu.
 //   Không sao chép mã từ nguồn ngoài.
