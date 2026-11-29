@@ -1514,6 +1514,12 @@ void test_stage5_v2_and_pipeline_correctness() {
 }
 
 // ============================================================================
+// TEST SUITE 11: Stage 2 CUDA cô lập (Tiến — V2-T1), dùng TEST_ASSERT,
+// LcgRngCpu và make_block_texture đã định nghĩa ở trên.
+// ============================================================================
+#include "test_stage2_cuda.cuh"
+
+// ============================================================================
 // MAIN RUNNER
 // ============================================================================
 int main() {
@@ -1531,6 +1537,7 @@ int main() {
     test_stage6_cuda_correctness();
     test_full_v1_e2e_vs_v0();
     test_stage5_v2_and_pipeline_correctness();
+    test_stage2_cuda_correctness();
 
     std::cout << "==============================================================================\n";
     std::cout << "[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!\n";
@@ -1538,6 +1545,7 @@ int main() {
     std::cout << "[TUAN_STAGE4_6_READY] Stage 4 Matching & Stage 6 Warp/Blend GPU: PASS!\n";
     std::cout << "[V1_FULL_CUDA_PASS]   Toàn bộ 6 stage V1 Basic CUDA + E2E vs V0 đã PASS!\n";
     std::cout << "[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!\n";
+    std::cout << "[TIEN_STAGE2_VERIFY]  Stage 2 FAST/NMS/Top-K isolated fixtures vs V0: PASS!\n";
     std::cout << "==============================================================================\n";
     return 0;
 }
