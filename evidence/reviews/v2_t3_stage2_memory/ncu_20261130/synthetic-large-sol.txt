@@ -1,0 +1,336 @@
+[1783] stitch@127.0.0.1
+  kernel_gaussian_blur(const float *, float *, int, int) (240, 135, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    GPU Throughput Chart
+    Table Name : GPU Throughput
+    ---------------- ----------- ------------
+    Metric Name      Metric Unit Metric Value
+    ---------------- ----------- ------------
+    Memory [%]                 %        49.62
+    Compute (SM) [%]           %        45.54
+    ---------------- ----------- ------------
+
+    GPU Throughput Breakdown
+    Table Name : Compute Throughput Breakdown
+    -------------------------------------------- ----------- ------------
+    Metric Name                                  Metric Unit Metric Value
+    -------------------------------------------- ----------- ------------
+    SM: Inst Executed Pipe Lsu                             %        45.54
+    SM: Pipe Fma Cycles Active                             %        32.12
+    SM: Issue Active                                       %        29.89
+    SM: Inst Executed                                      %        29.88
+    SM: Mio Inst Issued                                    %        16.26
+    SM: Mio2rf Writeback Active                            %        13.67
+    SM: Pipe Alu Cycles Active                             %        13.01
+    SM: Inst Executed Pipe Adu                             %         3.25
+    SM: Inst Executed Pipe Uniform                         %         1.63
+    SM: Mio Pq Read Cycles Active                          %         1.15
+    SM: Inst Executed Pipe Cbu Pred On Any                 %         0.90
+    SM: Mio Pq Write Cycles Active                         %         0.81
+    IDC: Request Cycles Active                             %            0
+    SM: Inst Executed Pipe Fp16                            %            0
+    SM: Inst Executed Pipe Ipa                             %            0
+    SM: Inst Executed Pipe Tex                             %            0
+    SM: Inst Executed Pipe Xu                              %            0
+    SM: Instruction Throughput Internal Activity           %            0
+    SM: Memory Throughput Internal Activity                %            0
+    SM: Pipe Fp64 Cycles Active                            %            0
+    SM: Pipe Shared Cycles Active                          %            0
+    SM: Pipe Tensor Cycles Active                          %            0
+    -------------------------------------------- ----------- ------------
+
+    Table Name : Memory Throughput Breakdown
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    L1: Data Pipe Lsu Wavefronts                                       %        49.62
+    L1: Lsuin Requests                                                 %        45.54
+    L1: Lsu Writeback Active                                           %        37.48
+    DRAM: Cycles Active                                                %        21.41
+    DRAM: Dram Sectors                                                 %        15.66
+    L1: Data Bank Reads                                                %        10.56
+    L2: T Sectors                                                      %         9.76
+    L1: M Xbar2l1tex Read Sectors                                      %         8.13
+    L1: M L1tex2xbar Req Cycles Active                                 %         7.47
+    L2: Lts2xbar Cycles Active                                         %         6.96
+    L2: Xbar2lts Cycles Active                                         %         6.72
+    GPU: Compute Memory Access Throughput Internal Activity            %         5.75
+    L2: T Tag Requests                                                 %         5.75
+    L2: D Sectors                                                      %         3.82
+    L2: D Sectors Fill Device                                          %         2.79
+    L1: Data Bank Writes                                               %         1.42
+    GPU: Compute Memory Request Throughput Internal Activity           %            0
+    L1: Data Pipe Tex Wavefronts                                       %            0
+    L1: F Wavefronts                                                   %         0.00
+    L1: Tex Writeback Active                                           %            0
+    L1: Texin Sm2tex Req Cycles Active                                 %         0.00
+    L2: D Atomic Input Cycles Active                                   %            0
+    L2: D Sectors Fill Sysmem                                          %         0.00
+    -------------------------------------------------------- ----------- ------------
+
+    OPT   This workload exhibits low compute throughput and memory bandwidth utilization relative to the peak           
+          performance of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak           
+          typically indicate latency issues. Look at Scheduler Statistics and Warp State Statistics for potential       
+          reasons.                                                                                                      
+
+    Section: Warp State Statistics
+    Table Name : Warp State (All Cycles)
+    ------------------------ ----------- ------------
+    Metric Name              Metric Unit Metric Value
+    ------------------------ ----------- ------------
+    Stall LG Throttle               inst        15.68
+    Stall Not Selected              inst         1.71
+    Stall Wait                      inst         1.51
+    Selected                        inst            1
+    Stall Math Pipe Throttle        inst         0.67
+    Stall Short Scoreboard          inst         0.42
+    Stall Dispatch Stall            inst         0.39
+    Stall Long Scoreboard           inst         0.39
+    Stall Drain                     inst         0.36
+    Stall MIO Throttle              inst         0.24
+    Stall No Instruction            inst         0.07
+    Stall Branch Resolving          inst         0.06
+    Stall IMC Miss                  inst         0.01
+    Stall Barrier                   inst            0
+    Stall Membar                    inst            0
+    Stall Misc                      inst         0.00
+    Stall Sleeping                  inst            0
+    Stall Tex Throttle              inst            0
+    ------------------------ ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Local Speedup: 69.51%                                                                                    
+          On average, each warp of this workload spends 15.7 cycles being stalled waiting for the L1 instruction queue  
+          for local and global (LG) memory operations to be not full. Typically, this stall occurs only when executing  
+          local or global memory instructions extremely frequently. Avoid redundant global memory accesses. Try to      
+          avoid using thread-local memory by checking if dynamically indexed arrays are declared in local scope, or if  
+          the kernel has excessive register pressure causing spills. If applicable, consider combining multiple         
+          lower-width memory operations into fewer wider memory operations and try interleaving memory operations and   
+          math instructions. This stall type represents about 69.5% of the total average of 22.6 cycles between         
+          issuing two instructions.                                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    INF   Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on         
+          sampling data. The Profiling Guide                                                                            
+          (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#metrics-reference) provides more details    
+          on each stall reason.                                                                                         
+
+  kernel_gaussian_blur(const float *, float *, int, int) (240, 135, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    GPU Throughput Chart
+    Table Name : GPU Throughput
+    ---------------- ----------- ------------
+    Metric Name      Metric Unit Metric Value
+    ---------------- ----------- ------------
+    Memory [%]                 %        49.51
+    Compute (SM) [%]           %        45.48
+    ---------------- ----------- ------------
+
+    GPU Throughput Breakdown
+    Table Name : Compute Throughput Breakdown
+    -------------------------------------------- ----------- ------------
+    Metric Name                                  Metric Unit Metric Value
+    -------------------------------------------- ----------- ------------
+    SM: Inst Executed Pipe Lsu                             %        45.48
+    SM: Pipe Fma Cycles Active                             %        32.08
+    SM: Inst Executed                                      %        29.85
+    SM: Issue Active                                       %        29.85
+    SM: Mio Inst Issued                                    %        16.24
+    SM: Mio2rf Writeback Active                            %        13.62
+    SM: Pipe Alu Cycles Active                             %        12.99
+    SM: Inst Executed Pipe Adu                             %         3.25
+    SM: Inst Executed Pipe Uniform                         %         1.62
+    SM: Mio Pq Read Cycles Active                          %         1.14
+    SM: Inst Executed Pipe Cbu Pred On Any                 %         0.90
+    SM: Mio Pq Write Cycles Active                         %         0.81
+    IDC: Request Cycles Active                             %            0
+    SM: Inst Executed Pipe Fp16                            %            0
+    SM: Inst Executed Pipe Ipa                             %            0
+    SM: Inst Executed Pipe Tex                             %            0
+    SM: Inst Executed Pipe Xu                              %            0
+    SM: Instruction Throughput Internal Activity           %            0
+    SM: Memory Throughput Internal Activity                %            0
+    SM: Pipe Fp64 Cycles Active                            %            0
+    SM: Pipe Shared Cycles Active                          %            0
+    SM: Pipe Tensor Cycles Active                          %            0
+    -------------------------------------------- ----------- ------------
+
+    Table Name : Memory Throughput Breakdown
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    L1: Data Pipe Lsu Wavefronts                                       %        49.51
+    L1: Lsuin Requests                                                 %        45.48
+    L1: Lsu Writeback Active                                           %        37.49
+    DRAM: Cycles Active                                                %        21.47
+    DRAM: Dram Sectors                                                 %        15.67
+    L1: Data Bank Reads                                                %        10.55
+    L2: T Sectors                                                      %         9.77
+    L1: M Xbar2l1tex Read Sectors                                      %         8.14
+    L1: M L1tex2xbar Req Cycles Active                                 %         7.47
+    L2: Lts2xbar Cycles Active                                         %         6.97
+    L2: Xbar2lts Cycles Active                                         %         6.72
+    L2: T Tag Requests                                                 %         5.76
+    GPU: Compute Memory Access Throughput Internal Activity            %         5.75
+    L2: D Sectors                                                      %         3.82
+    L2: D Sectors Fill Device                                          %         2.78
+    L1: Data Bank Writes                                               %         1.42
+    GPU: Compute Memory Request Throughput Internal Activity           %            0
+    L1: Data Pipe Tex Wavefronts                                       %            0
+    L1: F Wavefronts                                                   %         0.00
+    L1: Tex Writeback Active                                           %            0
+    L1: Texin Sm2tex Req Cycles Active                                 %         0.00
+    L2: D Atomic Input Cycles Active                                   %            0
+    L2: D Sectors Fill Sysmem                                          %         0.00
+    -------------------------------------------------------- ----------- ------------
+
+    OPT   This workload exhibits low compute throughput and memory bandwidth utilization relative to the peak           
+          performance of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak           
+          typically indicate latency issues. Look at Scheduler Statistics and Warp State Statistics for potential       
+          reasons.                                                                                                      
+
+    Section: Warp State Statistics
+    Table Name : Warp State (All Cycles)
+    ------------------------ ----------- ------------
+    Metric Name              Metric Unit Metric Value
+    ------------------------ ----------- ------------
+    Stall LG Throttle               inst        15.79
+    Stall Not Selected              inst         1.71
+    Stall Wait                      inst         1.51
+    Selected                        inst         1.00
+    Stall Math Pipe Throttle        inst         0.67
+    Stall Short Scoreboard          inst         0.42
+    Stall Long Scoreboard           inst         0.40
+    Stall Dispatch Stall            inst         0.39
+    Stall Drain                     inst         0.36
+    Stall MIO Throttle              inst         0.24
+    Stall No Instruction            inst         0.07
+    Stall Branch Resolving          inst         0.06
+    Stall IMC Miss                  inst         0.01
+    Stall Barrier                   inst            0
+    Stall Membar                    inst            0
+    Stall Misc                      inst         0.00
+    Stall Sleeping                  inst            0
+    Stall Tex Throttle              inst            0
+    ------------------------ ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Local Speedup: 69.8%                                                                                     
+          On average, each warp of this workload spends 15.8 cycles being stalled waiting for the L1 instruction queue  
+          for local and global (LG) memory operations to be not full. Typically, this stall occurs only when executing  
+          local or global memory instructions extremely frequently. Avoid redundant global memory accesses. Try to      
+          avoid using thread-local memory by checking if dynamically indexed arrays are declared in local scope, or if  
+          the kernel has excessive register pressure causing spills. If applicable, consider combining multiple         
+          lower-width memory operations into fewer wider memory operations and try interleaving memory operations and   
+          math instructions. This stall type represents about 69.8% of the total average of 22.6 cycles between         
+          issuing two instructions.                                                                                     
+    ----- --------------------------------------------------------------------------------------------------------------
+    INF   Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on         
+          sampling data. The Profiling Guide                                                                            
+          (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#metrics-reference) provides more details    
+          on each stall reason.                                                                                         
+
+  kernel_fast_response(const float *, float *, int, int) (32400, 1, 1)x(256, 1, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    GPU Throughput Chart
+    Table Name : GPU Throughput
+    ---------------- ----------- ------------
+    Metric Name      Metric Unit Metric Value
+    ---------------- ----------- ------------
+    Memory [%]                 %        33.74
+    Compute (SM) [%]           %        67.58
+    ---------------- ----------- ------------
+
+    GPU Throughput Breakdown
+    Table Name : Compute Throughput Breakdown
+    -------------------------------------------- ----------- ------------
+    Metric Name                                  Metric Unit Metric Value
+    -------------------------------------------- ----------- ------------
+    SM: Pipe Alu Cycles Active                             %        67.58
+    SM: Issue Active                                       %        60.99
+    SM: Inst Executed                                      %        60.98
+    SM: Pipe Fma Cycles Active                             %        38.96
+    SM: Inst Executed Pipe Lsu                             %        22.44
+    SM: Mio Inst Issued                                    %         8.41
+    SM: Inst Executed Pipe Xu                              %         8.34
+    SM: Mio2rf Writeback Active                            %         5.90
+    SM: Inst Executed Pipe Uniform                         %         4.17
+    SM: Inst Executed Pipe Adu                             %         2.78
+    SM: Inst Executed Pipe Cbu Pred On Any                 %         1.75
+    SM: Mio Pq Read Cycles Active                          %         0.05
+    SM: Mio Pq Write Cycles Active                         %         0.05
+    IDC: Request Cycles Active                             %            0
+    SM: Inst Executed Pipe Fp16                            %            0
+    SM: Inst Executed Pipe Ipa                             %            0
+    SM: Inst Executed Pipe Tex                             %            0
+    SM: Instruction Throughput Internal Activity           %            0
+    SM: Memory Throughput Internal Activity                %            0
+    SM: Pipe Fp64 Cycles Active                            %            0
+    SM: Pipe Shared Cycles Active                          %            0
+    SM: Pipe Tensor Cycles Active                          %            0
+    -------------------------------------------- ----------- ------------
+
+    Table Name : Memory Throughput Breakdown
+    -------------------------------------------------------- ----------- ------------
+    Metric Name                                              Metric Unit Metric Value
+    -------------------------------------------------------- ----------- ------------
+    DRAM: Cycles Active                                                %        33.74
+    DRAM: Dram Sectors                                                 %        24.65
+    L1: Lsuin Requests                                                 %        22.44
+    L2: T Sectors                                                      %        19.94
+    L1: M Xbar2l1tex Read Sectors                                      %        17.33
+    L2: Lts2xbar Cycles Active                                         %        14.88
+    L1: Data Pipe Lsu Wavefronts                                       %        12.75
+    L1: M L1tex2xbar Req Cycles Active                                 %        11.31
+    L1: Lsu Writeback Active                                           %        10.60
+    L2: Xbar2lts Cycles Active                                         %        10.04
+    L2: D Sectors                                                      %         7.51
+    GPU: Compute Memory Access Throughput Internal Activity            %         6.48
+    L2: T Tag Requests                                                 %         6.48
+    L2: D Sectors Fill Device                                          %         4.88
+    L1: Data Bank Reads                                                %         4.21
+    L1: Data Bank Writes                                               %         2.86
+    GPU: Compute Memory Request Throughput Internal Activity           %            0
+    L1: Data Pipe Tex Wavefronts                                       %            0
+    L1: F Wavefronts                                                   %         0.00
+    L1: Tex Writeback Active                                           %            0
+    L1: Texin Sm2tex Req Cycles Active                                 %         0.00
+    L2: D Atomic Input Cycles Active                                   %            0
+    L2: D Sectors Fill Sysmem                                          %         0.00
+    -------------------------------------------------------- ----------- ------------
+
+    OPT   Compute is more heavily utilized than Memory: Look at the Compute Workload Analysis section to see what the   
+          compute pipelines are spending their time doing. Also, consider whether any computation is redundant and      
+          could be reduced or moved to look-up tables.                                                                  
+
+    Section: Warp State Statistics
+    Table Name : Warp State (All Cycles)
+    ------------------------ ----------- ------------
+    Metric Name              Metric Unit Metric Value
+    ------------------------ ----------- ------------
+    Stall Not Selected              inst         2.51
+    Stall Math Pipe Throttle        inst         2.43
+    Stall Wait                      inst         1.94
+    Selected                        inst         1.00
+    Stall Long Scoreboard           inst         0.66
+    Stall Dispatch Stall            inst         0.53
+    Stall Short Scoreboard          inst         0.18
+    Stall Drain                     inst         0.10
+    Stall No Instruction            inst         0.10
+    Stall Branch Resolving          inst         0.07
+    Stall IMC Miss                  inst         0.02
+    Stall LG Throttle               inst         0.01
+    Stall Barrier                   inst            0
+    Stall Membar                    inst            0
+    Stall MIO Throttle              inst         0.00
+    Stall Misc                      inst         0.00
+    Stall Sleeping                  inst            0
+    Stall Tex Throttle              inst            0
+    ------------------------ ----------- ------------
+
+    WRN   The optional metric smsp__pcsamp_sample_count could not be found. Collecting it as an additional metric could 
+          enable the rule to provide more guidance.                                                                     
+

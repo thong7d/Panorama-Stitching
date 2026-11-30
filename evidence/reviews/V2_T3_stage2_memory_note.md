@@ -14,13 +14,13 @@ Phạm vi: chỉ phân tích, không sửa kernel Stage 2 hay bất kỳ file n�
 | Câu hỏi | Trả lời ngắn |
 |---|---|
 | Stage 2 ở 4K tốn gì? | Mỗi ảnh (nsys V2 4K): `kernel_fast_response` **0.829 ms (60 %)**, `kernel_nms_compact` **0.370 ms (27 %)**, CUB sort + build keys + scatter **≈ 0.175 ms (13 %)**. Ngoài kernel còn ≈ `0.28 ms`/cặp ảnh cho memcpy và đồng bộ host. |
-| Có memory-bound không? | Có dấu hiệu rõ, nhưng **chưa có ncu xác nhận**. FAST chỉ đạt băng thông hiệu dụng **80 GB/s (25 % đỉnh T4)**, NMS đạt **90 GB/s (28 %)**. Cả hai đều xa lý tưởng `0.207 / 0.104 ms`. |
-| Vì sao FAST chậm hơn lý tưởng 4×? | (1) **Nạp đủ 16 điểm vòng tròn trước khi kiểm tra shortcut**, trong khi chỉ `1.1–19.5 %` pixel 4K qua được shortcut. (2) Lượng nạp logic là `68 B/pixel` (564 MB ở 4K) so với 33 MB dữ liệu thật; tái sử dụng theo chiều dọc (7 hàng) phải đi qua L2 vì block 1D 256 chỉ phủ 1 hàng. |
-| Stage 2 có phụ thuộc dữ liệu không? | **Có, mạnh.** `n_cand` từ `912` đến `76 056` mỗi ảnh 4K; warp có lane vào nhánh nặng từ `0.8 %` đến `36 %`. S2 4K của `site3_custom` (lưới lặp) là `3.89 ms`, so với `1.69 ms` ở `synthetic`. |
-| So với Stage 1? | `kernel_gaussian_blur` còn xa lý tưởng hơn: **49 GB/s (15 % đỉnh)**, nạp logic `100 B/pixel` (829 MB), `1.347 ms`/ảnh. Dư địa của blur ≈ `1.14 ms`/ảnh, của FAST ≈ `0.62 ms`/ảnh. |
-| Khuyến nghị cho V3 | **Ứng viên D3 — Gaussian shared-memory tiling (Stage 1)** có dư địa tuyệt đối lớn hơn (≈ 1.8×), không phụ thuộc dữ liệu và đã có đặc tả trong Mục 9 D3. Stage 2 xếp thứ hai, với ý tưởng tốt nhất là "shared-memory tiling cho FAST". Kết luận cuối cùng do cả nhóm chốt tại `G2.md` §5 (xem §6 về hai tiêu chí xếp hạng đang cho kết quả khác nhau). |
+| Có memory-bound không? | **Không đồng nhất — ncu (30/11/2026) cho thấy mỗi kernel bị giới hạn khác nhau.** `kernel_fast_response` **bị giới hạn bởi tính toán (ALU)**: ALU pipe `67.6 %`, Compute `67.6 %` so với Memory `33.7 %`, stall chờ bộ nhớ chỉ `0.66` chu kỳ/lệnh. `kernel_nms_compact` **bị giới hạn bởi độ trễ bộ nhớ**: `51 %` warp stall long-scoreboard, L2 hit ≈ `3 %`. Băng thông hiệu dụng thấp (FAST `80 GB/s`, NMS `90 GB/s`) vì vậy **không** đồng nghĩa với nghẽn băng thông DRAM. **[ncu]** |
+| Vì sao FAST chậm hơn lý tưởng 4×? | Chủ yếu do **khối lượng lệnh số nguyên/ALU mỗi pixel** (tính địa chỉ 16 điểm vòng tròn, chia/lấy dư chỉ số, so sánh), cộng phân kỳ warp. Giả thuyết cũ về bộ nhớ **không được xác nhận**: sector/request đo `3.98` (dự đoán `4.5–5`), lưu lượng L2→SM `103 MB` ≈ `3.1×` dữ liệu (ước lượng cũ `7×`, `232 MB`). Việc nạp đủ 16 điểm trước shortcut vẫn đúng **[Đo từ code]**, nhưng phần lớn được L1/L2 hấp thụ (L2 hit `76 %`). **[ncu]** |
+| Stage 2 có phụ thuộc dữ liệu không? | **Có, mạnh.** `n_cand` từ `912` đến `76 056` mỗi ảnh 4K; warp có lane vào nhánh nặng từ `0.8 %` đến `36 %`. S2 4K của `site3_custom` (lưới lặp) là `3.89 ms`, so với `1.69 ms` ở `synthetic`. ncu xác nhận: FAST ảnh phải `site3_custom` `1.7 ms` so với `0.8 ms` ở `synthetic`; thread hoạt động/lệnh giảm `27.5 → 19.1`. |
+| So với Stage 1? | `kernel_gaussian_blur` còn xa lý tưởng hơn: **49 GB/s (15 % đỉnh)**, nạp logic `100 B/pixel` (829 MB), `1.347 ms`/ảnh. ncu xác nhận nút cổ chai nằm ở **đường nạp bộ nhớ**: stall chính là **LG Throttle `15.7`** chu kỳ/lệnh (hàng đợi load/store đầy), sector/request `5.59`, ncu ước lượng tăng tốc cục bộ tối đa `~70 %`. **[ncu]** |
+| Khuyến nghị cho V3 | **Ứng viên D3 — Gaussian shared-memory tiling (Stage 1)**, nay có thêm bằng chứng ncu: blur nghẽn đúng ở đường nạp mà tiling giải quyết. Stage 2 xếp thứ hai, nhưng **shared-memory tiling cho FAST (S2-a) không còn là ý tưởng tốt nhất** vì FAST nghẽn ALU (§5). Kết luận cuối cùng do cả nhóm chốt tại `G2.md` §5 (xem §6 về hai tiêu chí xếp hạng đang cho kết quả khác nhau). |
 
-> Nhãn độ tin cậy: **[Đo]** = số đo T4 có trong evidence; **[Tính]** = suy ra bằng số học từ code và số đo; **[Ước lượng]** = suy luận về hành vi phần cứng, chưa có ncu xác nhận.
+> Nhãn độ tin cậy: **[Đo]** = số đo T4 có trong evidence; **[ncu]** = đo bằng Nsight Compute trên T4 ngày 30/11/2026 (`evidence/reviews/v2_t3_stage2_memory/ncu_20261130/`); **[Tính]** = suy ra bằng số học từ code và số đo; **[Ước lượng]** = suy luận về hành vi phần cứng, chưa có ncu xác nhận.
 
 ---
 
@@ -32,6 +32,7 @@ Phạm vi: chỉ phân tích, không sửa kernel Stage 2 hay bất kỳ file n�
 | Benchmark sạch 45 cấu hình (không profiler, 5 timed runs) | `evidence/optimizations/v2p2-20261130-b/aggregate.csv` | thời gian S1/S2 theo case |
 | Thống kê truy cập theo dữ liệu (30 ảnh) | `evidence/reviews/v2_t3_stage2_memory/stage2_access_stats.json` (tool: `.../tools/stage2_access_stats.py`) | shortcut, góc, `n_cand`, phân kỳ warp |
 | Mã nguồn | `src/cuda_stage2_fast_nms_topk.cu`, `src/cuda_stage1_preprocess.cu` @ `390b881` | mô hình truy cập |
+| Nsight Compute (ncu 2025.3.1, Tesla T4, driver 580.82.07, commit `89a4c62`, V2, `--runs 1`, 6 lần gọi kernel đầu tiên = lần warm-up của ảnh A và B) | `evidence/reviews/v2_t3_stage2_memory/ncu_20261130/` (nhánh này): `{synthetic,site3_custom}-large.{ncu-rep,raw.csv}` (metric chọn lọc), `synthetic-large-sol.{ncu-rep,txt}` (Speed of Light, Warp State, Memory Workload) | xác nhận/bác bỏ các mục [Ước lượng] |
 
 Thông số T4 dùng để tính: băng thông DRAM đỉnh `320 GB/s`, 40 SM, L2 `4 MB`, L1/shared `96 KB`/SM (`sm_75`).
 
@@ -79,24 +80,39 @@ Mỗi lần gọi S2 còn tạo và huỷ 4 `cudaEvent` và gọi `cudaEventSync
 
 Ở 1080p (nsys V2 medium), cùng thứ tự: gray 67 %, blur 23 %, FAST 33 %, NMS 33 % đỉnh. Các kernel S1/S2 càng xa lý tưởng khi độ phân giải tăng. Điều này khớp với việc S1 + S2 chiếm tỷ trọng lớn nhất ở 4K.
 
-"BW hiệu dụng" = (DRAM tối thiểu) / (thời gian đo). Đây là **cận dưới** của lưu lượng thật. Nếu kernel nạp lại dữ liệu từ DRAM (L2 miss), lưu lượng DRAM thật sẽ cao hơn. Chỉ `ncu` (`dram__bytes`) tách được hai trường hợp "nạp lặp từ DRAM" và "nghẽn độ trễ/L2" (§7).
+"BW hiệu dụng" = (DRAM tối thiểu) / (thời gian đo). Đây là **cận dưới** của lưu lượng thật. Nếu kernel nạp lại dữ liệu từ DRAM (L2 miss), lưu lượng DRAM thật sẽ cao hơn.
+
+### 3.1b Số đo ncu (4K, V2, mỗi ảnh) **[ncu]**
+
+| Kernel | Case | DRAM đọc / ghi | DRAM % đỉnh | L2 hit | L1 hit | L2→SM (đọc) | Sector/request (load global) | Occupancy | Thread hoạt động/lệnh | Stall long-scoreboard (% warp) | Giới hạn chính (SOL + Warp State, `synthetic`) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `kernel_gaussian_blur` | synthetic | 53.5 / 39.9 MB | 21.4 % | 78.8 % | 90.3 % | 83 MB | **5.59** | 85 % | 32.0 | 1.9 % | **Đường nạp (LSU):** Memory `49.6 %`, LSU `45.5 %`, stall **LG Throttle `15.7`** chu kỳ/lệnh |
+| `kernel_fast_response` | synthetic | 47.0 / 39.0 MB | 33.7 % | 76.0 % | 41.7 % | 103 MB | **3.98** | 74 % | 27.5 | 7.2 % | **ALU:** Compute `67.6 %` (ALU pipe `67.6 %`, issue active `61 %`), Memory `33.7 %` |
+| `kernel_fast_response` | site3_custom (ảnh phải) | 71.5 / 39.8 MB | 20.9 % | 78.8 % | 55.6 % | 155 MB | 3.68 | 77 % | **19.1** | 3.5 % | (không chạy SOL) |
+| `kernel_nms_compact` | synthetic | 39.8 / 1.4 MB | 40.7 % | 3.6 % | 6.3 % | 33 MB | 3.48 | 72 % | 30.2 | **51.0 %** | **Độ trễ bộ nhớ** (đọc tuần tự, không tái sử dụng) |
+| `kernel_nms_compact` | site3_custom (ảnh phải) | 43.2 / 2.9 MB | 24.9 % | 29.7 % | 38.9 % | 43 MB | 2.33 | 66 % | 20.1 | 49.7 % | (không chạy SOL) |
+
+- ncu khoá xung nhịp ở mức base và xoá cache trước mỗi kernel, nên thời gian tuyệt đối của ncu không dùng để so với benchmark.
+- Cột "Giới hạn chính" lấy từ lần chạy riêng `synthetic-large-sol` (3 kernel đầu: blur A, blur B, FAST A). NMS không nằm trong 3 kernel đó; kết luận cho NMS dựa trên stall long-scoreboard ở lần chạy metric chọn lọc.
 
 ### 3.2 `kernel_fast_response` — nguồn tốn kém
 
+> **Cập nhật sau ncu:** kernel này **bị giới hạn bởi ALU**, không phải bộ nhớ (§3.1b). Các mục 2 và 3 dưới đây là giả thuyết ban đầu và **không được ncu xác nhận**; giữ lại để thấy lập luận đã được kiểm. Mục 1 (nạp thừa) đúng về code nhưng ảnh hưởng thời gian nhỏ vì cache hấp thụ. Mục 4 (phân kỳ) và mục 6 (chi phí tính chỉ số) là các yếu tố phù hợp hơn với kết quả ALU-bound.
+
 1. **Shortcut không tiết kiệm bộ nhớ [Đo từ code].** Vòng `for (i = 0; i < 16; i++) circle[i] = d_blur[...]` (dòng 63–68) nạp **cả 16 điểm** trước khi kiểm tra 4 điểm cardinal (dòng 72–83). Theo §4, chỉ `1.1–19.5 %` pixel 4K qua shortcut. Như vậy với `80–99 %` pixel, `12/17` lệnh nạp là thừa: dữ liệu được nạp nhưng không bao giờ dùng.
-2. **Tái sử dụng dọc đi qua L2 [Ước lượng].** Lưới 1D, block 256 thread = 256 pixel liên tiếp trên **một** hàng (3840 chia hết cho 256: 15 block/hàng). Vòng tròn trải 7 hàng `y−3..y+3`. Mỗi hàng của `d_blur` được 7 block khác nhau (7 hàng ảnh) nạp lại, các block này thường chạy trên SM khác nhau. Do đó tái sử dụng dọc không nằm trong L1 của một SM mà phải qua L2. Lưu lượng L2→SM khoảng `7×` dữ liệu thật (≈ 232 MB), so với 33 MB.
+2. **Tái sử dụng dọc đi qua L2 [Ước lượng — ncu: chỉ đúng một phần; L2→SM đo `103 MB` ≈ `3.1×`, không phải `7×`].** Lưới 1D, block 256 thread = 256 pixel liên tiếp trên **một** hàng (3840 chia hết cho 256: 15 block/hàng). Vòng tròn trải 7 hàng `y−3..y+3`. Mỗi hàng của `d_blur` được 7 block khác nhau (7 hàng ảnh) nạp lại, các block này thường chạy trên SM khác nhau. Do đó tái sử dụng dọc không nằm trong L1 của một SM mà phải qua L2. Lưu lượng L2→SM khoảng `7×` dữ liệu thật (≈ 232 MB), so với 33 MB.
    - Tái sử dụng ngang (`dx ∈ [−3, 3]`) nằm trong cùng warp/block nên L1 bắt được phần lớn.
-3. **Nạp lệch dòng cache [Tính].** Một warp = 32 pixel liền nhau trong một hàng, tức 128 B. Với `dx ≠ 0`, đoạn 128 B lệch khỏi biên dòng cache nên chạm **5 sector** thay vì 4 (+25 % sector cho 14/16 điểm vòng tròn có `dx ≠ 0`).
+3. **Nạp lệch dòng cache [Tính — ncu: không xác nhận; sector/request đo `3.98`].** Một warp = 32 pixel liền nhau trong một hàng, tức 128 B. Với `dx ≠ 0`, đoạn 128 B lệch khỏi biên dòng cache nên chạm **5 sector** thay vì 4 (+25 % sector cho 14/16 điểm vòng tròn có `dx ≠ 0`).
 4. **Phân kỳ warp [Đo, §4].** Nhánh full-arc (31 vòng) và tính score chỉ chạy cho lane qua shortcut, nhưng warp phải chờ lane chậm nhất. Ở 4K, `6–56 %` warp có ít nhất 1 lane qua shortcut.
 5. **Ghi toàn mặt phẳng `d_resp` [Tính].** 33 MB ghi, kể cả giá trị 0. Đây là ghi bắt buộc vì NMS đọc lại, trừ khi gộp FAST + NMS.
-6. Phép `idx % w`, `idx / w` (chia nguyên 32-bit) cho mỗi thread: chi phí tính nhỏ, không phải nút cổ chai bộ nhớ.
+6. Phép `idx % w`, `idx / w` (chia nguyên 32-bit) và tính địa chỉ 16 điểm vòng tròn cho mỗi thread. Ban đầu đánh giá là chi phí nhỏ; **ncu cho thấy ALU pipe bận `67.6 %`**, nên tổng chi phí tính chỉ số/địa chỉ/so sánh mỗi pixel nhiều khả năng là nút cổ chai chính. Chưa có số đo tách riêng từng lệnh (cần ncu source-level / PC sampling).
 
 ### 3.3 `kernel_nms_compact`
 
 - Mọi thread đọc `d_resp[idx]` (33 MB, coalesced) rồi thoát ngay nếu `r ≤ 0`. Ở 4K, `95.7–99.9 %` pixel thoát ở đây.
 - Chỉ `0.8–36 %` warp đi tiếp vào vòng 8 láng giềng. Phần đọc thêm này nhỏ.
 - `atomicAdd` trên **một** bộ đếm toàn cục: `912–76 056` phép/ảnh. Ở mức này, tranh chấp atomic tốn cỡ vài chục µs **[Ước lượng]**, không phải nguồn chính của `0.370 ms`.
-- Kernel chỉ đọc tuần tự 33 MB mà vẫn chỉ đạt 28 % đỉnh. Nhiều khả năng nó bị giới hạn bởi độ trễ: rất ít lệnh trên mỗi byte và 32 400 block ngắn **[Ước lượng, cần ncu]**.
+- Kernel chỉ đọc tuần tự 33 MB mà vẫn chỉ đạt 28 % đỉnh. **ncu xác nhận giới hạn bởi độ trễ bộ nhớ:** `51 %` warp stall long-scoreboard (chờ load), L2 hit chỉ `3.6 %` (dữ liệu đọc một lần), DRAM `40.7 %` đỉnh **[ncu]**.
 
 ### 3.4 Sort và chi phí ngoài kernel
 
@@ -132,7 +148,7 @@ Nhận xét:
 
 | # | Ý tưởng | Thay đổi | Lợi tối đa ước lượng ở 4K | Rủi ro / test cần có |
 |---|---|---|---|---|
-| S2-a | **Shared-memory tiling cho FAST** | Block 2D (ví dụ 32×8) nạp tile `(32+6)×(8+6)` float vào shared một lần, rồi 17 lần đọc lấy từ shared | FAST `0.829 → ~0.30–0.40 ms`/ảnh (mức gần `kernel_rgb_to_gray`), tức ≈ **0.9–1.0 ms/cặp** (thang nsys) **[Ước lượng]** | Kết quả bit-exact dễ giữ vì cùng phép so sánh float; test Suite 11 hiện có đủ để bắt sai |
+| S2-a | **Shared-memory tiling cho FAST** | Block 2D (ví dụ 32×8) nạp tile `(32+6)×(8+6)` float vào shared một lần, rồi 17 lần đọc lấy từ shared | ~~FAST `0.829 → ~0.30–0.40 ms`/ảnh~~ — **ước lượng cũ không còn giá trị**: ncu cho thấy FAST bị giới hạn bởi ALU, không phải bộ nhớ (§3.1b), nên tiling khó đem lại lợi lớn. Block 2D có thể giảm phép chia/lấy dư chỉ số (lợi phụ), chưa định lượng được **[Ước lượng]** | Kết quả bit-exact dễ giữ vì cùng phép so sánh float; test Suite 11 hiện có đủ để bắt sai |
 | S2-b | Hoãn nạp vòng tròn sau shortcut | Nạp tâm + 4 điểm cardinal, chỉ nạp 12 điểm còn lại cho lane qua shortcut | Nạp logic `68 → ~22 B/pixel`; lợi phụ thuộc mức phân kỳ (6–56 % warp vẫn nạp) | Đơn giản; nhưng nếu làm cùng S2-a thì thành hai ý tưởng, vi phạm quy tắc "một tối ưu/version" |
 | S2-c | Gộp FAST + NMS | Tính response cho tile có halo 1 trong shared, NMS ngay trong block, bỏ ghi/đọc `d_resp` | Bỏ 66 MB lưu lượng + 1 launch; ≈ `0.4–0.5 ms`/ảnh **[Ước lượng]** | Phức tạp, phải tính lại response ở halo; thứ tự `atomicAdd` thay đổi nhưng Top-K vẫn tất định nhờ sort |
 | S2-d | Bỏ đồng bộ host giữa NMS và sort | Dùng `n_cand` trên device + sort với kích thước tối đa có giới hạn | ≈ `0.1–0.3 ms`/cặp (đa phần nằm ngoài vùng đo S2, chỉ thấy ở E2E) | Ảnh hưởng cấp phát workspace CUB |
@@ -151,8 +167,9 @@ Nhận xét:
 | Phụ thuộc dữ liệu | Không | Có (`site3` nặng gấp 2.3×) |
 | Đặc tả trong plan | Có sẵn (Mục 9 D3: tile 16×16, halo 2, 20×20 float) | Chưa có; cần viết mới |
 | Rủi ro correctness | Thấp: cùng phép cộng theo cùng thứ tự `ky, kx` nếu giữ vòng lặp | Thấp |
+| Giới hạn chính theo ncu | **Đường nạp (LSU, LG Throttle)**: đúng loại nghẽn mà tiling giải quyết | **ALU**: tiling bộ nhớ không nhắm đúng nghẽn |
 
-Thêm một điểm cho Stage 1: blur dùng block 16×16. Mỗi warp phủ 16 pixel × 2 hàng, nên mỗi lần nạp chỉ dùng 64 B của dòng cache 128 B. Điều này giải thích một phần vì sao blur chỉ đạt 15 % đỉnh **[Ước lượng]**, và tiling sẽ sửa luôn vấn đề đó.
+Thêm một điểm cho Stage 1: blur dùng block 16×16. Mỗi warp phủ 16 pixel × 2 hàng, nên mỗi lần nạp chỉ dùng 64 B của dòng cache 128 B. ncu đo sector/request của blur là `5.59`, cao hơn FAST (`3.98`), khớp với giải thích này **[ncu]**; tiling sẽ sửa luôn vấn đề đó.
 
 ### 6.2 Hai tiêu chí xếp hạng đang cho kết quả khác nhau
 
@@ -168,14 +185,25 @@ Thêm một điểm cho Stage 1: blur dùng block 16×16. Mỗi warp phủ 16 pi
 ### 6.3 Khuyến nghị (để nhóm quyết định tại `G2.md` §5)
 
 1. Nếu nhóm chọn V3 trong nhóm S1/S2 theo profile 4K, như Mục 25.5 chặng 4 đã định hướng: chọn **D3 — Gaussian shared-memory tiling**.
-2. Giữ **S2-a — FAST shared-memory tiling** làm ứng viên số 2 (V4/optional), với số liệu ở §3–§5 làm phần "Bottleneck" của báo cáo 5 phần.
+2. Với Stage 2: **không** đề xuất S2-a (tiling cho FAST) làm ứng viên số 2 nữa, vì ncu cho thấy FAST nghẽn ALU. Nếu cần ứng viên Stage 2, hướng đáng xét hơn là giảm lệnh ALU mỗi pixel của FAST (ví dụ block 2D bỏ phép chia/lấy dư, tính địa chỉ gọn hơn) hoặc S2-c/S2-d. Cần đo lại trước khi chọn.
 3. Nếu nhóm áp nguyên văn Mục 9 D1 (trung bình Medium/Large), cần thảo luận riêng phương án tối ưu `kernel_ransac_generate_samples_v2` trước khi bỏ qua S5.
 
 ---
 
 ## 7. Giới hạn và việc cần làm để xác nhận
 
-- **Chưa có `ncu`.** Các mục gắn **[Ước lượng]** (tái sử dụng qua L2, sector lệch, NMS bị giới hạn độ trễ, atomic) cần xác nhận trên Colab T4. Lệnh đề xuất (một kernel, một lần gọi, `synthetic/large`):
+- **Đã chạy `ncu` ngày 30/11/2026** (§1, §3.1b). Kết quả so với kỳ vọng ghi trước khi đo:
+
+  | Kỳ vọng | Kết quả | Kết luận |
+  |---|---|---|
+  | `dram__bytes_read` của FAST gần 33 MB, L2 hit cao | `47.0 MB`, L2 hit `76 %` | Đúng một phần (DRAM nạp ≈ `1.4×` dữ liệu) |
+  | Sector/request của FAST khoảng 4.5–5 | `3.98` | **Sai** |
+  | Blur có sector/request cao hơn FAST | `5.59 > 3.98` | Đúng |
+  | NMS giới hạn bởi độ trễ | `51 %` warp stall long-scoreboard | Đúng |
+  | FAST memory-bound (ngầm định ở §0 cũ) | Compute `67.6 %` > Memory `33.7 %`, ALU-bound | **Sai** |
+
+- **Chưa đo:** chi phí `atomicAdd` của NMS (§3.3) và phân rã lệnh ALU của FAST theo dòng mã (cần PC sampling / source view). Các mục này vẫn là **[Ước lượng]**.
+- Lệnh đã dùng (metric chọn lọc; lần chạy SOL dùng `--section SpeedOfLight --section WarpStateStats --section MemoryWorkloadAnalysis --launch-count 3`). Lệnh đề xuất ban đầu:
 
 ```bash
 ncu --kernel-name regex:"kernel_fast_response|kernel_nms_compact|kernel_gaussian_blur" --launch-skip 0 --launch-count 3 \
