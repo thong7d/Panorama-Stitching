@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "description": "Bản đồ phiên bản chính thức (project_plan.md Mục 9 D1 và Mục 25). Harness (scripts/benchmark_final.py, scripts/validate_metrics.py, scripts/validate_cpu_gpu.py) đọc file này để kiểm tra chuỗi parent_version và nhãn optimization.",
+  "maintainer": "Đào Quốc Tuấn (23120392) - task V2-B0; reviewer: Phạm Minh Thông (23120364), Nguyễn Lê Tấn Tiến (23120369)",
+  "primary_speedup_scene": "site2_outdoor",
+  "versions": [
+    {
+      "id": "V0",
+      "cli_version": 0,
+      "parent": "None",
+      "optimization": "Sequential Baseline (Single-thread C++)",
+      "target_stage": null,
+      "owner": "Cả nhóm",
+      "status": "locked",
+      "evidence": ["notebooks/Group19_Midterm.ipynb", "notebooks/v1_check.ipynb", "notebooks/v2_check.ipynb"]
+    },
+    {
+      "id": "V1",
+      "cli_version": 1,
+      "parent": "V0",
+      "optimization": "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)",
+      "target_stage": null,
+      "owner": "Cả nhóm (S1/S5 Thông, S2/S3 Tiến, S4/S6 Tuấn)",
+      "status": "locked",
+      "evidence": ["notebooks/v1_check.ipynb"]
+    },
+    {
+      "id": "V2",
+      "cli_version": 2,
+      "parent": "V1",
+      "optimization": "Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)",
+      "target_stage": "stage5_ransac",
+      "owner": "Phạm Minh Thông (23120364)",
+      "status": "implemented_pending_G2",
+      "motivation": "Profile V1 trên T4 (project_plan.md Mục 25.2): Stage 5 chiếm trung bình 38.09% kernel_total ở Medium/Large.",
+      "evidence": ["notebooks/v2_check.ipynb", "evidence/optimizations/v2_five_part_note.md"]
+    },
+    {
+      "id": "V3",
+      "cli_version": 3,
+      "parent": "V2",
+      "optimization": null,
+      "target_stage": null,
+      "owner": null,
+      "status": "not_selected",
+      "motivation": "Chỉ khóa sau Gate G2 từ profile V2 (project_plan.md Mục 9 D1, 25.5 chặng 4).",
+      "evidence": []
+    }
+  ]
+}

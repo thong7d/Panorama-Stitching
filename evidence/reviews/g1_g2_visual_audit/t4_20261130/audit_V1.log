@@ -1,0 +1,15 @@
+synthetic-small homography tiles 9 median 0.43 p90 0.9 max 1.11 zncc 0.7365 | probe: 253 / 259 accepted by V0 rules | frameA pipeline 0.43 probe 0.38 0.8851
+synthetic-medium homography tiles 9 median 0.43 p90 0.6 max 0.74 zncc 0.8041 | probe: 740 / 744 accepted by V0 rules | frameA pipeline 0.43 probe 0.32 0.9102
+synthetic-large homography tiles 9 median 0.17 p90 0.43 max 0.51 zncc 0.8352 | probe: 606 / 612 accepted by V0 rules | frameA pipeline 0.17 probe 0.46 0.8712
+site1_indoor-small translation_fallback tiles 11 median 14.31 p90 27.55 max 42.36 zncc 0.222 | probe: 130 / 160 implausible (area_scale=6.943;span_x;span_y) | frameA pipeline 14.31 probe 0.15 0.9558
+site1_indoor-medium translation_fallback tiles 7 median 13.09 p90 37.98 max 39.91 zncc 0.1776 | probe: 139 / 189 implausible (area_scale=7.090;span_x;span_y) | frameA pipeline 13.09 probe 0.22 0.9186
+site1_indoor-large translation_fallback tiles 8 median 33.72 p90 115.41 max 197.55 zncc 0.1368 | probe: 92 / 154 implausible (area_scale=6.955;span_x;span_y) | frameA pipeline 33.72 probe 0.51 0.8206
+site2_outdoor-small translation_fallback tiles 8 median 24.12 p90 42.59 max 57.82 zncc 0.3273 | probe: 108 / 138 implausible (area_scale=5.449;span_x) | frameA pipeline 24.12 probe 1.26 0.6969
+site2_outdoor-medium translation_fallback tiles 6 median 26.9 p90 84.55 max 84.71 zncc 0.3204 | probe: 90 / 139 implausible (area_scale=7.700;span_x;span_y) | frameA pipeline 26.9 probe 0.97 0.7223
+site2_outdoor-large translation_fallback tiles 3 median 52.6 p90 74.28 max 79.7 zncc 0.2902 | probe: 55 / 114 implausible (area_scale=7.604;span_x;span_y) | frameA pipeline 52.6 probe 2.0 0.6663
+site3_custom-small translation_fallback tiles 7 median 21.89 p90 37.16 max 48.86 zncc 0.2709 | probe: 15 / 30 implausible (area_scale=6.404;span_x;span_y) | frameA pipeline 21.89 probe 1.81 0.53
+site3_custom-medium translation_fallback tiles 5 median 35.1 p90 40.96 max 44.37 zncc 0.2958 | probe: 22 / 37 implausible (area_scale=8.403;span_x;span_y) | frameA pipeline 35.1 probe 5.31 0.4489
+site3_custom-large translation_fallback tiles 2 median 48.48 p90 64.12 max 68.03 zncc 0.2973 | probe: 6 / 15 inliers 6 < floor 12; implausible (area_scale=14.031;span_x;span_y;den_ratio=10.44) | frameA pipeline 48.48 probe 1.09 0.3856
+challenging-small translation_fallback tiles 12 median 11.42 p90 28.43 max 33.67 zncc 0.2194 | probe: 115 / 140 implausible (area_scale=7.345;span_x;span_y) | frameA pipeline 11.42 probe 0.28 0.7027
+challenging-medium translation_fallback tiles 12 median 16.47 p90 40.02 max 54.56 zncc 0.1922 | probe: 96 / 144 implausible (area_scale=6.887;span_x;span_y) | frameA pipeline 16.47 probe 0.79 0.6054
+challenging-large translation_fallback tiles 9 median 27.94 p90 90.39 max 117.5 zncc 0.1481 | probe: 43 / 74 implausible (area_scale=8.511;span_x;span_y) | frameA pipeline 27.94 probe 3.46 0.4186

@@ -1,0 +1,76 @@
+{
+  "verdict": "G2_NOT_CLOSED",
+  "evidence_type": "AUDIT_OF_SUBMITTED_T4_LOGS_NOT_GPU_RERUN",
+  "kernel_source_hash": "59dcefee8f0aea0ad5e9f29b3c749b58058112afaebbd1e75541178cd014129e",
+  "kernel_matches_t4": true,
+  "data_matches_t4": true,
+  "matrix_complete": true,
+  "speedup_formula_errors": [],
+  "correctness_reports": {
+    "V1": {
+      "status": "PASS",
+      "configurations": 15,
+      "minimum_ssim": 0.9999592838764314,
+      "minimum_iou": 1.0,
+      "maximum_grid_rmse": 0.0
+    },
+    "V2": {
+      "status": "PASS",
+      "configurations": 15,
+      "minimum_ssim": 0.9999592838764314,
+      "minimum_iou": 1.0,
+      "maximum_grid_rmse": 0.0
+    }
+  },
+  "sanitizer_log_summaries": {
+    "01_1_test_cuda_memcheck.log": [
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "02_2_test_cuda_racecheck.log": [
+      "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+    ],
+    "03_3_test_cuda_synccheck.log": [
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "04_4_stitch_v2_small_memcheck.log": [
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "05_5_stitch_v2_small_racecheck.log": [
+      "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+    ],
+    "06_6_stitch_v2_small_synccheck.log": [
+      "========= ERROR SUMMARY: 0 errors"
+    ],
+    "07_7_stitch_v2_large_memcheck.log": [
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ]
+  },
+  "outstanding_cv": [
+    [
+      "challenging",
+      "small",
+      "V1"
+    ]
+  ],
+  "raw_rows": 165,
+  "unavailable_v0_runs": 15,
+  "raw_cuda_fields": [
+    "d2h",
+    "stage1_preprocess",
+    "stage2_fast_nms_topk",
+    "stage3_orb_descriptor",
+    "stage4_matching",
+    "stage5_ransac",
+    "stage6_warping_blending"
+  ],
+  "remaining": [
+    "Rerun challenging/small V0,V1,V2 with 10 runs on same T4 session",
+    "Complete per-run V0/E2E/H2D/control/diagnostics timing contract",
+    "Rerun tightened correctness validator on original lossless PNGs",
+    "Human cross-review signatures; LMS provided confirmation"
+  ],
+  "local_cuda_execution": "NOT_RUN: no local NVCC/GPU; chat MCP exposes bootstrap only"
+}

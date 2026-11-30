@@ -4,6 +4,9 @@
 CSC14120 - Parallel Programming
 Project: Panorama Image Stitching
 Module: Phase A Python Integration Tests (Plan v4 Section 6)
+        + V2-B0/R2 harness tests 8–12 (Đào Quốc Tuấn, project_plan.md Mục 25.4):
+          parent_version/canvas schema, negative CLI, validate_cpu_gpu,
+          benchmark_final end-to-end với binary stub, build_final_notebook.
 Authors: Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369),
          Dao Quoc Tuan (23120392)
 External sources: Python unittest patterns only; test logic is original.
@@ -265,7 +268,356 @@ def test_midterm_notebook_validity():
         print(f"  -> Found {len(errors)} previous error outputs in notebook (will be refreshed on run)")
     print(f"  -> Group19_Midterm.ipynb validated at {nb_path.name} with {len(nb.cells)} cells (PASS)")
 
+
+# ---------------------------------------------------------------------------
+# V2-B0 (Đào Quốc Tuấn): harness tests
+# ---------------------------------------------------------------------------
+def _valid_metrics(version="V0", parent="None", **overrides):
+    """Mẫu metrics hợp lệ theo schema Mục 4.3 (giá trị tổng hợp, không phải số đo)."""
+    stage = {"avg": 1.0, "median": 1.0, "min": 0.9}
+    data = {
+        "schema_version": "4.0", "timestamp": "2026-11-29T00:00:00Z",
+        "version": version, "parent_version": parent, "optimization": "test",
+        "device_name": "Test Device", "image_width": 1280, "image_height": 720,
+        "canvas_origin_x": -40, "canvas_origin_y": -12,
+        "panorama_width": 2100, "panorama_height": 760,
+        "runs": 5, "warmups": 1,
+        "amdahl_model": "test", "amdahl_parallel_fraction": 0.5, "amdahl_smax": 2.0,
+        "status": "SUCCESS", "warning": "None",
+        "keypoints_a": 800, "keypoints_b": 820, "matches": 200, "inliers": 150,
+        "inlier_ratio": 0.75, "transform_model": "homography",
+        "homography_a_to_b": [1.0, 0.0, -600.0, 0.0, 1.0, 5.0, 0.0, 0.0, 1.0],
+        "timing_ms": {k: dict(stage) for k in [
+            "stage1_preprocess", "stage2_fast_nms_topk", "stage3_orb_descriptor",
+            "stage4_matching", "stage5_ransac", "stage6_warping_blending",
+            "kernel_total", "h2d", "control", "d2h", "end_to_end", "setup"]},
+    }
+    data.update(overrides)
+    return data
+
+
+def _validate_sample(sample, manifest=None):
+    from scripts.validate_metrics import validate_metrics_json
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+        json.dump(sample, f)
+        path = f.name
+    try:
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            ok = validate_metrics_json(path, manifest)
+        return ok, buf.getvalue()
+    finally:
+        os.remove(path)
+
+
+def test_validate_metrics_parent_chain_and_canvas():
+    print("[Python Test 8] validate_metrics: parent_version chain + canvas contract...")
+    from scripts.validate_metrics import expected_parent, load_version_manifest
+
+    assert expected_parent("V0") == "None"
+    assert expected_parent("V1") == "V0"
+    assert expected_parent("V2") == "V1"
+    assert expected_parent("V3") == "V2"
+    assert expected_parent("2") is None
+
+    manifest = load_version_manifest()
+    assert [manifest[v]["parent"] for v in ("V0", "V1", "V2", "V3")] == ["None", "V0", "V1", "V2"], \
+        "version_manifest.json phải khớp chuỗi kế thừa V0->None, V1->V0, V2->V1, V3->V2"
+
+    for version, parent in [("V0", "None"), ("V1", "V0"), ("V2", "V1"), ("V3", "V2")]:
+        ok, log = _validate_sample(_valid_metrics(version, parent), manifest)
+        assert ok, f"{version} hợp lệ bị từ chối: {log}"
+
+    legacy = _valid_metrics()
+    for k in ("canvas_origin_x", "canvas_origin_y", "panorama_width", "panorama_height"):
+        legacy.pop(k)
+    ok, log = _validate_sample(legacy, manifest)
+    assert ok, f"JSON cũ không có trường canvas phải vẫn hợp lệ: {log}"
+
+    failure_ok = _valid_metrics("V2", "V1", status="FAILURE", canvas_origin_x=0, canvas_origin_y=0,
+                                panorama_width=0, panorama_height=0)
+    ok, log = _validate_sample(failure_ok, manifest)
+    assert ok, f"FAILURE với canvas 0 phải hợp lệ: {log}"
+
+    negatives = {
+        "V2 parent V0": _valid_metrics("V2", "V0"),
+        "V1 parent None": _valid_metrics("V1", "None"),
+        "V0 parent V0": _valid_metrics("V0", "V0"),
+        "version không có tiền tố V": _valid_metrics("2", "V1"),
+        "thiếu panorama_height": {k: v for k, v in _valid_metrics().items() if k != "panorama_height"},
+        "origin dương": _valid_metrics(canvas_origin_x=5),
+        "canvas không chứa A": _valid_metrics(panorama_width=1000),
+        "canvas vượt 4x": _valid_metrics(panorama_width=6000),
+        "origin kiểu float": _valid_metrics(canvas_origin_x=-40.5),
+        "SUCCESS với canvas 0": _valid_metrics(panorama_width=0, panorama_height=0),
+        "FAILURE với canvas khác 0": _valid_metrics(status="FAILURE"),
+        "matches kiểu bool": _valid_metrics(matches=True),
+        "status sai": _valid_metrics(status="OK"),
+    }
+    for label, sample in negatives.items():
+        ok, log = _validate_sample(sample, manifest)
+        assert not ok, f"Validator chấp nhận ca sai: {label}"
+        assert "[Lỗi]" in log, f"Ca sai '{label}' không có thông báo lỗi"
+    print(f"  -> 4 chuỗi parent hợp lệ + {len(negatives)} ca sai đều bị bắt (PASS)")
+
+
+def _find_stitch_binary():
+    env = os.environ.get("STITCH_BIN")
+    candidates = [Path(env)] if env else []
+    candidates += [WORKSPACE_ROOT / "stitch", WORKSPACE_ROOT / "stitch.exe"]
+    return next((p for p in candidates if p.is_file()), None)
+
+
+def test_negative_cli():
+    print("[Python Test 9] Negative CLI tests trên ./stitch (exit code 2 = lỗi CLI/input)...")
+    binary = _find_stitch_binary()
+    if binary is None:
+        print("  -> NOT_RUN: chưa build ./stitch (đặt STITCH_BIN hoặc chạy make cpu/cuda trước)")
+        return "NOT_RUN"
+    left = str(WORKSPACE_ROOT / "dataset" / "synthetic" / "left_small.jpg")
+    right = str(WORKSPACE_ROOT / "dataset" / "synthetic" / "right_small.jpg")
+    with tempfile.TemporaryDirectory() as tmp:
+        out = str(Path(tmp) / "neg.png")
+        cases = {
+            "--version 3 (chưa triển khai)": [left, right, out, "--version", "3", "--runs", "1"],
+            "--version 99": [left, right, out, "--version", "99", "--runs", "1"],
+            "--runs 0": [left, right, out, "--version", "2", "--runs", "0"],
+            "--runs -1": [left, right, out, "--version", "0", "--runs", "-1"],
+            "ảnh trái không tồn tại": [str(Path(tmp) / "missing.jpg"), right, out, "--version", "2", "--runs", "1"],
+            "thiếu --version": [left, right, out, "--runs", "1"],
+            "tham số lạ": [left, right, out, "--version", "0", "--bogus", "1"],
+        }
+        for label, args in cases.items():
+            r = subprocess.run([str(binary), *args], capture_output=True, text=True, timeout=120,
+                               encoding="utf-8", errors="replace")
+            assert r.returncode == 2, f"{label}: exit={r.returncode}, kỳ vọng 2\n{r.stderr[-400:]}"
+            assert not Path(out).exists(), f"{label}: không được ghi panorama khi lỗi CLI"
+    print(f"  -> {len(cases)} ca CLI âm tính đều trả exit 2 (PASS)")
+    return "PASS"
+
+
+def _write_rgba(path, width, height, shift=0):
+    import numpy as np
+    yy, xx = np.mgrid[0:height, 0:width]
+    rgba = np.zeros((height, width, 4), dtype=np.uint8)
+    rgba[..., 0] = (xx * 7 + yy * 3 + shift) % 256
+    rgba[..., 1] = (xx * 2 + yy * 11) % 256
+    rgba[..., 2] = ((xx // 8 + yy // 8) % 2) * 200
+    rgba[..., 3] = 255
+    rgba[:, : width // 10, 3] = 0  # vùng không hợp lệ để kiểm mask
+    Image.fromarray(rgba, "RGBA").save(path)
+
+
+def test_validate_cpu_gpu_logic():
+    print("[Python Test 10] validate_cpu_gpu: grid RMSE, SSIM, IoU, origin và JSON an toàn kiểu...")
+    import numpy as np
+    from scripts import validate_cpu_gpu as vcg
+
+    H = np.array([[1.0, 0.0, -600.0], [0.0, 1.0, 5.0], [0.0, 0.0, 1.0]])
+    pts = vcg.default_grid(1280, 720)
+    assert vcg.grid_rmse(H, H, pts) == 0.0
+    H_shift = H.copy()
+    H_shift[0, 2] += 1.0
+    assert abs(vcg.grid_rmse(H, H_shift, pts) - 1.0) < 1e-12
+
+    # json.dumps với numpy.int64/float64/bool_ phải không lỗi và ra kiểu Python chuẩn.
+    payload = vcg.to_builtin({"a": np.int64(3), "b": np.float64(0.5), "c": np.bool_(True),
+                              "d": np.arange(3), "e": float("nan")})
+    text = json.dumps(payload, allow_nan=False)
+    back = json.loads(text)
+    assert back == {"a": 3, "b": 0.5, "c": True, "d": [0, 1, 2], "e": None}
+    assert type(payload["a"]) is int and type(payload["b"]) is float
+
+    rng = np.random.default_rng(7)
+    img = rng.integers(0, 256, size=(90, 120, 4), dtype=np.uint8)
+    img[..., 3] = 255
+    same = vcg.compare_panoramas(img, img.copy(), (0, 0), (0, 0))
+    assert abs(same["ssim"] - 1.0) < 1e-12 and same["coverage_iou"] == 1.0
+
+    # Cùng nội dung nhưng candidate bị cắt 5 hàng/7 cột phía trên-trái: origin JSON phải
+    # đặt lại đúng chỗ => SSIM = 1 trên vùng chung; IoU giảm đúng tỉ lệ diện tích.
+    cropped = img[5:, 7:].copy()
+    shifted = vcg.compare_panoramas(img, cropped, (-10, -4), (-3, 1))
+    assert abs(shifted["ssim"] - 1.0) < 1e-12, shifted
+    expected_iou = cropped.shape[0] * cropped.shape[1] / (img.shape[0] * img.shape[1])
+    assert abs(shifted["coverage_iou"] - expected_iou) < 1e-12
+    wrong = vcg.compare_panoramas(img, cropped, (-10, -4), (-10, -4))
+    assert wrong["ssim"] < 0.5, "Origin sai phải làm SSIM giảm mạnh"
+
+    noisy = img.copy()
+    noisy[..., :3] = np.clip(noisy[..., :3].astype(int) + rng.integers(-60, 61, noisy[..., :3].shape), 0, 255)
+    assert vcg.compare_panoramas(img, noisy, (0, 0), (0, 0))["ssim"] < 0.98
+
+    # compare_dirs end-to-end trên thư mục giả lập.
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for vid in ("V0", "V2"):
+            (tmp / vid).mkdir()
+            meta = _valid_metrics(vid, "None" if vid == "V0" else "V1")
+            (tmp / vid / "site2_outdoor-small.json").write_text(json.dumps(meta), encoding="utf-8")
+            _write_rgba(tmp / vid / "site2_outdoor-small.png", meta["panorama_width"], meta["panorama_height"])
+        rep = vcg.compare_dirs(tmp / "V0", tmp / "V2", gt_path=None)
+        assert rep["overall"] == "PASS", rep
+        json.dumps(rep, allow_nan=False)  # báo cáo phải serialize được
+
+        bad = _valid_metrics("V2", "V1", status="LOW_CONFIDENCE")
+        (tmp / "V2" / "site2_outdoor-small.json").write_text(json.dumps(bad), encoding="utf-8")
+        rep = vcg.compare_dirs(tmp / "V0", tmp / "V2", gt_path=None)
+        assert rep["overall"] == "FAIL" and "status" in rep["rows"][0]["failures"][0]
+
+        (tmp / "V2" / "site2_outdoor-small.json").write_text(
+            json.dumps(_valid_metrics("V2", "V1", panorama_width=2000)), encoding="utf-8")
+        rep = vcg.compare_dirs(tmp / "V0", tmp / "V2", gt_path=None)
+        assert rep["overall"] == "FAIL", "PNG khác panorama_width trong JSON phải FAIL"
+
+        # Session guard: hai session khác nhau bị từ chối.
+        s0, s1 = tmp / "sA", tmp / "sB"
+        for s, sid in ((s0, "a"), (s1, "b")):
+            (s / "V0").mkdir(parents=True)
+            (s / "session.json").write_text(json.dumps({"session_id": sid, "data_hash": "x",
+                                                        "source_hash": "y", "timing_policy": "z"}))
+        assert vcg.compare_dirs(s0 / "V0", s1 / "V0", gt_path=None)["overall"] == "REFUSED"
+
+    # Synthetic GT: dùng H của chính GT phải cho RMSE 0 với ngưỡng 0.1% đường chéo.
+    gt = json.loads((WORKSPACE_ROOT / "dataset" / "synthetic" / "ground_truth.json").read_text(encoding="utf-8"))
+    truth = np.asarray(gt["small"]["H_A_to_B"], dtype=float).reshape(3, 3)
+    assert vcg.grid_rmse(truth, truth, np.asarray(gt["small"]["validation_grid_A"], dtype=float)) == 0.0
+    print("  -> Grid RMSE, SSIM/IoU theo origin JSON, session guard, FAIL đúng ca sai, JSON không còn numpy (PASS)")
+
+
+STUB_STITCH = r'''
+import json, os, sys
+from PIL import Image
+import numpy as np
+a = sys.argv[1:]
+left, out_png = a[0], a[2]
+opt = dict(zip(a[3::2], a[4::2]))
+v, runs, jpath = int(opt["--version"]), int(opt["--runs"]), opt["--metrics-json"]
+with Image.open(left) as im:
+    w, h = im.size
+# Stub trả đúng H của synthetic GT để harness đi được tới bước speedup.
+size = os.path.basename(left).split("_")[-1].split(".")[0]
+gt_path = os.path.join(os.path.dirname(left), "ground_truth.json")
+H = json.load(open(gt_path))[size]["H_A_to_B"] if os.path.isfile(gt_path) else [1, 0, -10, 0, 1, 2, 0, 0, 1]
+status ="LOW_CONFIDENCE" if (v == 2 and os.environ.get("STUB_BREAK")) else "SUCCESS"
+pw, ph, ox, oy = w + 64, h + 8, -4, -8
+yy, xx = np.mgrid[0:ph, 0:pw]
+rgba = np.zeros((ph, pw, 4), np.uint8)
+rgba[..., 0] = (xx * 5 + yy) % 256
+rgba[..., 1] = (yy * 3) % 256
+rgba[..., 3] = 255
+Image.fromarray(rgba, "RGBA").save(out_png)
+e2e = {0: 400.0, 1: 14.0, 2: 11.0}[v]
+s5 = {0: 4.0, 1: 3.5, 2: 1.4}[v]
+st = lambda x: {"avg": x, "median": x, "min": x * 0.95}
+timing = {k: st(0.5) for k in ["stage1_preprocess", "stage2_fast_nms_topk", "stage3_orb_descriptor",
+                               "stage4_matching", "stage6_warping_blending", "h2d", "control", "d2h", "setup"]}
+timing.update(stage5_ransac=st(s5), kernel_total=st(2.5 + s5), end_to_end=st(e2e))
+meta = {"schema_version": "4.0", "timestamp": "2026-11-29T00:00:00Z", "version": f"V{v}",
+        "parent_version": ["None", "V0", "V1"][v], "optimization": "stub", "device_name": "Stub",
+        "image_width": w, "image_height": h, "canvas_origin_x": ox, "canvas_origin_y": oy,
+        "panorama_width": pw, "panorama_height": ph, "runs": runs, "warmups": 1,
+        "amdahl_model": "stub", "amdahl_parallel_fraction": 0.5, "amdahl_smax": 2.0,
+        "status": status, "warning": "None", "keypoints_a": 852, "keypoints_b": 917,
+        "matches": 259, "inliers": 253, "inlier_ratio": 253 / 259, "transform_model": "homography",
+        "homography_a_to_b": H, "timing_ms": timing}
+json.dump(meta, open(jpath, "w"))
+if v >= 1:
+    for r in range(runs):
+        print(f"[V{v} Run {r + 1}/{runs}] S1: 0.50 | S2: 0.50 | S3: 0.50 | S4: 0.50 | "
+              f"S5: {s5 + 0.01 * r:.2f} | S6: 0.50 | D2H: 0.50 ms | {status}")
+'''
+
+
+def test_benchmark_final_harness():
+    print("[Python Test 11] benchmark_final: parse per-run, CV, speedup, raw_runs.jsonl (binary stub)...")
+    from scripts import benchmark_final as bf
+
+    runs = bf.parse_run_lines(
+        "[V2 CUDA] Bắt đầu 2 benchmark run(s)\n"
+        "[V2 Run 1/2] S1: 0.28 | S2: 0.33 | S3: 0.62 | S4: 0.33 | S5: 1.18 | S6: 0.12 | D2H: 1.50 ms | SUCCESS\n"
+        "[V2 Run 2/2] S1: 0.30 | S2: 0.35 | S3: 0.60 | S4: 0.31 | S5: 1.20 | S6: 0.10 | D2H: 1.40 ms | LOW_CONFIDENCE\n"
+        "[V2 GPU Kernels S1..S6] TB: 2.86 ms | Trung vị: 2.86 ms | Min: 2.85 ms\n")
+    assert len(runs) == 2 and runs[0]["fields_ms"]["stage5_ransac"] == 1.18
+    assert runs[1]["status"] == "LOW_CONFIDENCE" and runs[1]["fields_ms"]["d2h"] == 1.40
+    stats = bf.raw_run_stats(runs)
+    assert abs(stats["kernel_sum_s1_s6"]["avg"] - (2.86 + 2.86) / 2) < 1e-9
+    assert stats["kernel_sum_s1_s6"]["cv"] == 0.0
+    assert bf.summarize([]) is None and bf.ratio(10.0, 0.0) is None
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        stub = tmp / "stitch_stub.py"
+        stub.write_text(STUB_STITCH, encoding="utf-8")
+        common = ["--binary", str(stub), "--versions", "0", "1", "2", "--cases", "synthetic",
+                  "--sizes", "small", "--runs", "3", "--output-root", str(tmp / "out")]
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = bf.main(common + ["--session-id", "stub-ok"])
+        assert code == 0, buf.getvalue()[-2000:]
+        sdir = tmp / "out" / "stub-ok"
+        for name in ("session.json", "raw_runs.jsonl", "aggregate.json", "aggregate.csv", "summary.md",
+                     "correctness/V1_vs_V0.json", "correctness/V2_vs_V0.json"):
+            assert (sdir / name).is_file(), f"Thiếu {name}"
+        raw = [json.loads(x) for x in (sdir / "raw_runs.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert len(raw) == 1 + 3 + 3, "V0 1 dòng not_available + 3 run V1 + 3 run V2"
+        assert raw[0]["version"] == "V0" and raw[0]["per_run_available"] is False
+        agg = json.loads((sdir / "aggregate.json").read_text(encoding="utf-8"))
+        rows = {r["version"]: r for r in agg["rows"]}
+        assert abs(rows["V2"]["speedup_vs_v0"] - 400.0 / 11.0) < 1e-9
+        assert abs(rows["V2"]["speedup_vs_parent"] - 14.0 / 11.0) < 1e-9
+        assert rows["V0"]["speedup_vs_parent"] is None and rows["V1"]["parent_measured"] == "V0"
+        assert abs(rows["V2"]["stage_speedup_vs_parent"]["stage5_ransac"] - 3.5 / 1.4) < 1e-9
+        assert rows["V2"]["cv_kernel_sum"] is not None and rows["V2"]["cv_end_to_end"] is None
+        assert rows["V2"]["correctness"] == "PASS"
+        session = json.loads((sdir / "session.json").read_text(encoding="utf-8"))
+        assert len(session["source_hash"]) == 64 and len(session["data_hash"]) == 64
+
+        with redirect_stdout(io.StringIO()):
+            assert bf.main(common + ["--session-id", "stub-ok"]) == 2, "Session đã tồn tại phải bị từ chối"
+
+        os.environ["STUB_BREAK"] = "1"
+        try:
+            with redirect_stdout(io.StringIO()):
+                code = bf.main(common + ["--session-id", "stub-broken"])
+        finally:
+            os.environ.pop("STUB_BREAK", None)
+        assert code == 1, "V2 lệch status so với V0 phải làm harness FAIL"
+        rep = json.loads((tmp / "out" / "stub-broken" / "correctness" / "V2_vs_V0.json").read_text(encoding="utf-8"))
+        assert rep["overall"] == "FAIL"
+    print("  -> Stub 3 versions: raw_runs.jsonl, speedup_vs_v0/parent, CV, correctness gate, session guard (PASS)")
+
+
+def test_build_final_notebook():
+    print("[Python Test 12] build_final_notebook: cấu trúc Final, version từ manifest, bảo vệ Midterm...")
+    import nbformat
+    from scripts import build_final_notebook as bfn
+
+    nb = bfn.build_notebook("unit-test", None, None, "0" * 64, WORKSPACE_ROOT / "version_manifest.json",
+                            ["synthetic"], ["small"], 5)
+    assert bfn.check_notebook(nb) == [], bfn.check_notebook(nb)
+    sources = "\n".join(c.source for c in nb.cells)
+    for marker in ("# 2.1", "# 3.1", "# 4.1", "# 5.2", "# 6.1", "# 7.1", "# 8.1", "# 9.1", "# 9.2", "# 10.1", "# 13."):
+        assert marker in sources, f"Thiếu cell {marker}"
+    locked = [v["id"] for v in bfn.locked_versions(WORKSPACE_ROOT / "version_manifest.json")]
+    assert "VERSIONS = " + repr([int(v[1:]) for v in locked]) in sources
+    for vid in locked[2:]:
+        assert f"## 8." in sources and vid in sources, f"Thiếu mục 5 phần cho {vid}"
+    assert "git clone" not in sources and "drive.mount" not in sources, "Không lấy main mới nhất/không bắt mount Drive"
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "Group19_Final.ipynb"
+        with redirect_stdout(io.StringIO()):
+            assert bfn.main(["--output", str(out), "--session-id", "unit-test"]) == 0
+            assert bfn.main(["--output", str(Path(tmp) / "Group19_Midterm.ipynb")]) == 2
+            assert bfn.main(["--output", str(out), "--source-url", "https://example.invalid/a.zip"]) == 2
+        nbformat.validate(nbformat.read(str(out), as_version=4))
+    print(f"  -> {len(nb.cells)} cell, version {locked} từ manifest, chặn ghi đè Midterm, URL phải kèm SHA-256 (PASS)")
+
+
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Console Windows cp1252 không in được tiếng Việt.
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     print("=========================================================")
     print("Running Python Integration Tests (Plan v4 Quality Gates)")
     print("=========================================================")
@@ -276,6 +628,15 @@ if __name__ == "__main__":
     test_homography_validation_math()
     test_source_provenance_and_v0_single_thread()
     test_midterm_notebook_validity()
+    test_validate_metrics_parent_chain_and_canvas()
+    cli_status = test_negative_cli()
+    test_validate_cpu_gpu_logic()
+    test_benchmark_final_harness()
+    test_build_final_notebook()
     print("=========================================================")
+    if cli_status == "NOT_RUN":
+        print("[PYTHON TESTS PASSED, Test 9 negative CLI NOT_RUN: thiếu ./stitch]")
+        print("=========================================================")
+        sys.exit(0)
     print("[ALL PYTHON INTEGRATION TESTS PASSED]")
     print("=========================================================")

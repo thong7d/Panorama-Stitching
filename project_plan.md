@@ -1955,7 +1955,7 @@ Mục này là **hợp đồng nghiệm thu chuẩn** sau khi Thông push mã ng
    - Negative CLI (`--version 3`, `--version 99`, `--runs 0`, file ảnh không tồn tại): bắt buộc thoát khác `0` (`exit = 2`).
    - Toàn bộ `45/45` lượt chạy qua `scripts/validate_metrics.py` (`exit = 0`), đúng `parent_version` (`None` cho V0, `V0` cho V1, `V1` cho V2), đúng `canvas_origin_x/y` và kích thước ảnh PNG khớp `panorama_width × panorama_height`.
    - **Độ chính xác bắt buộc khớp 100% ở cả 15 cấu hình (`V0 = V1 = V2`):**
-     - `status` & `transform_model`: `14` cấu hình `SUCCESS` (`homography`), riêng `site3_custom/large` là `LOW_CONFIDENCE` với `inliers = 8/15`.
+     - `status` & `transform_model`: `14` cấu hình `SUCCESS`: 3 synthetic dùng `homography`, 11 ảnh thật dùng `translation_fallback`; riêng `site3_custom/large` là `LOW_CONFIDENCE` + `translation_fallback` với `inliers = 8/15`. Tương đương V0/V1/V2 không chứng minh mọi panorama ghép đẹp; xem visual audit của Tiến.
      - `grid_rmse_vs_v0 = 0.00000 px` (`<= 1.0 px`), `V2 - V1 = 0.000000 px`.
      - `SSIM`: `0.99996 – 1.00000` (`>= 0.98`), `coverage_iou = 1.00000` (`>= 0.99`).
      - `synthetic` Ground Truth RMSE (`V0 = V1 = V2`): `small = 0.49578 px`, `medium = 0.31865 px`, `large = 0.23763 px`.

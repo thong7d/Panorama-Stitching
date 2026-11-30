@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "session_id": "v2p2-20261129-a",
+  "created_utc": "2026-11-29T15:12:48Z",
+  "source_sha": null,
+  "source_tree_dirty": null,
+  "source_hash": "59dcefee8f0aea0ad5e9f29b3c749b58058112afaebbd1e75541178cd014129e",
+  "data_hash": "e433fa1ffc0439477e93bae9a0c8b628e50fb75a2d89ba1e3476d4e54ccd35e8",
+  "config": {
+    "versions": [
+      0,
+      1,
+      2
+    ],
+    "cases": [
+      "synthetic",
+      "site1_indoor",
+      "site2_outdoor",
+      "site3_custom",
+      "challenging"
+    ],
+    "sizes": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "runs": 5,
+    "warmups": 1,
+    "binary_sha256": "978651639ff8764f60af7534d590a2358647dbbeb045992142faec7f29c4afdf",
+    "timeout_s": 900
+  },
+  "config_hash": "22aeaf277e882bac2925a803c7ffce4d9e8f17ec095523603809706de2c98dc0",
+  "timing_policy": "binary-internal v4.4: 1 warm-up + N timed runs trong mỗi process; load/save đĩa ngoài E2E; GPU workspace cấp phát trước warm-up (V1+); V0 còn cấp phát trong vòng đo (Mục 4.4)",
+  "compiler_flags": {
+    "NVCC_FLAGS": "-O3 -arch=sm_75 -std=c++17 -Xcompiler -Wall,-Wextra,-Wno-missing-field-initializers",
+    "CXX_FLAGS": "-O3 -std=c++17 -Wall -Wextra -Wno-missing-field-initializers"
+  },
+  "environment": {
+    "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB",
+    "nvcc_version": "Build cuda_13.0.r13.0/compiler.36424714_0",
+    "gxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "version_manifest_sha256": "6d94717790c64b6e7e9cf34ef14e97bffae69827b15b65d59f8eef86a7c0737e"
+}
