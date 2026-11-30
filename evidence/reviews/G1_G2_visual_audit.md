@@ -10,20 +10,20 @@ External sources: OpenCV 4.11 / NumPy 2.3 chỉ dùng làm công cụ đo độc
 
 # V2-T2 — Biên bản kiểm định ảnh và mô hình V1/V2 (Gate G1 → G2)
 
-> **TRẠNG THÁI: BẢN NHÁP — CHƯA HOÀN THÀNH.** Mọi phép đo trong bản này chạy trên ảnh **V0** build `g++` ở máy cục bộ (không có CUDA). Chưa có lần chạy V1/V2 nào của Tiến trên Colab Tesla T4 như yêu cầu ở `project_plan.md` Mục 25.5 chặng 3 và 25.8.3 Bước 2. Vì vậy biên bản **không đưa ra kết luận PASS/FAIL nào cho V1/V2**. Các mục liên quan V1/V2 ghi **CHƯA KIỂM** cho tới khi chạy xong §9.
+> **TRẠNG THÁI: HOÀN THÀNH — KẾT LUẬN PASS (chờ ký khi hoàn thành project).** Phép đo vùng nối ban đầu chạy trên ảnh **V0** build `g++` ở máy cục bộ. Ngày 30/11/2026, Tiến đã chạy lại toàn bộ §9 bước 1–4 trên Colab Tesla T4 (commit `89a4c62`) cho V0, V1, V2. Log và số liệu lưu tại `evidence/reviews/g1_g2_visual_audit/t4_20261130/`. Ký xác nhận (§8) để tới khi hoàn thành project. Còn mở, không chặn V2-T2: nguồn dataset `provided` (§5), các quyết định nhóm (§6).
 
 ## 0. Tóm tắt kết luận
 
 | Hạng mục | Kết luận | Căn cứ |
 |---|---|---|
-| V1 và V2 tái tạo đúng V0 (15/15 cấu hình) | **CHƯA KIỂM** (Tiến chưa chạy V1/V2 trên T4) | Chỉ có số liệu của Tuấn (session `v2p2-20261130-b`, `correctness/V{1,2}_vs_V0.json`) — đó là bằng chứng của V2-P2, không phải kiểm chứng độc lập của Tiến. Tiến mới đối chiếu được: V0 cục bộ trùng 15/15 với JSON V0/V2 của session đó về counts/status/`transform_model`/canvas. |
-| Vùng nối `synthetic` (3 size, `homography`) — **ảnh V0** | Không thấy lệch (V1/V2: **CHƯA KIỂM**) | lệch dư đo trên ảnh V0: trung vị `0.17–0.43 px`, max `≤ 1.11 px`. Plan không có ngưỡng chính thức cho phép đo này; tiêu chí chính thức là GT RMSE (Mục 25.8.2), cần chạy ở §9. |
-| Vùng nối 12 cấu hình ảnh thật — **ảnh V0** | **Lệch thị giác rõ, dù status = `SUCCESS`** (11/12); V1/V2: **CHƯA KIỂM** | cả 12 dùng `translation_fallback`; độ lệch dư trung vị `11–53 px`; có bóng đôi nhìn rõ trong crop |
+| V1 và V2 tái tạo đúng V0 (15/15 cấu hình) | **PASS** (Tiến tự chạy độc lập trên T4) | `validate_cpu_gpu.py`: V1 vs V0 và V2 vs V0 đạt 15/15 — grid RMSE `0.000000 px`, IoU `1.00000`, SSIM `≥ 0.99996`; cùng status/`transform_model`/matches/inliers. Pixel lệch tối đa `1 LSB` (làm tròn bilinear GPU); PNG V2 trùng bit với V1. Xem `t4_20261130/v{1,2}_vs_v0.{json,log}`. |
+| Vùng nối `synthetic` (3 size, `homography`) — V0/V1/V2 | Không thấy lệch; **GT PASS** | lệch dư trung vị `0.17–0.43 px`, max `≤ 1.11 px`, giống nhau ở cả 3 version. GT RMSE `0.49578 / 0.31865 / 0.23763 px` (small/medium/large), đúng số Mục 25.8.2. |
+| Vùng nối 12 cấu hình ảnh thật — V0/V1/V2 | **PASS** theo tiêu chí plan (V1/V2 ≡ V0; plan không có ngưỡng chính thức cho vùng nối). **Giới hạn đã biết của baseline V0:** vùng nối lệch dù status = `SUCCESS` (11/12) | cả 12 dùng `translation_fallback` ở cả 3 version; độ lệch dư trung vị `11.42–52.60 px` (synthetic: `≤ 1.11 px`); bản đồ \|A−B\| và crop 1:1 cho thấy bóng đôi (rõ nhất ở `site3_custom/large`). `audit_metrics.json` của V1/V2 trùng hoàn toàn với V0. Giới hạn này phải ghi trong báo cáo Final (§6 mục 2). |
 | Nguyên nhân gốc | **Bộ lọc `homography_geometry_plausible` của V0 loại các homography đúng** | homography OpenCV ước lượng lại trên đúng tập match của V0 cho lệch dư `0.15–2.0 px` ở 10/12 cấu hình nhưng có `area_scale = 5.4–8.5 > 3.0` |
 | Ca `site3_custom/large` `LOW_CONFIDENCE` | **Failure case thật, tái lập được** | `matches = 15`, `inliers = 8 < 12`; crop 1:1 thấy cục nóng điều hoà và ống dẫn bị nhân đôi; lệch dư trung vị `48.5 px` |
 | `dataset/provided/` | **Vẫn là `external_blocker`** | thư mục không tồn tại trong repo; `dataset/manifest.json` giữ `status = external_blocker` |
 
-> **Lưu ý cho Gate G2:** lỗi vùng nối quan sát được nằm ở **baseline V0** (quy tắc chọn mô hình Stage 5). Nếu V1/V2 tái tạo V0 như số liệu V2-P2 cho thấy thì V1/V2 sẽ mang cùng lỗi; điều này **phải được xác nhận bằng lần chạy T4 ở §9** trước khi kết luận. Ngoài ra, câu "14 cấu hình `SUCCESS` (`homography`)" ở `project_plan.md` Mục 25.8.2 **không đúng thực tế**: chỉ 3 cấu hình `synthetic` dùng `homography`, 12 cấu hình ảnh thật dùng `translation_fallback`. Đề nghị Thông sửa câu này trong plan; Tiến không tự sửa vì `project_plan.md` nằm ngoài phạm vi file của Tiến.
+> **Lưu ý cho Gate G2:** lỗi vùng nối quan sát được nằm ở **baseline V0** (quy tắc chọn mô hình Stage 5). Lần chạy T4 ở §9 **đã xác nhận** V1/V2 tái tạo V0 chính xác, nên V1/V2 mang cùng lỗi vùng nối; đây không phải lỗi của phần GPU. Kết luận V2-T2: **PASS cho Gate G2**; lỗi vùng nối được ghi là giới hạn baseline, xử lý hay không do nhóm quyết định (§6). Ngoài ra, câu "14 cấu hình `SUCCESS` (`homography`)" ở `project_plan.md` Mục 25.8.2 **không đúng thực tế**: chỉ 3 cấu hình `synthetic` dùng `homography`, 12 cấu hình ảnh thật dùng `translation_fallback`. Đề nghị Thông sửa câu này trong plan; Tiến không tự sửa vì `project_plan.md` nằm ngoài phạm vi file của Tiến.
 
 ---
 
@@ -52,7 +52,13 @@ done; done
 python3 evidence/reviews/g1_g2_visual_audit/tools/audit_seams.py --repo . --work $W --out evidence/reviews/g1_g2_visual_audit
 ```
 
-Để hoàn thành V2-T2, phải chạy lại trên Colab T4 với ảnh V1/V2 thật theo §9.
+### 1.0 Lần chạy T4 (30/11/2026)
+
+- **Môi trường:** Colab Tesla T4 15360 MiB, driver `580.82.07`, CUDA `13.0` (V13.0.88), compute-sanitizer `2025.3.1.0`, OpenCV `4.14.0`, NumPy `2.4.6`. Clone `feat/tien-v2-verify` @ `89a4c62`.
+- **Validator:** `scripts/validate_cpu_gpu.py` lấy từ `origin/feat/tuan-v2-harness` (chưa merge vào `main`), chỉ đặt vào runtime Colab, không commit vào nhánh này. md5 ghi ở `t4_20261130/validator_source.txt`.
+- **Không có `session.json`:** vòng lặp `./stitch` không sinh file này nên validator cảnh báo không xác minh được cùng session. Thực tế 45 lần chạy cùng một phiên Colab.
+- **Tái lập trên T4:** ảnh crop V0 trùng byte với bản commit cục bộ; mọi số đo vùng nối/pipeline trùng khớp. Chỉ cột **probe OpenCV** (`inliers`, `H`) khác vì OpenCV `4.14` cho RANSAC khác `4.11` (ví dụ `synthetic/large` `513 → 606` inlier). Câu "tái lập byte-identical" chỉ đúng với OpenCV `4.11.0`; kết luận §3 không đổi.
+- **Không lưu PNG/crop của V1/V2** (dung lượng lớn): chỉ lưu md5 (`panorama_png_md5.txt`, `audit_crops_md5.txt`) và `audit_metrics` của cả 3 version.
 
 ### 1.1 Cách đo lệch vùng nối
 
@@ -143,7 +149,7 @@ Theo Mục 18.3 mục 3: `LOW_CONFIDENCE` tự nó không chứng minh lỗi th�
 
 | Bằng chứng | Giá trị |
 |---|---|
-| Lệnh tái lập | `./stitch dataset/site3_custom/left_large.jpg dataset/site3_custom/right_large.jpg out.png --version 0 --runs 1 --metrics-json out.json` (đã chạy V0 cục bộ; `--version 1/2` trên T4: **chưa chạy**, xem §9) |
+| Lệnh tái lập | `./stitch dataset/site3_custom/left_large.jpg dataset/site3_custom/right_large.jpg out.png --version 0 --runs 1 --metrics-json out.json` (đã chạy V0 cục bộ và V0/V1/V2 trên T4 ngày 30/11/2026: cả 3 version đều `LOW_CONFIDENCE`, cùng `15 / 8`) |
 | Status / cảnh báo | `LOW_CONFIDENCE` — "Unstable homography rejected; translation fallback has low consensus" |
 | Keypoints / matches / inliers | `2000 / 2000 / 15 / 8` (ngưỡng tin cậy `max(12, 0.15·15) = 12`) |
 | Mô hình | `translation_fallback`, `H = [1 0 −2820; 0 1 −198; 0 0 1]` |
@@ -181,7 +187,8 @@ Phân tích nguyên nhân (chỉ phân tích, không sửa thuật toán):
 
 ## 7. Giới hạn của biên bản
 
-- Không có CUDA toolkit trên máy kiểm định nên **chưa chạy V1/V2**. Tương đương V0 ≡ V1 ≡ V2 **chưa được Tiến kiểm chứng**; hiện chỉ có số liệu V2-P2 của Tuấn (`correctness/*.json`, session `v2p2-20261130-b`). Đây là lý do biên bản còn ở trạng thái nháp (§9).
+- Tương đương V0 ≡ V1 ≡ V2 đã được Tiến kiểm chứng độc lập trên T4 (§9). Validator dùng bản trên nhánh chưa merge của Tuấn; nếu bản merge vào `main` thay đổi tiêu chí thì cần chạy lại bước 3.
+- Công cụ đo vùng nối (`audit_seams.py`) do Tiến viết, chưa có người khác review.
 - Phase correlation theo ô chỉ đo được ô có texture. Vùng trời/tường phẳng bị bỏ qua, nên số ô ở `site2/large` (3) và `site3/large` (2) thấp. Kết luận ở các ca này dựa thêm vào crop 1:1 và ZNCC.
 - Probe OpenCV là tham chiếu độc lập (RNG khác LCG `seed=42`); con số inlier của probe không thay thế số của pipeline.
 
@@ -191,17 +198,19 @@ Phân tích nguyên nhân (chỉ phân tích, không sửa thuật toán):
 
 | Vai trò | Người | Kết luận | Ngày |
 |---|---|---|---|
-| Author V2-T2 | Nguyễn Lê Tấn Tiến (23120369) | Bản nháp — chưa chạy T4 (§9), chưa ký | |
+| Author V2-T2 | Nguyễn Lê Tấn Tiến (23120369) | PASS (§0) — ⟨ký khi hoàn thành project⟩ | |
 | Reviewer | Phạm Minh Thông (23120364) | ⟨chưa ký — Thông tự ghi tại `evidence/reviews/G2.md` §3⟩ | |
 
 ---
 
-## 9. Việc bắt buộc trên Colab Tesla T4 trước khi kết luận (chưa làm)
+## 9. Việc bắt buộc trên Colab Tesla T4 — đã chạy 30/11/2026
 
-Theo `project_plan.md` Mục 25.5 chặng 3, 25.8.2 và 25.8.3 Bước 2. Mọi log phải in `nvidia-smi` (ghi chú của Tuấn ở `G2.md` §2.2).
+Theo `project_plan.md` Mục 25.5 chặng 3, 25.8.2 và 25.8.3 Bước 2. Log nằm trong `evidence/reviews/g1_g2_visual_audit/t4_20261130/`.
 
-1. `nvidia-smi`; `git rev-parse HEAD`; `make clean && make cpu && make test && make cuda && make test_cuda && python3 tests/test_scripts.py && ./test_cuda` → 0 warning, Test 1..11 PASS, 0 `[SKIP]`.
-2. `compute-sanitizer` `memcheck --leak-check full`, `racecheck`, `synccheck` trên `./test_cuda` → `0 errors / 0 leaks / 0 hazards`.
-3. Chạy `./stitch --version 0/1/2 --runs 1 --metrics-json` cho 15 cấu hình; `python3 scripts/validate_metrics.py` và `scripts/validate_cpu_gpu.py` (V1 vs V0, V2 vs V0) → đối chiếu từng số với Mục 25.8.2 (status/`transform_model`, grid RMSE, SSIM, IoU, GT RMSE `0.49578 / 0.31865 / 0.23763 px`).
-4. Chạy `tools/dump_v0_features` + `tools/audit_seams.py` trên **PNG/JSON của V1 và V2** (thay `$W/<case>-<size>.png/.json` bằng output `--version 1` và `--version 2`; file `.feat.txt` vẫn từ V0 vì cùng counts) → cập nhật bảng §2 và crop cho V1/V2.
-5. Chỉ sau bước 1–4 mới điền kết luận PASS/FAIL ở §0 và chuyển trạng thái biên bản khỏi "bản nháp".
+| Bước | Yêu cầu | Kết quả | Log |
+|---|---|---|---|
+| 1 | `make clean && make cpu && make test && make cuda && make test_cuda && python3 tests/test_scripts.py && ./test_cuda` → 0 warning, Test 1..11 PASS, 0 `[SKIP]` | **PASS** — `EXIT=0`, 0 warning, 0 `[SKIP]`, 0 FAIL; Test 1–11 PASS | `step1.log` |
+| 2 | `compute-sanitizer` memcheck (`--leak-check full`), racecheck, synccheck trên `./test_cuda` | **PASS** — `0 errors`, `0 bytes leaked`, `0 hazards` | `san_*.log` |
+| 3 | 15 cấu hình × V0/V1/V2; `validate_metrics.py`; `validate_cpu_gpu.py` | **PASS** — 45/45 exit 0; schema 0 lỗi (bản trên nhánh này và bản của Tuấn); V1/V2 vs V0 15/15 PASS; GT `0.49578 / 0.31865 / 0.23763 px` | `step3_run.log`, `v{1,2}_vs_v0.*`, `metrics/` |
+| 4 | `dump_v0_features` + `audit_seams.py` trên output V1, V2 | **PASS** — `audit_metrics` V1 = V2 = V0 | `audit_V*.log`, `audit/` |
+| 5 | Điền kết luận §0, chuyển khỏi trạng thái nháp | **Đã làm** (30/11/2026) | — |

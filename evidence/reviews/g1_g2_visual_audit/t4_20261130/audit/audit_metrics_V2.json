@@ -1,0 +1,1055 @@
+{
+  "tool": "evidence/reviews/g1_g2_visual_audit/tools/audit_seams.py",
+  "opencv": "4.14.0",
+  "numpy": "2.4.6",
+  "note": "Panorama do ./stitch --version 0 (g++) tạo; V1/V2 khớp V0 15/15 về counts/status/model/canvas và SSIM>=0.99996 theo evidence/optimizations/v2p2-20261130-b/correctness.",
+  "rows": [
+    {
+      "case": "synthetic",
+      "size": "small",
+      "status": "SUCCESS",
+      "transform_model": "homography",
+      "keypoints": [
+        852,
+        917
+      ],
+      "matches": 259,
+      "inliers": 253,
+      "translation_norm": null,
+      "overlap_px": 368090,
+      "overlap_width_frac": 0.405,
+      "tiles_measured": 9,
+      "tile_px": 128,
+      "residual_shift_median_px": 0.43,
+      "residual_shift_p90_px": 0.9,
+      "residual_shift_max_px": 1.11,
+      "residual_shift_median_px_at_720p": 0.43,
+      "tiles_over_4px": 0,
+      "gradient_zncc_overlap": 0.7365,
+      "gray_mae_overlap": 1.82,
+      "opencv_projective_probe": {
+        "n_matches": 259,
+        "confidence_floor": 38,
+        "inliers": 253,
+        "geometry": "area_scale=0.995",
+        "geometry_ok": true,
+        "would_accept": true,
+        "reason": "accepted by V0 rules",
+        "H": [
+          1.013414732,
+          -0.021038267,
+          -770.545412331,
+          0.020750671,
+          1.012414098,
+          -17.670280054,
+          1.9657e-05,
+          8.415e-06,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": null,
+      "residual_frame_a_pipeline_H": {
+        "tiles": 9,
+        "median_px": 0.43,
+        "p90_px": 0.9,
+        "gradient_zncc": 0.8836
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 9,
+        "median_px": 0.38,
+        "p90_px": 0.72,
+        "gradient_zncc": 0.8851
+      }
+    },
+    {
+      "case": "synthetic",
+      "size": "medium",
+      "status": "SUCCESS",
+      "transform_model": "homography",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 744,
+      "inliers": 740,
+      "translation_norm": null,
+      "overlap_px": 828293,
+      "overlap_width_frac": 0.406,
+      "tiles_measured": 9,
+      "tile_px": 192,
+      "residual_shift_median_px": 0.43,
+      "residual_shift_p90_px": 0.6,
+      "residual_shift_max_px": 0.74,
+      "residual_shift_median_px_at_720p": 0.28,
+      "tiles_over_4px": 0,
+      "gradient_zncc_overlap": 0.8041,
+      "gray_mae_overlap": 1.55,
+      "opencv_projective_probe": {
+        "n_matches": 744,
+        "confidence_floor": 111,
+        "inliers": 740,
+        "geometry": "area_scale=0.998",
+        "geometry_ok": true,
+        "would_accept": true,
+        "reason": "accepted by V0 rules",
+        "H": [
+          1.016251282,
+          -0.021300987,
+          -1158.926497234,
+          0.021622811,
+          1.015430696,
+          -28.367408792,
+          1.4177e-05,
+          6.416e-06,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": null,
+      "residual_frame_a_pipeline_H": {
+        "tiles": 9,
+        "median_px": 0.43,
+        "p90_px": 0.6,
+        "gradient_zncc": 0.9101
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 9,
+        "median_px": 0.32,
+        "p90_px": 0.51,
+        "gradient_zncc": 0.9102
+      }
+    },
+    {
+      "case": "synthetic",
+      "size": "large",
+      "status": "SUCCESS",
+      "transform_model": "homography",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 612,
+      "inliers": 606,
+      "translation_norm": null,
+      "overlap_px": 3313923,
+      "overlap_width_frac": 0.405,
+      "tiles_measured": 9,
+      "tile_px": 384,
+      "residual_shift_median_px": 0.17,
+      "residual_shift_p90_px": 0.43,
+      "residual_shift_max_px": 0.51,
+      "residual_shift_median_px_at_720p": 0.06,
+      "tiles_over_4px": 0,
+      "gradient_zncc_overlap": 0.8352,
+      "gray_mae_overlap": 1.19,
+      "opencv_projective_probe": {
+        "n_matches": 612,
+        "confidence_floor": 91,
+        "inliers": 606,
+        "geometry": "area_scale=0.997",
+        "geometry_ok": true,
+        "would_accept": true,
+        "reason": "accepted by V0 rules",
+        "H": [
+          1.015146424,
+          -0.021001027,
+          -2315.877705234,
+          0.020673287,
+          1.015498725,
+          -55.908782168,
+          6.502e-06,
+          3.624e-06,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": null,
+      "residual_frame_a_pipeline_H": {
+        "tiles": 9,
+        "median_px": 0.17,
+        "p90_px": 0.43,
+        "gradient_zncc": 0.9031
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 9,
+        "median_px": 0.46,
+        "p90_px": 0.93,
+        "gradient_zncc": 0.8712
+      }
+    },
+    {
+      "case": "site1_indoor",
+      "size": "small",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        1092,
+        1248
+      ],
+      "matches": 160,
+      "inliers": 131,
+      "translation_norm": [
+        -0.6234,
+        0.0528
+      ],
+      "overlap_px": 327561,
+      "overlap_width_frac": 0.376,
+      "tiles_measured": 11,
+      "tile_px": 128,
+      "residual_shift_median_px": 14.31,
+      "residual_shift_p90_px": 27.55,
+      "residual_shift_max_px": 42.36,
+      "residual_shift_median_px_at_720p": 14.31,
+      "tiles_over_4px": 10,
+      "gradient_zncc_overlap": 0.222,
+      "gray_mae_overlap": 19.57,
+      "opencv_projective_probe": {
+        "n_matches": 160,
+        "confidence_floor": 24,
+        "inliers": 130,
+        "geometry": "area_scale=6.943;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=6.943;span_x;span_y)",
+        "H": [
+          3.989824026,
+          -0.122404703,
+          -3260.474332752,
+          0.927639096,
+          3.37997998,
+          -834.815527808,
+          0.002353519,
+          -0.000145109,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 43.2,
+        "n_inliers_recomputed": 131,
+        "inlier_residual_median_px": 9.49,
+        "inlier_residual_p90_px": 26.93,
+        "inlier_dy_range_px": [
+          6.0,
+          69.0
+        ],
+        "inlier_dx_range_px": [
+          -823.0,
+          -786.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 11,
+        "median_px": 14.31,
+        "p90_px": 27.55,
+        "gradient_zncc": 0.258
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 6,
+        "median_px": 0.15,
+        "p90_px": 0.18,
+        "gradient_zncc": 0.9558
+      }
+    },
+    {
+      "case": "site1_indoor",
+      "size": "medium",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        1661,
+        2000
+      ],
+      "matches": 189,
+      "inliers": 141,
+      "translation_norm": [
+        -0.624,
+        0.0537
+      ],
+      "overlap_px": 736141,
+      "overlap_width_frac": 0.376,
+      "tiles_measured": 7,
+      "tile_px": 192,
+      "residual_shift_median_px": 13.09,
+      "residual_shift_p90_px": 37.98,
+      "residual_shift_max_px": 39.91,
+      "residual_shift_median_px_at_720p": 8.73,
+      "tiles_over_4px": 7,
+      "gradient_zncc_overlap": 0.1776,
+      "gray_mae_overlap": 19.79,
+      "opencv_projective_probe": {
+        "n_matches": 189,
+        "confidence_floor": 28,
+        "inliers": 139,
+        "geometry": "area_scale=7.090;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=7.090;span_x;span_y)",
+        "H": [
+          4.036818803,
+          -0.122200373,
+          -4950.794970991,
+          0.942923069,
+          3.412335587,
+          -1272.680181646,
+          0.001592484,
+          -9.9179e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 64.8,
+        "n_inliers_recomputed": 141,
+        "inlier_residual_median_px": 15.3,
+        "inlier_residual_p90_px": 39.45,
+        "inlier_dy_range_px": [
+          10.0,
+          114.0
+        ],
+        "inlier_dx_range_px": [
+          -1231.0,
+          -1163.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 7,
+        "median_px": 13.09,
+        "p90_px": 37.98,
+        "gradient_zncc": 0.2043
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 6,
+        "median_px": 0.22,
+        "p90_px": 0.33,
+        "gradient_zncc": 0.9186
+      }
+    },
+    {
+      "case": "site1_indoor",
+      "size": "large",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 154,
+      "inliers": 96,
+      "translation_norm": [
+        -0.6247,
+        0.0556
+      ],
+      "overlap_px": 2936160,
+      "overlap_width_frac": 0.375,
+      "tiles_measured": 8,
+      "tile_px": 384,
+      "residual_shift_median_px": 33.72,
+      "residual_shift_p90_px": 115.41,
+      "residual_shift_max_px": 197.55,
+      "residual_shift_median_px_at_720p": 11.24,
+      "tiles_over_4px": 8,
+      "gradient_zncc_overlap": 0.1368,
+      "gray_mae_overlap": 20.07,
+      "opencv_projective_probe": {
+        "n_matches": 154,
+        "confidence_floor": 23,
+        "inliers": 92,
+        "geometry": "area_scale=6.955;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=6.955;span_x;span_y)",
+        "H": [
+          4.045299944,
+          -0.115408701,
+          -9933.16492442,
+          0.939346195,
+          3.441541501,
+          -2563.543676533,
+          0.000792722,
+          -3.7036e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 129.6,
+        "n_inliers_recomputed": 96,
+        "inlier_residual_median_px": 40.31,
+        "inlier_residual_p90_px": 76.62,
+        "inlier_dy_range_px": [
+          26.0,
+          194.0
+        ],
+        "inlier_dx_range_px": [
+          -2470.0,
+          -2315.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 8,
+        "median_px": 33.72,
+        "p90_px": 115.41,
+        "gradient_zncc": 0.1584
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 6,
+        "median_px": 0.51,
+        "p90_px": 4.28,
+        "gradient_zncc": 0.8206
+      }
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "small",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        1775,
+        2000
+      ],
+      "matches": 138,
+      "inliers": 117,
+      "translation_norm": [
+        -0.6688,
+        -0.0194
+      ],
+      "overlap_px": 298215,
+      "overlap_width_frac": 0.33,
+      "tiles_measured": 8,
+      "tile_px": 128,
+      "residual_shift_median_px": 24.12,
+      "residual_shift_p90_px": 42.59,
+      "residual_shift_max_px": 57.82,
+      "residual_shift_median_px_at_720p": 24.12,
+      "tiles_over_4px": 6,
+      "gradient_zncc_overlap": 0.3273,
+      "gray_mae_overlap": 22.7,
+      "opencv_projective_probe": {
+        "n_matches": 138,
+        "confidence_floor": 20,
+        "inliers": 108,
+        "geometry": "area_scale=5.449;span_x",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=5.449;span_x)",
+        "H": [
+          3.421032792,
+          -0.708599613,
+          -2618.587966523,
+          1.11551703,
+          2.87193182,
+          -1174.82940469,
+          0.00191163,
+          -0.000119819,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 43.2,
+        "n_inliers_recomputed": 117,
+        "inlier_residual_median_px": 11.05,
+        "inlier_residual_p90_px": 37.01,
+        "inlier_dy_range_px": [
+          -41.0,
+          -8.0
+        ],
+        "inlier_dx_range_px": [
+          -897.0,
+          -813.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 8,
+        "median_px": 24.12,
+        "p90_px": 42.59,
+        "gradient_zncc": 0.3591
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 7,
+        "median_px": 1.26,
+        "p90_px": 1.9,
+        "gradient_zncc": 0.6969
+      }
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "medium",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 139,
+      "inliers": 109,
+      "translation_norm": [
+        -0.6714,
+        -0.0194
+      ],
+      "overlap_px": 666540,
+      "overlap_width_frac": 0.328,
+      "tiles_measured": 6,
+      "tile_px": 192,
+      "residual_shift_median_px": 26.9,
+      "residual_shift_p90_px": 84.55,
+      "residual_shift_max_px": 84.71,
+      "residual_shift_median_px_at_720p": 17.94,
+      "tiles_over_4px": 6,
+      "gradient_zncc_overlap": 0.3204,
+      "gray_mae_overlap": 23.5,
+      "opencv_projective_probe": {
+        "n_matches": 139,
+        "confidence_floor": 20,
+        "inliers": 90,
+        "geometry": "area_scale=7.700;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=7.700;span_x;span_y)",
+        "H": [
+          3.993146652,
+          -0.843801495,
+          -4569.205968389,
+          1.423549247,
+          3.321341882,
+          -2209.464930222,
+          0.001641328,
+          -0.000163649,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 64.8,
+        "n_inliers_recomputed": 109,
+        "inlier_residual_median_px": 13.15,
+        "inlier_residual_p90_px": 42.97,
+        "inlier_dy_range_px": [
+          -36.0,
+          -11.0
+        ],
+        "inlier_dx_range_px": [
+          -1334.0,
+          -1226.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 6,
+        "median_px": 26.9,
+        "p90_px": 84.55,
+        "gradient_zncc": 0.3421
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 7,
+        "median_px": 0.97,
+        "p90_px": 7.63,
+        "gradient_zncc": 0.7223
+      }
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "large",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 114,
+      "inliers": 84,
+      "translation_norm": [
+        -0.6737,
+        -0.0194
+      ],
+      "overlap_px": 2650484,
+      "overlap_width_frac": 0.326,
+      "tiles_measured": 3,
+      "tile_px": 384,
+      "residual_shift_median_px": 52.6,
+      "residual_shift_p90_px": 74.28,
+      "residual_shift_max_px": 79.7,
+      "residual_shift_median_px_at_720p": 17.53,
+      "tiles_over_4px": 2,
+      "gradient_zncc_overlap": 0.2902,
+      "gray_mae_overlap": 24.25,
+      "opencv_projective_probe": {
+        "n_matches": 114,
+        "confidence_floor": 17,
+        "inliers": 55,
+        "geometry": "area_scale=7.604;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=7.604;span_x;span_y)",
+        "H": [
+          4.008304961,
+          -0.831584303,
+          -9203.883330723,
+          1.413618931,
+          3.334674406,
+          -4407.941940743,
+          0.000816804,
+          -7.373e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 129.6,
+        "n_inliers_recomputed": 84,
+        "inlier_residual_median_px": 20.99,
+        "inlier_residual_p90_px": 71.11,
+        "inlier_dy_range_px": [
+          -58.0,
+          -24.0
+        ],
+        "inlier_dx_range_px": [
+          -2658.0,
+          -2460.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 3,
+        "median_px": 52.6,
+        "p90_px": 74.28,
+        "gradient_zncc": 0.3052
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 7,
+        "median_px": 2.0,
+        "p90_px": 14.16,
+        "gradient_zncc": 0.6663
+      }
+    },
+    {
+      "case": "site3_custom",
+      "size": "small",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 30,
+      "inliers": 19,
+      "translation_norm": [
+        -0.7328,
+        -0.0694
+      ],
+      "overlap_px": 228129,
+      "overlap_width_frac": 0.266,
+      "tiles_measured": 7,
+      "tile_px": 128,
+      "residual_shift_median_px": 21.89,
+      "residual_shift_p90_px": 37.16,
+      "residual_shift_max_px": 48.86,
+      "residual_shift_median_px_at_720p": 21.89,
+      "tiles_over_4px": 7,
+      "gradient_zncc_overlap": 0.2709,
+      "gray_mae_overlap": 40.33,
+      "opencv_projective_probe": {
+        "n_matches": 30,
+        "confidence_floor": 12,
+        "inliers": 15,
+        "geometry": "area_scale=6.404;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=6.404;span_x;span_y)",
+        "H": [
+          3.434016561,
+          -0.291960363,
+          -3175.699301382,
+          0.841158985,
+          3.293326283,
+          -1115.534090217,
+          0.002102697,
+          -0.000109836,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 43.2,
+        "n_inliers_recomputed": 19,
+        "inlier_residual_median_px": 14.0,
+        "inlier_residual_p90_px": 23.71,
+        "inlier_dy_range_px": [
+          -81.0,
+          -36.0
+        ],
+        "inlier_dx_range_px": [
+          -958.0,
+          -911.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 7,
+        "median_px": 21.89,
+        "p90_px": 37.16,
+        "gradient_zncc": 0.2861
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 3,
+        "median_px": 1.81,
+        "p90_px": 4.03,
+        "gradient_zncc": 0.53
+      }
+    },
+    {
+      "case": "site3_custom",
+      "size": "medium",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 37,
+      "inliers": 26,
+      "translation_norm": [
+        -0.7323,
+        -0.088
+      ],
+      "overlap_px": 504792,
+      "overlap_width_frac": 0.267,
+      "tiles_measured": 5,
+      "tile_px": 192,
+      "residual_shift_median_px": 35.1,
+      "residual_shift_p90_px": 40.96,
+      "residual_shift_max_px": 44.37,
+      "residual_shift_median_px_at_720p": 23.4,
+      "tiles_over_4px": 5,
+      "gradient_zncc_overlap": 0.2958,
+      "gray_mae_overlap": 43.34,
+      "opencv_projective_probe": {
+        "n_matches": 37,
+        "confidence_floor": 12,
+        "inliers": 22,
+        "geometry": "area_scale=8.403;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=8.403;span_x;span_y)",
+        "H": [
+          4.265086723,
+          -0.38327802,
+          -5906.747226944,
+          1.143671626,
+          4.266995745,
+          -2293.280510149,
+          0.001865849,
+          6.0058e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 64.8,
+        "n_inliers_recomputed": 26,
+        "inlier_residual_median_px": 13.42,
+        "inlier_residual_p90_px": 38.33,
+        "inlier_dy_range_px": [
+          -107.0,
+          -46.0
+        ],
+        "inlier_dx_range_px": [
+          -1427.0,
+          -1353.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 5,
+        "median_px": 35.1,
+        "p90_px": 40.96,
+        "gradient_zncc": 0.3082
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 4,
+        "median_px": 5.31,
+        "p90_px": 59.15,
+        "gradient_zncc": 0.4489
+      }
+    },
+    {
+      "case": "site3_custom",
+      "size": "large",
+      "status": "LOW_CONFIDENCE",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        2000
+      ],
+      "matches": 15,
+      "inliers": 8,
+      "translation_norm": [
+        -0.7344,
+        -0.0917
+      ],
+      "overlap_px": 1998259,
+      "overlap_width_frac": 0.265,
+      "tiles_measured": 2,
+      "tile_px": 384,
+      "residual_shift_median_px": 48.48,
+      "residual_shift_p90_px": 64.12,
+      "residual_shift_max_px": 68.03,
+      "residual_shift_median_px_at_720p": 16.16,
+      "tiles_over_4px": 2,
+      "gradient_zncc_overlap": 0.2973,
+      "gray_mae_overlap": 44.37,
+      "opencv_projective_probe": {
+        "n_matches": 15,
+        "confidence_floor": 12,
+        "inliers": 6,
+        "geometry": "area_scale=14.031;span_x;span_y;den_ratio=10.44",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "inliers 6 < floor 12; implausible (area_scale=14.031;span_x;span_y;den_ratio=10.44)",
+        "H": [
+          2.751867257,
+          -0.525449214,
+          -7407.684834745,
+          0.786006918,
+          2.778729829,
+          -3102.797542953,
+          0.0005797,
+          -0.000319855,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 129.6,
+        "n_inliers_recomputed": 8,
+        "inlier_residual_median_px": 38.11,
+        "inlier_residual_p90_px": 68.87,
+        "inlier_dy_range_px": [
+          -233.0,
+          -125.0
+        ],
+        "inlier_dx_range_px": [
+          -2840.0,
+          -2806.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 2,
+        "median_px": 48.48,
+        "p90_px": 64.12,
+        "gradient_zncc": 0.3053
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 1,
+        "median_px": 1.09,
+        "p90_px": 1.09,
+        "gradient_zncc": 0.3856
+      }
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        1319,
+        767
+      ],
+      "matches": 140,
+      "inliers": 120,
+      "translation_norm": [
+        -0.6133,
+        -0.0486
+      ],
+      "overlap_px": 337896,
+      "overlap_width_frac": 0.386,
+      "tiles_measured": 12,
+      "tile_px": 128,
+      "residual_shift_median_px": 11.42,
+      "residual_shift_p90_px": 28.43,
+      "residual_shift_max_px": 33.67,
+      "residual_shift_median_px_at_720p": 11.42,
+      "tiles_over_4px": 11,
+      "gradient_zncc_overlap": 0.2194,
+      "gray_mae_overlap": 25.65,
+      "opencv_projective_probe": {
+        "n_matches": 140,
+        "confidence_floor": 21,
+        "inliers": 115,
+        "geometry": "area_scale=7.345;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=7.345;span_x;span_y)",
+        "H": [
+          4.466269069,
+          -0.115169988,
+          -3627.434758887,
+          0.949815858,
+          3.793102708,
+          -1127.675414245,
+          0.002621521,
+          3.8054e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 43.2,
+        "n_inliers_recomputed": 120,
+        "inlier_residual_median_px": 7.25,
+        "inlier_residual_p90_px": 24.15,
+        "inlier_dy_range_px": [
+          -67.0,
+          -11.0
+        ],
+        "inlier_dx_range_px": [
+          -818.0,
+          -773.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 12,
+        "median_px": 11.42,
+        "p90_px": 28.43,
+        "gradient_zncc": 0.2308
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 7,
+        "median_px": 0.28,
+        "p90_px": 0.78,
+        "gradient_zncc": 0.7027
+      }
+    },
+    {
+      "case": "challenging",
+      "size": "medium",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        913
+      ],
+      "matches": 144,
+      "inliers": 116,
+      "translation_norm": [
+        -0.6135,
+        -0.0444
+      ],
+      "overlap_px": 763971,
+      "overlap_width_frac": 0.386,
+      "tiles_measured": 12,
+      "tile_px": 192,
+      "residual_shift_median_px": 16.47,
+      "residual_shift_p90_px": 40.02,
+      "residual_shift_max_px": 54.56,
+      "residual_shift_median_px_at_720p": 10.98,
+      "tiles_over_4px": 12,
+      "gradient_zncc_overlap": 0.1922,
+      "gray_mae_overlap": 25.44,
+      "opencv_projective_probe": {
+        "n_matches": 144,
+        "confidence_floor": 21,
+        "inliers": 96,
+        "geometry": "area_scale=6.887;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=6.887;span_x;span_y)",
+        "H": [
+          4.278895972,
+          -0.116752702,
+          -5212.628900383,
+          0.924630187,
+          3.62544732,
+          -1642.37046739,
+          0.001645419,
+          1.6989e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 64.8,
+        "n_inliers_recomputed": 116,
+        "inlier_residual_median_px": 11.24,
+        "inlier_residual_p90_px": 39.7,
+        "inlier_dy_range_px": [
+          -109.0,
+          -9.0
+        ],
+        "inlier_dx_range_px": [
+          -1228.0,
+          -1151.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 12,
+        "median_px": 16.47,
+        "p90_px": 40.02,
+        "gradient_zncc": 0.1999
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 7,
+        "median_px": 0.79,
+        "p90_px": 2.99,
+        "gradient_zncc": 0.6054
+      }
+    },
+    {
+      "case": "challenging",
+      "size": "large",
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "keypoints": [
+        2000,
+        913
+      ],
+      "matches": 74,
+      "inliers": 59,
+      "translation_norm": [
+        -0.6122,
+        -0.0435
+      ],
+      "overlap_px": 3072720,
+      "overlap_width_frac": 0.388,
+      "tiles_measured": 9,
+      "tile_px": 384,
+      "residual_shift_median_px": 27.94,
+      "residual_shift_p90_px": 90.39,
+      "residual_shift_max_px": 117.5,
+      "residual_shift_median_px_at_720p": 9.31,
+      "tiles_over_4px": 9,
+      "gradient_zncc_overlap": 0.1481,
+      "gray_mae_overlap": 25.65,
+      "opencv_projective_probe": {
+        "n_matches": 74,
+        "confidence_floor": 12,
+        "inliers": 43,
+        "geometry": "area_scale=8.511;span_x;span_y",
+        "geometry_ok": false,
+        "would_accept": false,
+        "reason": "implausible (area_scale=8.511;span_x;span_y)",
+        "H": [
+          4.540374328,
+          -0.191828264,
+          -10966.650120022,
+          1.061797183,
+          3.721905882,
+          -3568.528575318,
+          0.000921773,
+          -5.8124e-05,
+          1.0
+        ]
+      },
+      "translation_inlier_spread": {
+        "inlier_thr_px": 129.6,
+        "n_inliers_recomputed": 59,
+        "inlier_residual_median_px": 13.15,
+        "inlier_residual_p90_px": 50.19,
+        "inlier_dy_range_px": [
+          -121.0,
+          -41.0
+        ],
+        "inlier_dx_range_px": [
+          -2466.0,
+          -2327.0
+        ]
+      },
+      "residual_frame_a_pipeline_H": {
+        "tiles": 9,
+        "median_px": 27.94,
+        "p90_px": 90.39,
+        "gradient_zncc": 0.1537
+      },
+      "residual_frame_a_probe_H": {
+        "tiles": 6,
+        "median_px": 3.46,
+        "p90_px": 20.36,
+        "gradient_zncc": 0.4186
+      }
+    }
+  ]
+}

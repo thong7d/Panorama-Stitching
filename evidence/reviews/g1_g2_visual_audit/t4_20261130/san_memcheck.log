@@ -1,0 +1,120 @@
+========= COMPUTE-SANITIZER
+==============================================================================
+     CSC14120 — CUDA VERIFICATION TEST SUITE (V1 & V2 STAGE 5 OPT S1..S6)     
+==============================================================================
+[Test 1] Testing CudaWorkspace Lifecycle, Move Semantics & Idempotence...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14759 MB
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 640x480 px | Pano capacity: 2457600 px | VRAM còn trống: 13947 MB
+  -> Workspace RAII, Move noexcept and Idempotence: PASS
+[Test 2] Testing Canvas Bounds & Capacity Contract (Mandatory Fixtures)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+  -> Fixture 1 (Trans): 2304x936 = 2156544 px <= Capacity: 7372800 px (PASS)
+  -> Fixture 2 (Scale+Trans): 3200x1200 = 3840000 px <= Capacity: 7372800 px (PASS)
+  -> Fixture 3 (Pole Rejection): Singular projection correctly rejected (PASS)
+  -> Fixture 4 (Safety Limit): Canvas exceeding 4x width rejected (PASS)
+[Test 3] Testing Stage 1 CUDA Preprocess (Flat, Impulse, Border & Dimensions)...
+  -> Flat fixture: Gray=128, Blur=128 (PASS)
+  -> Impulse fixture: 5x5 Gauss impulse response matches analytical kernel (PASS)
+  -> Dimension 17x19: max_err_gray=1.52588e-05, max_err_blur=2.28882e-05 (PASS)
+  -> Dimension 131x257: max_err_gray=3.05176e-05, max_err_blur=4.57764e-05 (PASS)
+  -> Dimension 1280x720: max_err_gray=3.05176e-05, max_err_blur=4.57764e-05 (PASS)
+[Test 4] Testing RANSAC Production Sampling Path (M=4, 5, 20, 259, 2000)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+  -> M=   4: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=   5: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=  20: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M= 259: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=2000: 2000x4 = 8000 sample indices match 100% (PASS)
+[Test 5] Testing Stage 5 CUDA (DLT, Refit, Fallback, Edge Cases & Isolation)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+  -> Test 5.1 (M < 4 failure & device reset): PASS
+  -> Test 5.2 (Identity H): inliers=16, H=I (PASS)
+  -> Test 5.3 (Translation H): inliers=16, dx=-300, dy=20 (PASS)
+  -> Test 5.4 (Projective H & Grid RMSE): inliers=16, RMSE=4.63097e-05 px <= 1.0 px (PASS)
+  -> Test 5.5 (30% Outliers & Noise): inliers=14/20 (PASS)
+  -> Test 5.6 (Collinear & NaN rejection): PASS
+  -> Test 5.7 (Fallback Primary & Wide Windows): PASS
+  -> Test 5.8 (Upper Median exact element selection): PASS
+  -> Test 5.9 (LOW_CONFIDENCE threshold classification): PASS
+  -> Test 5.10 (Multi-run state isolation Success->Fail->Success->Fail): PASS
+[Test 6] Testing Stage 3 CUDA ORB Descriptors (bit-exact vs V0)...
+  -> 6.1 texture/half/border: 309 descriptors, sai 0 (0 bit), GPU 4.221 ms
+  -> 6.2 theta=0: 25 descriptors, sai 0 (0 bit), GPU 3.131 ms
+  -> 6.2 theta=pi/4: 25 descriptors, sai 0 (0 bit), GPU 3.140 ms
+  -> 6.2 theta=pi/2: 25 descriptors, sai 0 (0 bit), GPU 3.128 ms
+  -> 6.2 theta=pi: 25 descriptors, sai 0 (0 bit), GPU 3.162 ms
+  -> 6.2 theta=-pi/3: 25 descriptors, sai 0 (0 bit), GPU 3.135 ms
+  -> 6.3 n_kp=0: PASS
+[Lỗi Stage 3] Tham số không hợp lệ: n_kp=-1 w=64 h=64
+[Lỗi Stage 3] Tham số không hợp lệ: n_kp=2001 w=64 h=64
+[Lỗi Stage 3] Con trỏ device null
+  -> 6.4 invalid args: PASS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+  -> 6.5 S1->S2->S3 1280x720: 1672 descriptors, sai 0 (0 bit), GPU 4.403 ms
+  -> 6.5 repeated run determinism: PASS
+[Test 7] Testing Stage 4 (Hamming Matching + Lowe's Ratio GPU)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+[Lỗi Stage 4 GPU] Tham số đầu vào hoặc con trỏ không hợp lệ!
+  -> Test 7.1 (Zero/Empty descriptors & invalid args): PASS
+  -> Test 7.2 (Single descriptor nB=1 returns 0 matches): PASS
+  -> Test 7.3 (Tied descriptors correctly rejected): PASS
+  -> Test 7.4 (Lowe's ratio test strict boundary condition): PASS
+  -> Test 7.5 (Strict ascending order of idx_a verified across 50 matches): PASS
+  -> Test 7.6 (CPU vs GPU 100% equivalence on 30 matches): PASS
+[Test 8] Testing Stage 6 (Warping, Bilinear Sampling & Blending GPU)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 128x128 px | Pano capacity: 131072 px | VRAM còn trống: 14757 MB
+  -> Test 8.1 (Identity warp pixel coverage & alpha contract): PASS
+  -> Test 8.2 (Feathering blend vs CPU equivalence, max diff = 1 LSB <= 1): PASS
+[Lỗi Stage 6 GPU] Tham số đầu vào hoặc bounds canvas không hợp lệ!
+  -> Test 8.3 (Validity mask & invalid bounds rejection): PASS
+[Test 9] Testing Full End-to-End V1 Basic CUDA vs V0 CPU (6 Stages on GPU)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 2 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/2] S1: 65.88 | S2: 23.38 | S3: 7.39 | S4: 13.69 | S5: 40.01 | S6: 10.99 | D2H: 1.73 ms | SUCCESS
+[V1 Run 2/2] S1: 66.06 | S2: 23.42 | S3: 7.42 | S4: 13.75 | S5: 40.02 | S6: 10.94 | D2H: 1.69 ms | SUCCESS
+[V1 GPU Kernels S1..S6] TB: 161.479 ms | Trung vị: 161.479 ms | Min: 161.345 ms
+[V1 Transfers] H2D: 1.607 ms | Control: 0.194 ms | D2H: 1.711 ms
+[V1 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+  -> V0 vs V1 counts: kpA=852/852, kpB=917/917, matches=259/259, inliers=253/253
+  -> Grid RMSE=0.000000 px | Coverage IoU=1.00000 | Common ROI MAE=0.0020 LSB (PASS)
+[Test 10] Testing V2 Stage 5 (Cooperative Warp/Block RANSAC & Refit)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14757 MB
+  -> Test 10.1 (V2 2000x4 LCG sample table bit-exact vs V0): PASS
+  -> Test 10.2 (V2 Refit/Fallback/Determinism vs V1, grid diff = 0.000000 px): PASS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 13945 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 2 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/2] S1: 65.57 | S2: 24.14 | S3: 9.16 | S4: 14.18 | S5: 39.98 | S6: 10.95 | D2H: 1.51 ms | SUCCESS
+[V1 Run 2/2] S1: 65.47 | S2: 23.93 | S3: 9.20 | S4: 14.13 | S5: 40.01 | S6: 11.03 | D2H: 1.50 ms | SUCCESS
+[V1 GPU Kernels S1..S6] TB: 163.871 ms | Trung vị: 163.871 ms | Min: 163.768 ms
+[V1 Transfers] H2D: 1.771 ms | Control: 0.185 ms | D2H: 1.504 ms
+[V1 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 13945 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 2 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/2] S1: 65.38 | S2: 23.96 | S3: 9.30 | S4: 14.24 | S5: 24.32 | S6: 11.02 | D2H: 1.82 ms | SUCCESS
+[V2 Run 2/2] S1: 65.46 | S2: 24.06 | S3: 9.16 | S4: 14.15 | S5: 24.61 | S6: 11.03 | D2H: 1.69 ms | SUCCESS
+[V2 GPU Kernels S1..S6] TB: 148.344 ms | Trung vị: 148.344 ms | Min: 148.216 ms
+[V2 Transfers] H2D: 1.739 ms | Control: 0.183 ms | D2H: 1.755 ms
+[V2 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+  -> Test 10.3 (V2 E2E synthetic/small: Grid RMSE vs V0=0.000000 px, vs V1=0.000000 px, S5 V1=39.992 ms -> V2=24.463 ms): PASS
+[Test 11] Testing Stage 2 CUDA FAST-9 + NMS + Top-K (isolated vs V0)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14755 MB
+  -> 11.1 (Flat images 0/128/255: 0 cand, 0 kp, resp = 0): PASS
+  -> 11.2 (Single bright/dark corner at (61,47), r = 3760, vs V0): PASS
+  -> 11.3 (Border margin 20 px: keep 20 & w-21, drop 19 & w-20, vs V0): PASS
+  -> 11.4 (Tie-break grid 140 cand, K = 1/37/47/140/2000, analytic + V0): PASS
+  -> 11.5 (Odd size 333x217: n_cand = 755 = V0, Top-K 2000 & 50 match 1:1): PASS
+  -> 11.6 S1->S2 1280x720: n_cand = 2052 = V0, 2000/2000 kp match V0 1:1
+  -> 11.6 (S1->S2 real chain, 3 repeated runs bit-exact): PASS
+==============================================================================
+[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!
+[TIEN_STAGE3_READY]   Stage 2 & Stage 3 ORB Descriptors GPU: PASS!
+[TUAN_STAGE4_6_READY] Stage 4 Matching & Stage 6 Warp/Blend GPU: PASS!
+[V1_FULL_CUDA_PASS]   Toàn bộ 6 stage V1 Basic CUDA + E2E vs V0 đã PASS!
+[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!
+[TIEN_STAGE2_VERIFY]  Stage 2 FAST/NMS/Top-K isolated fixtures vs V0: PASS!
+==============================================================================
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
