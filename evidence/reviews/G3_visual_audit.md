@@ -127,4 +127,4 @@ Nguồn: `summary.md` phiên này (mục "Cấu hình lỗi / low-confidence") v
 | Vai trò | Người | Kết luận | Ngày |
 |---|---|---|---|
 | Author V3-T3 | Nguyễn Lê Tấn Tiến (23120369) | **PASS** (ký khi commit bằng tài khoản Git của Tiến) | 2026-12-01 |
-| Reviewer | Phạm Minh Thông (23120364) | *(chờ ký)* | |
+| Reviewer | Phạm Minh Thông (23120364) | **PASS** (đối chiếu `15/15` PNG V3 = V2 SHA-256, `0 LSB` tile border, `failure_01` khớp `dataset/manifest.json`) | 2026-12-01 |

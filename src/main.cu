@@ -38,11 +38,15 @@ constexpr int EXIT_IO_ERROR = 4;
 [[maybe_unused]] constexpr int EXIT_CUDA_ERR = 5;
 
 void print_usage(const char* prog) {
-    std::cout << "Hướng dẫn sử dụng: " << prog << " <anh_trai> <anh_phai> <anh_dau_ra> --version <0|1|2|3|4|5> [--runs N] [--metrics-json <duong_dan>]\n";
+    std::cout << "Hướng dẫn sử dụng: " << prog << " <left_image> <right_image> <output_image> --version <0|1|2|3> [--runs N] [--metrics-json <path>]\n";
     std::cout << "Tùy chọn:\n";
-    std::cout << "  --version <0..5>        Phiên bản thuật toán (0 = Tuần tự C++, 1 = CUDA cơ bản, ...)\n";
-    std::cout << "  --runs <N>              Số lần lặp đo đạc benchmark (mặc định: 5)\n";
-    std::cout << "  --metrics-json <path>   Đường dẫn xuất số liệu JSON (Plan v4 Mục 4.3)\n";
+    std::cout << "  --version <0..3>        Phiên bản pipeline:\n";
+    std::cout << "                            0 = V0 Sequential C++ (chuẩn tham chiếu)\n";
+    std::cout << "                            1 = V1 Basic CUDA (toàn bộ 6 stage trên GPU)\n";
+    std::cout << "                            2 = V2 Stage 5 Warp/Block-Parallel RANSAC & Refit\n";
+    std::cout << "                            3 = V3 Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20)\n";
+    std::cout << "  --runs <N>              Số lần lặp đo thời gian sau 1 lần warm-up (mặc định: 5)\n";
+    std::cout << "  --metrics-json <path>   Đường dẫn xuất số liệu JSON chi tiết\n";
 }
 
 static bool parse_strict_int(const char* s, int& out) {
@@ -130,7 +134,7 @@ int main(int argc, char** argv) {
 #endif
 
     std::cout << "=========================================================\n";
-    std::cout << "CSC14120 Ghép ảnh Panorama | Quy trình Plan v4\n";
+    std::cout << "CSC14120 Panorama Image Stitching\n";
     std::cout << "Thiết bị:    " << device_name << "\n";
     std::cout << "Phiên bản:   V" << version << " | Số lần chạy: " << runs << "\n";
     std::cout << "Ảnh trái:    " << left_path  << " (" << imgA.w << "x" << imgA.h << ")\n";
@@ -198,6 +202,15 @@ int main(int argc, char** argv) {
     std::cout << "  Tổng thời gian các Stage:      TB: " << std::setw(8) << result.timings.kernel_total.avg 
               << " ms | Trung vị: " << std::setw(8) << result.timings.kernel_total.median
               << " ms | Tối thiểu: " << std::setw(8) << result.timings.kernel_total.min << " ms\n";
+    std::cout << "  Truyền Host -> Device (H2D):   TB: " << std::setw(8) << result.timings.h2d.avg
+              << " ms | Trung vị: " << std::setw(8) << result.timings.h2d.median
+              << " ms | Tối thiểu: " << std::setw(8) << result.timings.h2d.min << " ms\n";
+    std::cout << "  Đồng bộ / Control nội bộ:      TB: " << std::setw(8) << result.timings.control.avg
+              << " ms | Trung vị: " << std::setw(8) << result.timings.control.median
+              << " ms | Tối thiểu: " << std::setw(8) << result.timings.control.min << " ms\n";
+    std::cout << "  Truyền Device -> Host (D2H):   TB: " << std::setw(8) << result.timings.d2h.avg
+              << " ms | Trung vị: " << std::setw(8) << result.timings.d2h.median
+              << " ms | Tối thiểu: " << std::setw(8) << result.timings.d2h.min << " ms\n";
     std::cout << "  Toàn quy trình End-to-End:     TB: " << std::setw(8) << result.timings.end_to_end.avg 
               << " ms | Trung vị: " << std::setw(8) << result.timings.end_to_end.median
               << " ms | Tối thiểu: " << std::setw(8) << result.timings.end_to_end.min << " ms\n";

@@ -1,148 +1,235 @@
-# CSC14120 — CUDA-Accelerated Panorama Image Stitching
-## Course Project: Parallel Programming
+# CSC14120 — Panorama Image Stitching on CPU and CUDA
 
-**Group 19:** Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369),
-Dao Quoc Tuan (23120392).
-
-The Midterm milestone is complete. For the Final work, use the single
-[execution guide in project_plan.md](project_plan.md#v2-execution-plan)
-(including the V1 T4 audit, V2 optimization plan, named 3-member assignments,
-stage input/output contracts and acceptance checklists). Both team members and
-AI agents follow that single guide.
-
-This repository implements and parallelizes an end-to-end **Panorama Image Stitching** pipeline using CUDA and modern C++17, comprising:
-1. **Stage 1 (Preprocessing):** Luminance grayscale conversion ($Y = 0.299R + 0.587G + 0.114B$) and 5×5 Gaussian convolution ($\sigma = 1.0$).
-2. **Stage 2 (Detection):** FAST-9 Corner Detector ($T=20$), 3×3 Non-Maximum Suppression (NMS), and deterministic Top-$K$ selection ($K=2000$) ordered by `(response DESC, linear_index ASC)`.
-3. **Stage 3 (Description):** Oriented BRIEF / ORB 256-bit descriptor (8 words $\times$ 32-bit `uint32_t`), 256 OpenCV `bit_pattern_31_` test pairs, orientation angle via Intensity Centroid ($31\times 31$ patch), and border margin filtering ($R < 20$ px).
-4. **Stage 4 (Matching):** Brute-force Hamming distance matching (hardware popcount) combined with Lowe's Ratio Test ($\text{dist}_1 < 0.75 \times \text{dist}_2$).
-5. **Stage 5 (Transform Estimation):** RANSAC homography (2000 hypotheses), normalized DLT and deterministic refit, followed by geometric plausibility checks. Degenerate projective models fall back to a robust median translation estimated from displacement consensus; metrics record the selected model.
-6. **Stage 6 (Warping & Blending):** Inverse perspective warping in Frame A coordinates, bilinear interpolation sampling, and symmetric distance-to-border feathering blending.
+**Course:** Parallel Programming (`CSC14120`, VNU-HCM University of Science)  
+**Group 19:**
+- Pham Minh Thong — `23120364` (Team Lead: Stage 1, Stage 5, `CudaWorkspace`, V2 & V3 optimizations, integration)
+- Nguyen Le Tan Tien — `23120369` (Stage 2, Stage 3, dataset preprocessing, isolated stage tests, Nsight Compute & visual audits)
+- Dao Quoc Tuan — `23120392` (Stage 4, Stage 6, benchmark & correctness harness, Compute Sanitizer / Nsight Systems profiling, report)
 
 ---
 
-## 📁 Repository Directory Structure (Conforming to Project Plan v4)
+## 1. Overview
 
-```text
-Prj/
-├── src/
-│   ├── common.h               # RAII move-only data structures (Image, GrayImage, Keypoint, Match, H, Diagnostics, Metrics)
-│   ├── cuda_utils.cuh         # CHECK_CUDA macro (exit code 5) and GPU/CPU timer wrappers
-│   ├── versions.h             # Pipeline dispatcher interface (V0 to V5)
-│   ├── stb_image.h            # Header-only image loading library (stb)
-│   ├── stb_image_write.h      # Header-only image writing library (stb)
-│   ├── stb_impl.h / .cpp      # Image I/O helper implementations
-│   ├── v0_sequential.h / .cpp # 6-stage single-thread C++ pipeline (Golden Reference Baseline)
-│   └── main.cu                # CLI entrypoint, telemetry metrics exporter, Amdahl speedup analysis
-├── scripts/
-│   ├── preprocess_dataset.py  # Loader, EXIF orientation, configurable 16:9/overlap crop, multi-resolution export
-│   ├── generate_synthetic_test.py # Synthetic scene generator with exact projective homography and grid points
-│   ├── validate_metrics.py    # JSON metrics schema validator (Plan v4 Section 4.3)
-│   ├── validate_homography.py # OpenCV reference + cross-resolution H checks
-│   ├── build_midterm_notebook.py # Automated notebook generator using nbformat
-│   ├── execute_notebook.py    # Pure-Python Run-All/output persistence fallback
-│   └── package_midterm.py     # Midterm zip packaging script (Plan v4 Section B3)
-├── tests/
-│   ├── test_cpu.cpp           # C++ unit tests: ORB pattern, RAII contracts, Hamming popcount, Homography
-│   └── test_scripts.py        # Python integration tests: manifest, synthetic ground truth, preprocessor
-├── dataset/
-│   ├── manifest.json          # Dataset manifest catalog (indoor, outdoor, custom, challenging, provided)
-│   ├── synthetic/             # Synthetic images with ground_truth.json across 3 resolutions
-│   ├── site1_indoor/          # Indoor kitchen/utility-room scene
-│   ├── site2_outdoor/         # Urban rooftop/temple-roof scene
-│   ├── site3_custom/          # Rooftop service corridor with repetitive mesh
-│   ├── challenging/           # Close-range indoor kitchen/work-area scene
-│   └── provided/              # Slot for instructor-provided dataset (external blocker)
-├── notebooks/
-│   └── Group19_Midterm.ipynb  # Executed Midterm notebook with saved outputs
-├── output/                    # Destination directory for stitched panoramas and telemetry JSON files
-├── Makefile                   # Automated build system: make cuda, make cpu, make test, make clean
-├── requirements.txt           # Python dependency specifications
-├── THIRD_PARTY_NOTICES.md     # Code/data attribution and algorithm references
-└── project_plan.md            # Single authoritative project execution plan
+This project implements an end-to-end **Panorama Image Stitching** pipeline in C++17 and CUDA that takes two overlapping RGB images (`Image A` on the left as the reference frame and `Image B` on the right) and produces one aligned, blended panorama image.
+
+To ensure fair accuracy and speedup comparisons, a single executable (`./stitch`) runs all four pipeline versions (`V0`, `V1`, `V2`, `V3`) on identical inputs using identical algorithmic stages and parameters:
+
+| Version | CLI Flag | Parent | Description |
+|---|:---:|:---:|---|
+| **V0** | `--version 0` | `None` | Single-thread C++17 sequential baseline (`std::chrono::high_resolution_clock`), reference for correctness and speedup |
+| **V1** | `--version 1` | `V0` | Basic CUDA implementation: all 6 stages run on GPU with a preallocated RAII `CudaWorkspace` |
+| **V2** | `--version 2` | `V1` | **Optimization 1 (Stage 5):** Cooperative warp-per-hypothesis RANSAC (`__ballot_sync` + `__popc`) and 256-thread block consensus refit |
+| **V3** | `--version 3` | `V2` | **Optimization 2 (Stage 1):** `5x5` Gaussian blur with `20x20` shared-memory tiling (`16x16` block + `2`-pixel clamped halo), keeping `V2`'s Stage 5 optimization |
+
+---
+
+## 2. Six-Stage Pipeline and Locked Parameters
+
+1. **Stage 1 — Preprocessing:** Luminance grayscale conversion (`Y = 0.299R + 0.587G + 0.114B`) followed by `5x5` Gaussian smoothing (`sigma = 1.0`, clamped borders).
+2. **Stage 2 — Keypoint Detection:** FAST-9 corner detection (`FAST_THRESH = 20.0`, `BORDER_MARGIN = 20` px), strict `3x3` Non-Maximum Suppression (NMS), and deterministic Top-`K` selection (`DEFAULT_TOP_K = 2000`) sorted by `(response DESC, linear_index ASC)` via `cub::DeviceRadixSort` on GPU.
+3. **Stage 3 — Feature Description:** 256-bit Oriented BRIEF / ORB descriptor (`8 x uint32_t` words) using intensity centroid orientation on a radius-15 circular patch and the 256-pair OpenCV `bit_pattern_31_` table in `__constant__` memory. Explicit IEEE-754 rounding (`__fmul_rn`, `__fadd_rn`) guarantees deterministic parity with CPU `V0`.
+4. **Stage 4 — Feature Matching:** Brute-force 256-bit Hamming distance (`XOR` + hardware `__popc`) with strict Lowe's ratio test (`RATIO_THRESH = 0.75`) and order-preserving compaction.
+5. **Stage 5 — Homography Estimation:** Deterministic RANSAC (`RANSAC_ITERS = 2000`, LCG `seed = 42`, `RANSAC_THRESH = 3.0` px) with Hartley-normalized 4-point `8x8` DLT, least-squares refit over the full consensus set, geometric plausibility validation (`<= 4x` dimension and `<= 16x` area of Image A, pole-free corners), and robust 2D median-translation fallback when projective consensus is insufficient.
+6. **Stage 6 — Warping and Blending:** Inverse perspective mapping in Frame A coordinates (`p_B = H_A_to_B * p_A`), bilinear interpolation, and symmetric distance-to-border feathering blend.
+
+---
+
+## 3. Dataset
+
+All image pairs are cropped to a **16:9** aspect ratio and exported at three standard resolutions:
+- **Small:** `1280 x 720` (`0.92 MP`) — fast functional verification and unit testing.
+- **Medium:** `1920 x 1080` (`2.07 MP`) — primary benchmark resolution.
+- **Large:** `3840 x 2160` (`8.29 MP`, 4K UHD) — GPU scaling and memory-transfer evaluation.
+
+Included benchmark scenes (`dataset/manifest.json`):
+- `site1_indoor`: Indoor kitchen/utility room (`~38%` overlap).
+- `site2_outdoor`: Urban rooftop terrace (`~33%` overlap, primary benchmark scene).
+- `site3_custom`: Rooftop corridor with repetitive green safety mesh (`~49%` overlap; reproduces the `LOW_CONFIDENCE` / `translation_fallback` failure case at `large` 4K resolution).
+- `challenging`: Close-range indoor scene with depth parallax and partial occlusion (`~39%` overlap).
+- `synthetic`: Planar pair with exact analytical ground-truth homography (`dataset/synthetic/ground_truth.json`).
+- **Google Drive Dataset Archive (Raw + Preprocessed Images):** https://drive.google.com/drive/folders/1vnD51fqHjY-HGqp365dTa1SX_0femIwG?usp=drive_link
+
+---
+
+## 4. Hardware and Software Requirements
+
+### Hardware Requirements
+- **Recommended GPU (Benchmark Standard):** NVIDIA Tesla T4 (`16 GB` GDDR6 VRAM, Turing architecture `sm_75`, Google Colab GPU runtime) or any CUDA-capable NVIDIA GPU with Compute Capability `>= 7.5` and at least `4 GB` free VRAM (for 4K preallocated workspace).
+- **CPU-Only Mode (`V0`):** Any modern x86-64 or ARM64 host with `>= 4 GB` RAM.
+
+### Software Dependencies
+- **CUDA Toolkit:** `>= 12.0` (`nvcc`, `cudart`, `cub`, plus optional `compute-sanitizer`, `nsys`, `ncu`; verified on Colab CUDA `12.x / 13.0`, driver `580.82.07`).
+- **C++ Compiler:** `g++` or `clang++` with **C++17** support (`GCC >= 11` recommended).
+- **Image I/O Libraries:** Vendored single-header `src/stb_image.h` and `src/stb_image_write.h` (no external C++ libraries required).
+- **Python (`>= 3.10`):** Used for dataset preprocessing, correctness validation, benchmark orchestration, and the Colab report notebook (`requirements.txt`: `numpy`, `pillow`, `pillow-heif`, `opencv-python-headless`, `matplotlib`, `nbformat`).
+
+---
+
+## 5. Setup and Compilation Instructions
+
+### 1. Install Python Dependencies
+```bash
+pip install -r requirements.txt
 ```
 
----
-
-## ⚙️ Compilation & Execution Guide
-
-### 1. On Google Colab (NVIDIA Tesla T4 GPU — Recommended Standard)
+### 2. Build Targets (`Makefile`)
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Build CUDA binary with NVCC (sm_75 architecture for Turing T4)
+# Build full CPU + CUDA binary (./stitch) for NVIDIA Tesla T4 (sm_75)
 make cuda
 
-# 3. Execute test suites to verify V0 correctness
-make test
-python tests/test_scripts.py
+# Build CUDA unit & stage verification suite (./test_cuda, Test Suites 1..13)
+make test_cuda
 
-# 4. Run V0 sequential baseline (1 warm-up + 5 timed runs) and export JSON metrics
-./stitch dataset/synthetic/left_small.jpg \
-         dataset/synthetic/right_small.jpg \
-         output/synthetic_pano_small.jpg \
-         --version 0 --runs 5 --metrics-json output/synthetic_metrics_small.json
-```
-
-### 2. On Local Machine (Host-only CPU — Linux / macOS / WSL)
-```bash
+# Build CPU-only binary (./stitch supporting --version 0) when NVCC is unavailable
 make cpu
-./stitch <left.jpg> <right.jpg> <output.jpg> --version 0 --runs 5
-```
 
----
-
-## 📐 Aspect Ratio Standardization (16:9) & Resolutions
-
-1. **Small (720p):** $1280 \times 720$ (0.92 MP) — Rapid correctness verification and pipeline regression testing.
-2. **Medium (1080p):** $1920 \times 1080$ (2.07 MP) — Standard resolution for primary benchmarks and speedup evaluation.
-3. **Large (4K UHD):** $3840 \times 2160$ ($8,294,400\text{ pixels}$) — Stress testing compute throughput, memory scaling, and sorting capacity.
-
----
-
-## 🌐 Dataset & Google Drive Storage
-
-The complete raw image dataset (including raw camera JPEG files and high-resolution preprocessed images) is hosted on Google Drive:
-- **Google Drive Dataset Folder:** [CSC14120 Panorama Dataset](https://drive.google.com/drive/folders/1vnD51fqHjY-HGqp365dTa1SX_0femIwG?usp=drive_link)
-- **Included Content:** Raw captures for `site1_indoor`, `site2_outdoor`, `site3_custom`, `challenging`, and `synthetic` ground truth.
-
----
-
-## 🐙 GitHub Repository Setup
-
-To clone this repository and run locally:
-```bash
-git clone https://github.com/thong7d/Panorama-Stitching.git
-cd Panorama-Stitching
-pip install -r requirements.txt
+# Build and run CPU unit tests (./test_cpu, Test Suites 1..7)
 make test
+
+# Remove compiled binaries and object files
+make clean
+```
+*Note: To compile for a different GPU architecture, override `NVCC_FLAGS`, e.g. `make cuda NVCC_FLAGS="-O3 -arch=sm_86 -std=c++17"`.*
+
+---
+
+## 6. Execution Instructions and Example Commands
+
+### Command-Line Interface
+```bash
+./stitch <left_image> <right_image> <output_image> --version <0|1|2|3> [--runs N] [--metrics-json <path>]
+```
+- `<left_image>`, `<right_image>`: Input RGB JPEG/PNG images (`Image B` is warped into `Image A`'s frame).
+- `<output_image>`: Output panorama path (`.png` for lossless RGBA with validity mask, or `.jpg`).
+- `--version <0|1|2|3>`: Selects `V0` (Sequential), `V1` (Basic CUDA), `V2` (Stage 5 Opt), or `V3` (Stage 1 + Stage 5 Opt).
+- `--runs N`: Number of timed runs after `1` untimed warm-up run (default: `5`). Disk load/save is excluded from timing.
+- `--metrics-json <path>`: Optional path to export structured JSON timing and diagnostic metrics.
+
+### Example Single-Pair Runs
+```bash
+# V0 Sequential C++ baseline (1 warm-up + 5 timed runs)
+./stitch dataset/site2_outdoor/left_medium.jpg \
+         dataset/site2_outdoor/right_medium.jpg \
+         output/site2_v0.png --version 0 --runs 5 --metrics-json output/site2_v0.json
+
+# V1 Basic CUDA
+./stitch dataset/site2_outdoor/left_medium.jpg \
+         dataset/site2_outdoor/right_medium.jpg \
+         output/site2_v1.png --version 1 --runs 5 --metrics-json output/site2_v1.json
+
+# V2 Optimized Stage 5 (Warp/Block-Parallel RANSAC & Refit)
+./stitch dataset/site2_outdoor/left_large.jpg \
+         dataset/site2_outdoor/right_large.jpg \
+         output/site2_v2_4k.png --version 2 --runs 5 --metrics-json output/site2_v2_4k.json
+
+# V3 Optimized Stage 1 (20x20 Shared-Memory Gaussian Blur) + V2 Stage 5
+./stitch dataset/site2_outdoor/left_large.jpg \
+         dataset/site2_outdoor/right_large.jpg \
+         output/site2_v3_4k.png --version 3 --runs 5 --metrics-json output/site2_v3_4k.json
 ```
 
-To push local code to a newly created GitHub remote:
+### Automated Verification and Full Single-Session Benchmark
 ```bash
-git remote add origin https://github.com/thong7d/Panorama-Stitching.git
-git branch -M main
-git push -u origin main
+# Run C++, Python, and CUDA test suites
+make test
+python3 tests/test_scripts.py
+python3 tests/test_v2_review.py
+./test_cuda
+
+# Run clean 60-configuration benchmark (V0..V3 x 5 scenes x 3 sizes x 5 timed runs) + correctness checks
+python3 scripts/benchmark_final.py --versions 0 1 2 3 --runs 5 \
+        --session-id final-bench --parent-reports
+```
+
+### Running the Report Notebook on Google Colab
+1. Open `notebooks/Group19_Final.ipynb` in Google Colab.
+2. Select `Runtime -> Change runtime type -> T4 GPU`.
+3. Click `Runtime -> Run all`. The notebook automatically locates or fetches the project workspace, compiles `./stitch` and `./test_cuda`, executes all unit tests, runs the `V0..V3` benchmark and correctness checks, generates all comparison tables and charts, renders the panorama gallery (including the `site3_custom/large` failure case), and verifies all outputs in the final preflight cell.
+
+---
+
+## 7. Expected Outputs and Reference Performance
+
+### Expected CLI Output
+Each invocation prints:
+1. Active device name (e.g. `Tesla T4` or `Host CPU`), selected version, image dimensions, and output paths.
+2. Per-run `[RAW_RUN]` JSON telemetry lines.
+3. Summary timing table (`Avg`, `Median`, `Min` in milliseconds after `1` warm-up run) covering **Stage 1..6**, **Total Stage/Kernel Time**, **Host-to-Device (`H2D`)**, **Internal Control**, **Device-to-Host (`D2H`)**, and **End-to-End Time**.
+4. Alignment diagnostics (`Keypoints A/B`, `Matches`, `Inliers`, `Status` in `{SUCCESS, LOW_CONFIDENCE, FAILURE}`, and normalized `3x3` `H_A_to_B`).
+5. Saved stitched panorama image (`.png` / `.jpg`) and optional `--metrics-json` file.
+
+**Process Exit Codes:** `0` = success (`SUCCESS` or `LOW_CONFIDENCE`), `2` = invalid CLI argument / input path, `3` = pipeline alignment failure (`inliers < 4` or invalid canvas), `4` = output write error, `5` = CUDA runtime error.
+
+### Reference Performance Summary (Google Colab NVIDIA Tesla T4, Mean Over 5 Scenes)
+Measured in single-session clean run `v3p3-20261201T073733Z` (`1` warm-up + `5` timed runs, `15/15` correctness `PASS` for `V1`, `V2`, `V3` vs `V0` with `grid_rmse = 0.000000 px`, `SSIM >= 0.999959`, `coverage IoU = 1.000000`):
+
+| Resolution | Version | Stage 1 (ms) | Stage 5 (ms) | Kernel Total (ms) | H2D + D2H (ms) | End-to-End Avg (ms) | E2E Speedup vs V0 | E2E Speedup vs Prev |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Small (`1280x720`)** | `V0` | 43.749 | 3.745 | 217.406 | 0.000 | 217.415 | 1.00x | N/A |
+| | `V1` | 0.289 | 3.046 | 4.946 | 3.168 | 8.288 | 26.23x | 26.23x |
+| | `V2` | 0.277 | 1.278 | 3.210 | 3.249 | 6.665 | 32.62x | 1.24x |
+| | `V3` | 0.292 | 1.266 | 3.219 | 3.146 | 6.587 | 33.01x | 1.01x |
+| **Medium (`1920x1080`)** | `V0` | 96.081 | 4.104 | 381.012 | 0.000 | 381.025 | 1.00x | N/A |
+| | `V1` | 0.562 | 2.863 | 5.291 | 6.678 | 12.238 | 31.13x | 31.13x |
+| | `V2` | 0.526 | 1.130 | 3.623 | 7.269 | 11.157 | 34.15x | 1.10x |
+| | `V3` | 0.599 | 1.281 | 4.016 | 6.888 | 11.120 | 34.27x | 1.00x |
+| **Large (`3840x2160`)** | `V0` | 412.561 | 3.927 | 1265.942 | 0.000 | 1268.295 | 1.00x | N/A |
+| | `V1` | 2.502 | 2.852 | 9.957 | 28.040 | 38.287 | 33.13x | 33.13x |
+| | `V2` | 2.356 | 1.253 | 8.141 | 28.209 | 36.581 | 34.67x | 1.05x |
+| | `V3` | 2.369 | 1.239 | 7.857 | 27.862 | 35.973 | 35.26x | 1.02x |
+
+*Key Takeaways:* `V2` speeds up Stage 5 by `~2.3x–2.5x` across all resolutions; at 4K, `H2D + D2H` PCIe transfers represent `~77%` of E2E latency. In `V3`, `20x20` shared-memory tiling cuts global memory load requests by `93.5%` (`ncu`), but Stage 1 runtime remains neutral/slightly slower (`~0.88x–0.99x`) because `V2` already achieves a `90.3%` L1/TEX hit rate on Turing T4 while `s_tile[20][20]` introduces 2-way shared bank conflicts (`MIO Throttle`). Full hardware counter analysis is presented in `notebooks/Group19_Final.ipynb` and `evidence/optimizations/v3_five_part_note.md`.
+
+---
+
+## 8. Repository Structure
+
+```text
+.
+├── src/
+│   ├── common.h                     # RAII Image/GrayImage, Keypoint, Descriptor, Match, Homography, telemetry
+│   ├── cuda_utils.cuh               # CHECK_CUDA macro, cudaEvent GpuTimer, high_resolution_clock CpuTimer
+│   ├── versions.h                   # Version dispatcher declarations (V0..V3)
+│   ├── stb_image.h / stb_image_write.h / stb_impl.*  # Image decoding and encoding (outside timed scope)
+│   ├── v0_sequential.h / .cpp       # V0 single-thread C++17 reference pipeline
+│   ├── cuda_pipeline.cuh / .cu      # Preallocated CudaWorkspace RAII & V1/V2/V3 GPU orchestrator
+│   ├── cuda_stage1_preprocess.cu    # Stage 1 GPU: RGB-to-Gray + Gaussian 5x5 (V1/V2 global, V3 shared 20x20)
+│   ├── cuda_stage2_fast_nms_topk.cu # Stage 2 GPU: FAST-9 + 3x3 NMS + CUB radix-sorted deterministic Top-K
+│   ├── cuda_stage3_orb.cu           # Stage 3 GPU: Orientation centroid + 256-bit ORB descriptor
+│   ├── cuda_stage4_matching.cu      # Stage 4 GPU: 256-bit __popc Hamming matching + Lowe's ratio test
+│   ├── cuda_stage5_ransac.cu        # Stage 5 GPU: V1 basic & V2 warp/block-parallel RANSAC + consensus refit
+│   ├── cuda_stage6_warp.cu          # Stage 6 GPU: Inverse perspective bilinear warp + feathering blend
+│   └── main.cu                      # CLI entrypoint, timing summary printer, JSON metrics exporter
+├── scripts/
+│   ├── preprocess_dataset.py        # Raw photo EXIF handling, 16:9 crop, and Small/Medium/Large export
+│   ├── generate_synthetic_test.py   # Synthetic benchmark pair & exact ground-truth homography generator
+│   ├── orb_pattern_data.py          # OpenCV bit_pattern_31_ coordinate pairs for Python verification
+│   ├── validate_metrics.py          # JSON schema, canvas bounds, and parent_version chain validator
+│   ├── validate_homography.py       # Cross-resolution and OpenCV homography geometry validator
+│   ├── validate_cpu_gpu.py          # Lossless CPU vs GPU validator (GT RMSE, grid RMSE, SSIM, IoU)
+│   ├── benchmark_final.py           # Single-session clean benchmark harness (V0..V3 x scenes x sizes)
+│   └── run_v3_p3.py                 # Automated Colab T4 build, benchmark, Compute Sanitizer & nsys runner
+├── tests/
+│   ├── test_cpu.cpp                 # C++ unit tests (ORB pattern, RAII, Hamming popcount, DLT, fallback)
+│   ├── test_cuda.cu                 # End-to-end CUDA test suites (Test 1..13 across V1, V2, V3)
+│   ├── test_stage1_cuda.cuh         # Isolated Stage 1 V3 boundary/odd-size/determinism CUDA tests
+│   ├── test_stage2_cuda.cuh         # Isolated Stage 2 FAST/NMS/Top-K CUDA tests
+│   ├── test_scripts.py              # Python integration tests (dataset, schema, negative CLI, harness, notebook)
+│   └── test_v2_review.py            # Fail-closed validator and telemetry regression tests
+├── dataset/                         # 16:9 multi-resolution image pairs, manifest.json, synthetic ground truth
+├── notebooks/
+│   └── Group19_Final.ipynb          # Colab-executable Final Report Notebook covering V0, V1, V2, and V3
+├── evidence/                        # Recorded Tesla T4 benchmark summaries, nsys/ncu logs, 5-part notes, reviews
+├── Makefile                         # Build rules for CUDA (sm_75) and CPU host targets
+├── requirements.txt                 # Python dependencies
+├── version_manifest.json            # Official locked version lineage (V0 -> V1 -> V2 -> V3)
+└── THIRD_PARTY_NOTICES.md           # Third-party code licenses and academic references
 ```
 
 ---
 
-## 📦 Midterm Submission Guide (Phase B Quality Gate)
+## 9. Presentation Video and Academic Integrity
 
-- **Submission Timing:** Completed following **Phase B** (Stage B4: Midterm Submission Preparation).
-- **Archive Format (`Group19_Midterm.zip`):**
-  1. `Group19_Midterm.ipynb`: notebook with saved outputs from every code
-     cell, per-stage Avg/Median/Min at all resolutions, finite Amdahl analysis,
-     OpenCV homography cross-checks, and panorama gallery.
-  2. `src/`: Clean C++/CUDA source files (`common.h`, `cuda_utils.cuh`, `versions.h`, `main.cu`, `stb_impl.*`, `v0_sequential.*`).
-  3. `Makefile` and `README.md`.
-  4. Google Drive link containing original raw images and preprocessed 16:9 images (placed in the first cell of the notebook).
-
-To generate the submission archive automatically:
-```bash
-python scripts/package_midterm.py --group Group19
-```
-
-The notebook uses the exact `src/` tree from the submitted archive and never
-updates source from a remote repository during execution. See
-`THIRD_PARTY_NOTICES.md` for OpenCV/stb attribution and paper references.
+- **Presentation Video (YouTube Unlisted, 20–30 minutes):** *(To be added here and in `notebooks/Group19_Final.ipynb` Section 10.4 before final submission; not uploaded directly to Moodle).*
+- **Third-Party Code & Citations:** Documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`OpenCV bit_pattern_31_` under BSD-3-Clause and `stb_image` / `stb_image_write` under Public Domain / MIT).
+- **AI Tool Usage Declaration:** Documented in `notebooks/Group19_Final.ipynb` (Section 10.3). All submitted source code, CUDA kernels, and measured results originate from this repository and are verified by all team members.

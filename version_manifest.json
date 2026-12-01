@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "description": "Bản đồ phiên bản chính thức (project_plan.md Mục 9 D1 và Mục 25). Harness (scripts/benchmark_final.py, scripts/validate_metrics.py, scripts/validate_cpu_gpu.py) đọc file này để kiểm tra chuỗi parent_version và nhãn optimization.",
-  "maintainer": "Đào Quốc Tuấn (23120392) - task V2-B0; reviewer: Phạm Minh Thông (23120364), Nguyễn Lê Tấn Tiến (23120369)",
+  "description": "Official pipeline version manifest (CSC14120 Panorama Image Stitching). Read by scripts/benchmark_final.py, scripts/validate_metrics.py, and scripts/validate_cpu_gpu.py to verify linear parent_version inheritance and optimization metadata.",
+  "maintainer": "Dao Quoc Tuan (23120392), Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369)",
   "primary_speedup_scene": "site2_outdoor",
   "versions": [
     {
@@ -10,9 +10,12 @@
       "parent": "None",
       "optimization": "Sequential Baseline (Single-thread C++)",
       "target_stage": null,
-      "owner": "Cả nhóm",
+      "owner": "Group 19",
       "status": "locked",
-      "evidence": ["notebooks/Group19_Midterm.ipynb", "notebooks/v1_check.ipynb", "notebooks/v2_check.ipynb"]
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md"
+      ]
     },
     {
       "id": "V1",
@@ -20,9 +23,13 @@
       "parent": "V0",
       "optimization": "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)",
       "target_stage": null,
-      "owner": "Cả nhóm (S1/S5 Thông, S2/S3 Tiến, S4/S6 Tuấn)",
+      "owner": "Group 19 (S1/S5 Thong, S2/S3 Tien, S4/S6 Tuan)",
       "status": "locked",
-      "evidence": ["notebooks/v1_check.ipynb"]
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/reviews/G1_G2_visual_audit.md",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md"
+      ]
     },
     {
       "id": "V2",
@@ -33,10 +40,9 @@
       "owner": "Phạm Minh Thông (23120364)",
       "status": "locked",
       "gate": "G2",
-      "motivation": "Profile V1 trên T4 (project_plan.md Mục 25.2): Stage 5 chiếm trung bình 38.09% kernel_total ở Medium/Large.",
+      "motivation": "V1 Tesla T4 profile: Stage 5 accounts for 38.09% of kernel_total across Medium and Large resolutions due to single-thread consensus refit and sample generation.",
       "evidence": [
-        "notebooks/v2_check.ipynb",
-        "notebooks/Group19_V2_G2_Closure.ipynb",
+        "notebooks/Group19_Final.ipynb",
         "evidence/optimizations/v2_five_part_note.md",
         "evidence/closure/g2closure-20261130T163621Z/closure.json",
         "evidence/optimizations/g2closure-20261130T163621Z/summary.md",
@@ -49,15 +55,20 @@
       "cli_version": 3,
       "parent": "V2",
       "optimization": "Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1)",
-      "selected_candidate": "Candidate B (Mục 9 D3): Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20 tile)",
+      "selected_candidate": "Candidate B: Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20 tile)",
       "target_stage": "stage1_preprocess",
       "owner": "Phạm Minh Thông (23120364)",
-      "status": "implemented_pending_G3",
-      "motivation": "Chốt tại Gate G2 (2026-11-30): trên profile V2 T4 cuối (g2closure-20261130T163621Z), Stage 1 đứng #1 cả theo Med+Large trung bình (24.35%) lẫn 4K large (28.7%, kernel_gaussian_blur #1 = 22.0% + rgb_to_gray 8.2% trong nsys) và memory/LSU-bound (ncu: 49 GB/s = 15% DRAM peak, LG Throttle 15.7, 5.59 sectors/req); phần Stage 5 còn lại bị khóa bởi hợp đồng bit-exact LCG seed=42.",
+      "status": "locked",
+      "gate": "G3",
+      "motivation": "V2 Tesla T4 profile (g2closure-20261130T163621Z): Stage 1 ranks #1 on Medium+Large average (24.35%) and 4K Large (28.7%, kernel_gaussian_blur #1 = 22.0% GPU time in nsys) with LSU memory-load stalls (LG Throttle 15.7).",
       "evidence": [
-        "evidence/reviews/G2.md",
-        "evidence/reviews/V2_T3_stage2_memory_note.md",
-        "evidence/profiles/g2closure-20261130T163621Z/nsys/13_nsys_v2_kern_sum.log"
+        "notebooks/Group19_Final.ipynb",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md",
+        "evidence/optimizations/v3p3-20261201T073733Z-cv10/summary.md",
+        "evidence/optimizations/v3_five_part_note.md",
+        "evidence/reviews/V3_T2_stage1_ncu_note.md",
+        "evidence/reviews/G3_visual_audit.md",
+        "evidence/reviews/G3.md"
       ]
     }
   ]

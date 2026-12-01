@@ -8,10 +8,7 @@ External sources: project_plan.md; notebooks/v1_check.ipynb; notebooks/v2_check.
 
 # V2 — Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)
 
-> **Trạng thái:** số liệu chính thức lấy từ session **`v2p2-20261130-b`** (Colab Tesla T4, chạy từ
-> `git clone` commit `c54def2`) và lần đo lại 10 runs `v2p2-20261130-b-cv10`. **Chờ review G2**;
-> còn một cấu hình CV > 10% cần đo lại (mục 4.4). Số V1 ở mục 1 là parent evidence từ `v1_check.ipynb`.
-> Session `v2p2-20261129-a` (chạy từ zip, không có SHA) giữ làm lịch sử ở mục 4.6.
+> **Trạng thái:** **Đã đóng Gate G2 (PASS, 2026-11-30)** tại `evidence/reviews/G2.md`. Số liệu của phiên `v2p2-20261130-b` (+ `v2p2-20261130-b-cv10`) được giữ nguyên bên dưới; phiên đóng cổng cuối cùng là `g2closure-20261130T163621Z` (+ `g2closure-20261130T163621Z-small-cv10` giải quyết dứt điểm cấu hình `challenging/small` với 10 runs). Số V1 ở mục 1 là parent evidence trên Tesla T4.
 
 | Mục | Giá trị |
 |---|---|

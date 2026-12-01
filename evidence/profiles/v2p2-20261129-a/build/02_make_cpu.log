@@ -1,8 +1,0 @@
-$ make cpu
-# exit=0
---- stdout ---
-g++ -O3 -std=c++17 -Wall -Wextra -Wno-missing-field-initializers -x c++ src/main.cu src/stb_impl.cpp src/v0_sequential.cpp -o stitch
-[OK] Build complete with C++ (CPU Host-only): ./stitch
-
---- stderr ---
-

@@ -10,7 +10,7 @@
 #include <iostream>
 #include <chrono>
 
-// Chỉ orchestration host dùng; V1/V2 một stream, mỗi host thread có accumulator riêng.
+// Chỉ orchestration host dùng; V1/V2/V3 một stream, mỗi host thread có accumulator riêng.
 inline thread_local float cuda_internal_control_ms = 0.0f;
 inline thread_local size_t cuda_control_bytes = 0;
 
@@ -54,12 +54,12 @@ struct GpuTimer {
 
 // Lớp bọc GpuTimer dự phòng khi biên dịch chỉ trên CPU
 struct GpuTimer {
-    std::chrono::steady_clock::time_point t_start;
+    std::chrono::high_resolution_clock::time_point t_start;
     void Start() {
-        t_start = std::chrono::steady_clock::now();
+        t_start = std::chrono::high_resolution_clock::now();
     }
     float Stop() {
-        auto t_end = std::chrono::steady_clock::now();
+        auto t_end = std::chrono::high_resolution_clock::now();
         std::chrono::duration<float, std::milli> dur = t_end - t_start;
         return dur.count();
     }
@@ -69,14 +69,14 @@ struct GpuTimer {
 
 #endif
 
-// Bộ bấm giờ CPU độ chính xác cao cho các đo đạc trên host
+// Bộ bấm giờ CPU độ chính xác cao cho V0 (std::chrono::high_resolution_clock theo đề bài Mục 4.2)
 struct CpuTimer {
-    std::chrono::steady_clock::time_point t_start;
+    std::chrono::high_resolution_clock::time_point t_start;
     void Start() {
-        t_start = std::chrono::steady_clock::now();
+        t_start = std::chrono::high_resolution_clock::now();
     }
     float Stop() {
-        auto t_end = std::chrono::steady_clock::now();
+        auto t_end = std::chrono::high_resolution_clock::now();
         std::chrono::duration<float, std::milli> dur = t_end - t_start;
         return dur.count();
     }

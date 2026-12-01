@@ -152,4 +152,4 @@ Ca `site3_custom/large` trên V3 cho đúng kết quả của V0/V1/V2 (`failure
 | Vai trò | Người | Kết luận | Ngày |
 |---|---|---|---|
 | Author V3-T2 | Nguyễn Lê Tấn Tiến (23120369) | Đã lập ghi chú (ký khi commit bằng tài khoản Git của Tiến) | 2026-12-01 |
-| Reviewer | Phạm Minh Thông (23120364) | *(chờ ký)* | |
+| Reviewer | Phạm Minh Thông (23120364) | **PASS** (xác nhận phân tích `ncu` 4K: giảm 93.5% global loads nhưng 2-way bank conflict `s_tile[20][20]` + `idx/20` đẩy nghẽn sang MIO Throttle `15.87`) | 2026-12-01 |

@@ -51,13 +51,75 @@ import json
 import math
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from scripts.run_v2_p2 import COMPILE_STEPS, Phase, now  # noqa: E402
+COMPILE_STEPS = {"make cpu", "make cuda", "make test_cuda"}
+
+
+def now():
+    return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+class Phase:
+    def __init__(self, name: str, log_dir: Path):
+        self.name = name
+        self.log_dir = log_dir / name
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        self.steps = []
+        self.status = "PASS"
+
+    def run(self, label: str, cmd, check_warning=False, expect_clean_sanitizer=False, timeout=3600):
+        print(f"=== [{self.name}] {label} ===", flush=True)
+        start = now()
+        try:
+            r = subprocess.run(cmd, cwd=WORKSPACE_ROOT, capture_output=True, text=True,
+                               timeout=timeout, encoding="utf-8", errors="replace")
+            out, err, code = r.stdout, r.stderr, r.returncode
+        except FileNotFoundError as exc:
+            out, err, code = "", str(exc), None
+        except subprocess.TimeoutExpired:
+            out, err, code = "", f"TIMEOUT {timeout}s", None
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", label)
+        log = self.log_dir / f"{len(self.steps) + 1:02d}_{safe}.log"
+        log.write_text(f"$ {' '.join(map(str, cmd))}\n# exit={code}\n--- stdout ---\n{out}\n--- stderr ---\n{err}\n",
+                       encoding="utf-8")
+        verdict, notes = ("PASS" if code == 0 else "FAIL"), []
+        if check_warning:
+            warn_lines = [ln.strip() for ln in (out + "\n" + err).splitlines()
+                          if "warning" in ln.lower() and not re.match(r"^\s*make(\[\d+\])?:", ln)]
+            if warn_lines:
+                verdict = "FAIL"
+                notes.append(f"Có {len(warn_lines)} dòng compiler warning:")
+                notes.extend(warn_lines[:10])
+        if expect_clean_sanitizer:
+            summary = [ln.strip() for ln in (out + "\n" + err).splitlines()
+                       if re.search(r"(ERROR|RACECHECK|SYNCCHECK|LEAK) SUMMARY|bytes leaked", ln)]
+            notes.extend(summary)
+            low = (out + err).lower()
+            if not ("0 errors" in low or "0 hazards" in low):
+                verdict = "FAIL"
+                notes.append("Không thấy dòng tóm tắt 0 errors/0 hazards")
+        self.steps.append({"label": label, "command": [str(c) for c in cmd], "exit_code": code,
+                           "verdict": verdict, "notes": notes, "log": str(log), "started_utc": start})
+        print(f"    -> {verdict} (exit={code}) log={log.relative_to(WORKSPACE_ROOT)}")
+        for n in notes:
+            print(f"       {n}")
+        if verdict != "PASS":
+            self.status = "FAIL"
+        return verdict == "PASS"
+
+    def not_run(self, reason: str):
+        self.status = "NOT_RUN"
+        self.steps.append({"label": "preflight", "verdict": "NOT_RUN", "notes": [reason]})
+        print(f"=== [{self.name}] NOT_RUN: {reason}")
+
+    def to_dict(self):
+        return {"phase": self.name, "status": self.status, "steps": self.steps}
 
 VERSIONS = [0, 1, 2, 3]
 CASES = ["synthetic", "site1_indoor", "site2_outdoor", "site3_custom", "challenging"]

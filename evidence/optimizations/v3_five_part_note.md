@@ -11,7 +11,7 @@ muốn đổi số thì chạy lại phase report. Văn xuôi giải thích đư
 
 # V3 — Gaussian 5×5 Shared-Memory Tiling (20×20 tile, Stage 1)
 
-> **Trạng thái:** số liệu chính thức lấy từ session **`v3p3-20261201T073733Z`** (Colab Tesla T4, 580.82.07, 15360 MiB); technical_status = **PASS**. **Chờ review G3** (Thông: biên đo/công thức; Tiến: `ncu`, visual audit).
+> **Trạng thái:** số liệu chính thức lấy từ session **`v3p3-20261201T073733Z`** (Colab Tesla T4, 580.82.07, 15360 MiB); technical_status = **PASS**. **Đã đóng Gate G3 (PASS, 2026-12-01)** tại `evidence/reviews/G3.md`.
 
 | Mục | Giá trị |
 |---|---|
@@ -230,4 +230,4 @@ Nguồn: `evidence/profiles/v3p3-20261201T073733Z/nsys/stats-*_cuda_gpu_kern_sum
 - [x] `7/7` compute-sanitizer V3.
 - [x] `nsys` V2/V3 medium + 4K.
 - [x] Repeated runs bit-exact (diagnostics giống nhau trong mọi cấu hình).
-- [ ] Reviewer Thông (biên đo / công thức speedup / tính nhất quán note): chờ ký tại `evidence/reviews/G3.md`.
+- [x] Reviewer Thông (biên đo / công thức speedup / tính nhất quán note): **PASS** (2026-12-01), đã tổng hợp chữ ký tại `evidence/reviews/G3.md`.

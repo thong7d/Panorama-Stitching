@@ -5,10 +5,11 @@
 #          Dao Quoc Tuan (23120392)
 # External sources: GNU Make and NVIDIA nvcc documentation; original build rules.
 # Targets:
-#   make cuda  - Build with NVCC for Tesla T4 (sm_75) on Google Colab
-#   make cpu   - Build with G++/Clang++ for CPU-only testing
-#   make test  - Build and execute unit tests for CPU pipeline
-#   make clean - Clean build artifacts
+#   make cuda      - Build with NVCC for NVIDIA Tesla T4 (sm_75)
+#   make cpu       - Build with G++/Clang++ for CPU-only execution (V0)
+#   make test      - Build and execute CPU unit tests
+#   make test_cuda - Build CUDA unit test suite (Test 1..13)
+#   make clean     - Clean build artifacts
 # ============================================================================
 
 NVCC ?= nvcc
@@ -46,15 +47,11 @@ cpu: $(CPU_SRCS)
 	$(CXX) $(CXX_FLAGS) -x c++ $(CPU_SRCS) -o $(TARGET)
 	@echo "[OK] Build complete with C++ (CPU Host-only): ./$(TARGET)"
 
-# Build and execute CPU unit tests (if test sources are available)
+# Build and execute CPU unit tests
 test:
-	@if [ -f tests/test_cpu.cpp ]; then \
-		$(CXX) $(CXX_FLAGS) -x c++ -Isrc tests/test_cpu.cpp src/stb_impl.cpp src/v0_sequential.cpp -o $(TEST_TARGET) && ./$(TEST_TARGET); \
-	else \
-		echo "[INFO] tests/test_cpu.cpp không nằm trong gói nộp bài (chỉ dùng cho kiểm thử nội bộ)."; \
-	fi
+	$(CXX) $(CXX_FLAGS) -x c++ -Isrc tests/test_cpu.cpp src/stb_impl.cpp src/v0_sequential.cpp -o $(TEST_TARGET) && ./$(TEST_TARGET)
 
-# Build and execute CUDA unit tests for Phase C (Tesla T4 / NVCC)
+# Build CUDA unit test suite (Tesla T4 / NVCC)
 test_cuda: $(CUDA_LIB_SRCS) tests/test_cuda.cu
 	$(NVCC) $(NVCC_FLAGS) -Isrc $(CUDA_LIB_SRCS) tests/test_cuda.cu -o $(CUDA_TEST_TARGET)
 	@echo "[OK] Build complete for CUDA unit test: ./$(CUDA_TEST_TARGET)"

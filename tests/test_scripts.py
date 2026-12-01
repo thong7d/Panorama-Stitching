@@ -4,9 +4,9 @@
 CSC14120 - Parallel Programming
 Project: Panorama Image Stitching
 Module: Phase A Python Integration Tests (Plan v4 Section 6)
-        + V2-B0/R2 harness tests 8–12 (Đào Quốc Tuấn, project_plan.md Mục 25.4):
+        + Harness & Final Report tests (Đào Quốc Tuấn):
           parent_version/canvas schema, negative CLI, validate_cpu_gpu,
-          benchmark_final end-to-end với binary stub, build_final_notebook.
+          benchmark_final end-to-end với binary stub (V0..V3), Group19_Final.ipynb.
 Authors: Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369),
          Dao Quoc Tuan (23120392)
 External sources: Python unittest patterns only; test logic is original.
@@ -236,37 +236,48 @@ def test_source_provenance_and_v0_single_thread():
         assert token not in v0_text, f"V0 violates single-thread/no-manual-SIMD contract: {token}"
     print("  -> Authorship/source headers present; V0 has no thread/OpenMP/manual-SIMD API (PASS)")
             
-def test_midterm_notebook_validity():
-    print("[Python Test 7] Checking Group19_Midterm.ipynb validity with nbformat...")
+def test_final_notebook_validity():
+    print("[Python Test 7] Checking notebooks/Group19_Final.ipynb validity & required sections...")
+    import ast
     import nbformat
-    candidates = [
-        WORKSPACE_ROOT / "notebooks" / "Group19_Midterm.ipynb",
-        WORKSPACE_ROOT / "Group19_Midterm.ipynb",
-        Path.cwd() / "Group19_Midterm.ipynb",
-        Path.cwd() / "notebooks" / "Group19_Midterm.ipynb",
-        Path("/content/group19_midterm_submission/Group19_Midterm.ipynb"),
-        Path("/content/Group19_Midterm.ipynb"),
-    ]
-    nb_path = next((p for p in candidates if p.is_file()), None)
-    if nb_path is None:
-        print("  -> Notebook file not on disk yet in this phase; skipping static parse (PASS)")
-        return
+
+    nb_path = WORKSPACE_ROOT / "notebooks" / "Group19_Final.ipynb"
+    assert nb_path.is_file(), f"Final report notebook not found: {nb_path}"
 
     with open(nb_path, "r", encoding="utf-8") as f:
         nb = nbformat.read(f, as_version=4)
-    assert len(nb.cells) >= 20, f"Expected at least 20 cells in Group19_Midterm.ipynb, got {len(nb.cells)}"
-    source = "\n".join(cell.source for cell in nb.cells)
-    assert "git clone" not in source and "git pull" not in source, (
-        "Notebook must use the packaged src/ tree, not mutable Git state"
-    )
-    assert "THIRD-PARTY SOURCES" in source
-    errors = [
-        output for cell in nb.cells if cell.cell_type == "code"
-        for output in cell.get("outputs", []) if output.output_type == "error"
+    nbformat.validate(nb)
+    assert len(nb.cells) >= 18, f"Expected at least 18 cells in Group19_Final.ipynb, got {len(nb.cells)}"
+
+    for idx, cell in enumerate(nb.cells):
+        assert "TODO" not in cell.source, f"Unfinished TODO marker found in cell {idx}"
+        if cell.cell_type == "code":
+            clean_src = "\n".join(
+                "" if ln.lstrip().startswith(("!", "%")) else ln
+                for ln in cell.source.splitlines()
+            )
+            ast.parse(clean_src)
+
+    full_source = "\n".join(cell.source for cell in nb.cells)
+    assert "VERSIONS = [0, 1, 2, 3]" in full_source, "Notebook must benchmark all locked versions [0, 1, 2, 3]"
+    required_headings = [
+        "1. Team Information",
+        "## 2. Introduction",
+        "## 3. Chosen Methods",
+        "## 4. V0 Sequential",
+        "## 5. V1 Basic CUDA",
+        "## 6. Optimized Versions",
+        "## 6.1 V2",
+        "## 6.2 V3",
+        "## 7. Final Comparison",
+        "## 8. Results Gallery",
+        "## 9. Conclusion",
+        "## 10. References",
     ]
-    if errors:
-        print(f"  -> Found {len(errors)} previous error outputs in notebook (will be refreshed on run)")
-    print(f"  -> Group19_Midterm.ipynb validated at {nb_path.name} with {len(nb.cells)} cells (PASS)")
+    for heading in required_headings:
+        assert heading in full_source, f"Missing required report section heading: {heading}"
+
+    print(f"  -> Group19_Final.ipynb validated ({len(nb.cells)} cells, V0..V3, all 10 report sections, 0 TODOs) (PASS)")
 
 
 # ---------------------------------------------------------------------------
@@ -508,14 +519,14 @@ rgba[..., 0] = (xx * 5 + yy) % 256
 rgba[..., 1] = (yy * 3) % 256
 rgba[..., 3] = 255
 Image.fromarray(rgba, "RGBA").save(out_png)
-e2e = {0: 400.0, 1: 14.0, 2: 11.0}[v]
-s5 = {0: 4.0, 1: 3.5, 2: 1.4}[v]
+e2e = {0: 400.0, 1: 14.0, 2: 11.0, 3: 10.8}[v]
+s5 = {0: 4.0, 1: 3.5, 2: 1.4, 3: 1.4}[v]
 st = lambda x: {"avg": x, "median": x, "min": x * 0.95}
 timing = {k: st(0.5) for k in ["stage1_preprocess", "stage2_fast_nms_topk", "stage3_orb_descriptor",
                                "stage4_matching", "stage6_warping_blending", "h2d", "control", "d2h", "setup"]}
 timing.update(stage5_ransac=st(s5), kernel_total=st(2.5 + s5), end_to_end=st(e2e))
 meta = {"schema_version": "4.0", "timestamp": "2026-11-29T00:00:00Z", "version": f"V{v}",
-        "parent_version": ["None", "V0", "V1"][v], "optimization": "stub", "device_name": "Stub",
+        "parent_version": ["None", "V0", "V1", "V2"][v], "optimization": "stub", "device_name": "Stub",
         "image_width": w, "image_height": h, "canvas_origin_x": ox, "canvas_origin_y": oy,
         "panorama_width": pw, "panorama_height": ph, "runs": runs, "warmups": 1,
         "amdahl_model": "stub", "amdahl_parallel_fraction": 0.5, "amdahl_smax": 2.0,
@@ -550,7 +561,7 @@ def test_benchmark_final_harness():
         tmp = Path(tmp)
         stub = tmp / "stitch_stub.py"
         stub.write_text(STUB_STITCH, encoding="utf-8")
-        common = ["--binary", str(stub), "--versions", "0", "1", "2", "--cases", "synthetic",
+        common = ["--binary", str(stub), "--versions", "0", "1", "2", "3", "--cases", "synthetic",
                   "--sizes", "small", "--runs", "3", "--output-root", str(tmp / "out")]
         buf = io.StringIO()
         with redirect_stdout(buf):
@@ -558,15 +569,16 @@ def test_benchmark_final_harness():
         assert code == 0, buf.getvalue()[-2000:]
         sdir = tmp / "out" / "stub-ok"
         for name in ("session.json", "raw_runs.jsonl", "aggregate.json", "aggregate.csv", "summary.md",
-                     "correctness/V1_vs_V0.json", "correctness/V2_vs_V0.json"):
+                     "correctness/V1_vs_V0.json", "correctness/V2_vs_V0.json", "correctness/V3_vs_V0.json"):
             assert (sdir / name).is_file(), f"Thiếu {name}"
         raw = [json.loads(x) for x in (sdir / "raw_runs.jsonl").read_text(encoding="utf-8").splitlines()]
-        assert len(raw) == 1 + 3 + 3, "V0 1 dòng not_available + 3 run V1 + 3 run V2"
+        assert len(raw) == 1 + 3 + 3 + 3, "V0 1 dòng not_available + 3 run V1 + 3 run V2 + 3 run V3"
         assert raw[0]["version"] == "V0" and raw[0]["per_run_available"] is False
         agg = json.loads((sdir / "aggregate.json").read_text(encoding="utf-8"))
         rows = {r["version"]: r for r in agg["rows"]}
         assert abs(rows["V2"]["speedup_vs_v0"] - 400.0 / 11.0) < 1e-9
         assert abs(rows["V2"]["speedup_vs_parent"] - 14.0 / 11.0) < 1e-9
+        assert abs(rows["V3"]["speedup_vs_parent"] - 11.0 / 10.8) < 1e-9
         assert rows["V0"]["speedup_vs_parent"] is None and rows["V1"]["parent_measured"] == "V0"
         assert abs(rows["V2"]["stage_speedup_vs_parent"]["stage5_ransac"] - 3.5 / 1.4) < 1e-9
         assert rows["V2"]["cv_kernel_sum"] is not None and rows["V2"]["cv_end_to_end"] is None
@@ -586,33 +598,7 @@ def test_benchmark_final_harness():
         assert code == 1, "V2 lệch status so với V0 phải làm harness FAIL"
         rep = json.loads((tmp / "out" / "stub-broken" / "correctness" / "V2_vs_V0.json").read_text(encoding="utf-8"))
         assert rep["overall"] == "FAIL"
-    print("  -> Stub 3 versions: raw_runs.jsonl, speedup_vs_v0/parent, CV, correctness gate, session guard (PASS)")
-
-
-def test_build_final_notebook():
-    print("[Python Test 12] build_final_notebook: cấu trúc Final, version từ manifest, bảo vệ Midterm...")
-    import nbformat
-    from scripts import build_final_notebook as bfn
-
-    nb = bfn.build_notebook("unit-test", None, None, "0" * 64, WORKSPACE_ROOT / "version_manifest.json",
-                            ["synthetic"], ["small"], 5)
-    assert bfn.check_notebook(nb) == [], bfn.check_notebook(nb)
-    sources = "\n".join(c.source for c in nb.cells)
-    for marker in ("# 2.1", "# 3.1", "# 4.1", "# 5.2", "# 6.1", "# 7.1", "# 8.1", "# 9.1", "# 9.2", "# 10.1", "# 13."):
-        assert marker in sources, f"Thiếu cell {marker}"
-    locked = [v["id"] for v in bfn.locked_versions(WORKSPACE_ROOT / "version_manifest.json")]
-    assert "VERSIONS = " + repr([int(v[1:]) for v in locked]) in sources
-    for vid in locked[2:]:
-        assert f"## 8." in sources and vid in sources, f"Thiếu mục 5 phần cho {vid}"
-    assert "git clone" not in sources and "drive.mount" not in sources, "Không lấy main mới nhất/không bắt mount Drive"
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "Group19_Final.ipynb"
-        with redirect_stdout(io.StringIO()):
-            assert bfn.main(["--output", str(out), "--session-id", "unit-test"]) == 0
-            assert bfn.main(["--output", str(Path(tmp) / "Group19_Midterm.ipynb")]) == 2
-            assert bfn.main(["--output", str(out), "--source-url", "https://example.invalid/a.zip"]) == 2
-        nbformat.validate(nbformat.read(str(out), as_version=4))
-    print(f"  -> {len(nb.cells)} cell, version {locked} từ manifest, chặn ghi đè Midterm, URL phải kèm SHA-256 (PASS)")
+    print("  -> Stub 4 versions (V0..V3): raw_runs.jsonl, speedup_vs_v0/parent, CV, correctness gate, session guard (PASS)")
 
 
 if __name__ == "__main__":
@@ -628,12 +614,11 @@ if __name__ == "__main__":
     test_preprocessed_images_exist()
     test_homography_validation_math()
     test_source_provenance_and_v0_single_thread()
-    test_midterm_notebook_validity()
+    test_final_notebook_validity()
     test_validate_metrics_parent_chain_and_canvas()
     cli_status = test_negative_cli()
     test_validate_cpu_gpu_logic()
     test_benchmark_final_harness()
-    test_build_final_notebook()
     print("=========================================================")
     if cli_status == "NOT_RUN":
         print("[PYTHON TESTS PASSED, Test 9 negative CLI NOT_RUN: thiếu ./stitch]")

@@ -77,7 +77,7 @@
       "seam_residual_median_px": 48.5,
       "failure_mode": "Too few RANSAC inliers; homography rejected and translation fallback leaves visible double images at the seam (air-conditioner unit, bent pipe and steel post duplicated).",
       "reproduce": "./stitch dataset/site3_custom/left_large.jpg dataset/site3_custom/right_large.jpg out.png --version 0 --runs 1 --metrics-json out.json",
-      "reproduced_versions": ["V0", "V1", "V2"],
+      "reproduced_versions": ["V0", "V1", "V2", "V3"],
       "evidence": [
         "evidence/reviews/G1_G2_visual_audit.md#4",
         "evidence/reviews/g1_g2_visual_audit/crops/site3_custom-large_worst_tile_1to1.jpg",
