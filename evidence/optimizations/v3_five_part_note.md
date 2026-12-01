@@ -122,7 +122,7 @@ Event CUDA của Stage 1 bao cả `rgb_to_gray` + blur ở cả V2 và V3 (cùng
 | SSIM vs V2 | ≥ 0.98 | min **1.0000000000** |
 | coverage IoU | ≥ 0.99 | min **1.000000** |
 | synthetic GT RMSE small/medium/large | ≤ 0.1% đường chéo (1.47 / 2.20 / 4.41 px) | **0.49578 / 0.31865 / 0.23763 px** |
-| Ca LOW_CONFIDENCE | ghi rõ | `site3_custom/large` (giống V0/V1/V2 nếu cùng danh sách) |
+| Ca LOW_CONFIDENCE | ghi rõ | `site3_custom/large` (giống hệt V0/V1/V2) |
 | Repeated runs bit-exact (diagnostics) | giống nhau mọi run | True |
 
 ### 4.3 Timing (1 warm-up + 5 timed runs, không profiler)
@@ -151,6 +151,14 @@ Event CUDA của Stage 1 bao cả `rgb_to_gray` + blur ở cả V2 và V3 (cùng
 | small | 0.277 → 0.292 (**0.95×**) | 3.210 → 3.219 (1.00×) | 3.146 | 217.415 / 6.665 / 6.587 | **1.01×** | 33.01× |
 | medium | 0.526 → 0.599 (**0.88×**) | 3.623 → 4.016 (0.90×) | 6.888 | 381.025 / 11.157 / 11.120 | **1.00×** | 34.27× |
 | large | 2.356 → 2.369 (**0.99×**) | 8.141 → 7.857 (1.04×) | 27.862 | 1268.295 / 36.581 / 35.973 | **1.02×** | 35.26× |
+
+**So với V0 (CPU tuần tự), cùng trung bình 5 case:**
+
+| Size | S1 V0 → V3 (ms) | S1 V3 vs V0 | Kernel V0 → V3 (ms) | Kernel V3 vs V0 | E2E V3 vs V0 |
+|---|---|---:|---|---:|---:|
+| small | 43.749 → 0.292 | 149.93× | 217.406 → 3.219 | 67.54× | 33.01× |
+| medium | 96.081 → 0.599 | 160.51× | 381.012 → 4.016 | 94.87× | 34.27× |
+| large | 412.561 → 2.369 | 174.12× | 1265.942 → 7.857 | 161.13× | 35.26× |
 
 Speedup S1 và kernel_total là thước đo phụ có nhãn riêng; E2E là thước đo chính theo đề (Mục 20.5).
 

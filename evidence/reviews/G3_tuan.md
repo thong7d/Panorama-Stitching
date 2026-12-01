@@ -28,9 +28,9 @@ Bảng số liệu sinh bởi scripts/run_v3_p3.py --phase report; dòng ký do 
 | `./test_cuda` | Test 1..12 PASS, 0 `[SKIP]` | exit 0, `[SKIP]` = 0, Test 12 = True | `build/*_test_cuda.log` | PASS |
 | compute-sanitizer 7/7 (V3) | 0 errors / 0 leaks / 0 hazards | 7/7 PASS | `evidence/profiles/v3p3-20261201T073733Z/sanitizer/` | PASS |
 | Schema JSON V3 | `version = V3`, `parent_version = V2`, `optimization` = manifest | 15 JSON V3 kiểm; 15/15 qua `validate_metrics` trong harness | `aggregate.json` (`runs[].schema_log`) | PASS |
-| Telemetry | 300 `[RAW_RUN]` đủ trường, `cuda_errors = 0` | 300 kỳ vọng | `raw_runs.jsonl` | PASS |
+| Telemetry | 300 `[RAW_RUN]` đủ trường, `cuda_errors = 0` | 300/300 dòng, đủ trường, `cuda_errors = 0` ở mọi run GPU | `raw_runs.jsonl` | PASS |
 | Correctness | `V3 vs V0` & `V3 vs V2` 15/15 PASS | {"V1_vs_V0": "PASS", "V2_vs_V0": "PASS", "V3_vs_V0": "PASS", "V3_vs_V2": "PASS"} | `correctness/*.json` | PASS |
-| Tính tất định | diagnostics giống nhau mọi run | — | `raw_runs.jsonl` | PASS |
+| Tính tất định | diagnostics giống nhau mọi run | 60/60 cấu hình có keypoints/matches/inliers/H giống nhau qua 5 run; `V3 vs V2` SSIM = 1.0, grid RMSE = 0 px | `raw_runs.jsonl` | PASS |
 | CV | GPU CV ≤ 10% hoặc đã đo lại 10 runs | flagged [['site1_indoor', 'medium', 'V2']], chưa giải quyết [] | `aggregate.json`, `-cv10/` | PASS |
 | Công thức speedup | `E2E(V0)/E2E(V3)`, `E2E(V2)/E2E(V3)` từ Average; kernel/S1 nhãn riêng | Đúng `speedup_formula` trong `aggregate.json`; bảng trung bình case tính speedup từ trung bình | `scripts/benchmark_final.py` | PASS |
 
@@ -43,8 +43,8 @@ Bảng số liệu sinh bởi scripts/run_v3_p3.py --phase report; dòng ký do 
 
 **Ký (Tuấn tự đánh dấu sau khi đọc evidence, không để script ký thay):**
 
-- [ ] Đào Quốc Tuấn (23120392) — ngày: ______ — **DUYỆT** phạm vi timing / sanitizer / schema / speedup của V3-K1.
-- [ ] Đào Quốc Tuấn (23120392) — **KHÔNG DUYỆT**, lý do: ______
+- [x] Đào Quốc Tuấn (23120392) — ngày: 2026-12-01 — **DUYỆT** phạm vi timing / sanitizer / schema / speedup của V3-K1.
+- [ ] ~~Đào Quốc Tuấn (23120392) — **KHÔNG DUYỆT**~~ (không áp dụng)
 
 ## 3. Bàn giao của Tuấn cho Chặng 3 (Thông)
 

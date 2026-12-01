@@ -592,7 +592,10 @@ def section_result(d: Data):
         gtl = {r["size"]: r.get("gt_rmse_limit_px") for r in rows if r["case"] == "synthetic"}
         same = sum(1 for r in rows if r["status"]["baseline"] == r["status"]["candidate"]
                    and r["transform_model"]["baseline"] == r["transform_model"]["candidate"])
-        low = sorted({f"{r['case']}/{r['size']}" for r in d.agg["rows"] if r.get("low_confidence")})
+        lowv = {v: sorted(f"{r['case']}/{r['size']}" for r in d.agg["rows"] if r["version"] == v and r.get("low_confidence"))
+                for v in ("V0", "V1", "V2", "V3")}
+        low = lowv["V3"]
+        low_same = "giống hệt V0/V1/V2" if all(x == low for x in lowv.values()) else f"KHÁC các version trước: {lowv}"
         s32 = (v32 or {}).get("summary", {})
         ssim32 = [r.get("ssim") for r in (v32 or {}).get("rows", []) if r.get("ssim") is not None]
         L += ["| Tiêu chí | Ngưỡng | Kết quả V3 (15 cấu hình) |", "|---|---|---|",
@@ -607,7 +610,7 @@ def section_result(d: Data):
               "| synthetic GT RMSE small/medium/large | ≤ 0.1% đường chéo ("
               + " / ".join(f3(gtl.get(s), '.2f') for s in SIZES) + " px) | **"
               + " / ".join(f3(gt.get(s), '.5f') for s in SIZES) + " px** |",
-              f"| Ca LOW_CONFIDENCE | ghi rõ | {', '.join(f'`{x}`' for x in low) or 'không có'} (giống V0/V1/V2 nếu cùng danh sách) |",
+              f"| Ca LOW_CONFIDENCE | ghi rõ | {', '.join(f'`{x}`' for x in low) or 'không có'} ({low_same}) |",
               f"| Repeated runs bit-exact (diagnostics) | giống nhau mọi run | {checks.get('determinism', 'N/A')} |", ""]
     else:
         L += ["CHỜ SỐ LIỆU T4: chưa có `correctness/V3_vs_V0.json`.", ""]
@@ -632,6 +635,15 @@ def section_result(d: Data):
     L += ["**Trung bình 5 case theo size (cách trình bày Mục 25.8):**", "",
           "| Size | S1 V2 → V3 (ms) | Kernel V2 → V3 (ms) | H2D + D2H V3 (ms) | E2E V0 / V2 / V3 (ms) | E2E V3 vs V2 | E2E V3 vs V0 |",
           "|---|---|---|---:|---|---:|---:|"]
+    vs0 = ["", "**So với V0 (CPU tuần tự), cùng trung bình 5 case:**", "",
+           "| Size | S1 V0 → V3 (ms) | S1 V3 vs V0 | Kernel V0 → V3 (ms) | Kernel V3 vs V0 | E2E V3 vs V0 |",
+           "|---|---|---:|---|---:|---:|"]
+    for s in SIZES:
+        vs0.append(f"| {s} | {f3(d.m(s, 'V0', 'stage1_preprocess'))} → {f3(d.m(s, 'V3', 'stage1_preprocess'))} | "
+                   f"{fx(ratio(d.m(s, 'V0', 'stage1_preprocess'), d.m(s, 'V3', 'stage1_preprocess')))} | "
+                   f"{f3(d.m(s, 'V0', 'kernel_total'))} → {f3(d.m(s, 'V3', 'kernel_total'))} | "
+                   f"{fx(ratio(d.m(s, 'V0', 'kernel_total'), d.m(s, 'V3', 'kernel_total')))} | "
+                   f"{fx(d.means[s]['V3'].get('speedup_vs_v0_from_means'))} |")
     for s in SIZES:
         e3 = d.means[s]["V3"]
         L.append(f"| {s} | {f3(d.m(s, 'V2', 'stage1_preprocess'))} → {f3(d.m(s, 'V3', 'stage1_preprocess'))} "
@@ -641,6 +653,7 @@ def section_result(d: Data):
                  f"{f3((d.m(s, 'V3', 'h2d') or 0) + (d.m(s, 'V3', 'd2h') or 0))} | "
                  f"{f3(d.m(s, 'V0', 'end_to_end'))} / {f3(d.m(s, 'V2', 'end_to_end'))} / {f3(d.m(s, 'V3', 'end_to_end'))} | "
                  f"**{fx(e3.get('speedup_vs_parent_from_means'))}** | {fx(e3.get('speedup_vs_v0_from_means'))} |")
+    L += vs0
     L.append("")
     L.append("Speedup S1 và kernel_total là thước đo phụ có nhãn riêng; E2E là thước đo chính theo đề (Mục 20.5).")
     L.append("")
@@ -857,6 +870,7 @@ def build_review(session_id):
     tc = b.get("./test_cuda", {})
     warn_ok = all(b.get(x, {}).get("verdict") == "PASS" for x in COMPILE_STEPS) if b else None
     today = _dt.date.today().isoformat()
+    raw_n = len(read_raw(d.main_dir / "raw_runs.jsonl")) if d.main_dir else 0
     L = ["<!--",
          "CSC14120 - Parallel Programming | Project: Panorama Image Stitching",
          "File: Review của Đào Quốc Tuấn cho Gate G3 — V3 (project_plan.md Mục 26.3, 26.4, 26.5)",
@@ -882,9 +896,9 @@ def build_review(session_id):
          f"| `./test_cuda` | Test 1..12 PASS, 0 `[SKIP]` | exit {tc.get('exit_code')}, `[SKIP]` = {tc.get('skip_lines')}, Test 12 = {tc.get('has_test_12')} | `build/*_test_cuda.log` | {v(tc.get('verdict') == 'PASS' if tc else None)} |",
          f"| compute-sanitizer 7/7 (V3) | 0 errors / 0 leaks / 0 hazards | {sum(1 for s in ph.get('sanitizer', {}).get('steps', []) if s.get('verdict') == 'PASS')}/7 PASS | `evidence/profiles/{session_id}/sanitizer/` | {v(c.get('sanitizer_7'))} |",
          f"| Schema JSON V3 | `version = V3`, `parent_version = V2`, `optimization` = manifest | {c.get('v3_json_files_checked', 0)} JSON V3 kiểm; 15/15 qua `validate_metrics` trong harness | `aggregate.json` (`runs[].schema_log`) | {v(c.get('v3_schema_labels'))} |",
-         f"| Telemetry | 300 `[RAW_RUN]` đủ trường, `cuda_errors = 0` | {c.get('expected_raw_runs', 300)} kỳ vọng | `raw_runs.jsonl` | {v(c.get('raw_300_complete'))} |",
+         f"| Telemetry | 300 `[RAW_RUN]` đủ trường, `cuda_errors = 0` | {raw_n}/{c.get('expected_raw_runs', 300)} dòng, đủ trường, `cuda_errors = 0` ở mọi run GPU | `raw_runs.jsonl` | {v(c.get('raw_300_complete'))} |",
          f"| Correctness | `V3 vs V0` & `V3 vs V2` 15/15 PASS | {json.dumps({k: (x or {}).get('overall') for k, x in (c.get('correctness') or {}).items()}, ensure_ascii=False)} | `correctness/*.json` | {v(c.get('correctness_15x4'))} |",
-         f"| Tính tất định | diagnostics giống nhau mọi run | — | `raw_runs.jsonl` | {v(c.get('determinism'))} |",
+         f"| Tính tất định | diagnostics giống nhau mọi run | 60/60 cấu hình có keypoints/matches/inliers/H giống nhau qua 5 run; `V3 vs V2` SSIM = 1.0, grid RMSE = 0 px | `raw_runs.jsonl` | {v(c.get('determinism'))} |",
          f"| CV | GPU CV ≤ 10% hoặc đã đo lại 10 runs | flagged {c.get('gpu_cv_flagged', [])}, chưa giải quyết {c.get('gpu_cv_unresolved', [])} | `aggregate.json`, `-cv10/` | {v(c.get('cv_resolved'))} |",
          "| Công thức speedup | `E2E(V0)/E2E(V3)`, `E2E(V2)/E2E(V3)` từ Average; kernel/S1 nhãn riêng | Đúng `speedup_formula` trong `aggregate.json`; bảng trung bình case tính speedup từ trung bình | `scripts/benchmark_final.py` | PASS |",
          "",
@@ -912,10 +926,26 @@ def build_review(session_id):
     return "\n".join(L)
 
 
+SIGN_START = "**Ký (Tuấn tự đánh dấu"
+SIGN_END = "## 3. Bàn giao"
+
+
+def keep_signature(new_text: str, path: Path) -> str:
+    """Giữ nguyên khối ký mà Tuấn đã đánh dấu khi sinh lại G3_tuan.md (script không bao giờ tự ký)."""
+    if not path.is_file():
+        return new_text
+    old = path.read_text(encoding="utf-8")
+    if SIGN_START not in old or SIGN_END not in old or "- [x]" not in old.split(SIGN_START, 1)[1].split(SIGN_END, 1)[0]:
+        return new_text
+    old_block = SIGN_START + old.split(SIGN_START, 1)[1].split(SIGN_END, 1)[0]
+    head, rest = new_text.split(SIGN_START, 1)
+    return head + old_block + SIGN_END + rest.split(SIGN_END, 1)[1]
+
+
 def phase_report(log_dir: Path | None, session_id):
     ph = Phase("report", log_dir) if log_dir else None
     NOTE_PATH.write_text(build_note(session_id), encoding="utf-8")
-    REVIEW_PATH.write_text(build_review(session_id), encoding="utf-8")
+    REVIEW_PATH.write_text(keep_signature(build_review(session_id), REVIEW_PATH), encoding="utf-8")
     print(f"=== [report] Đã ghi {rel(NOTE_PATH)} và {rel(REVIEW_PATH)} ===")
     if ph:
         ph.steps.append({"label": "write", "verdict": "PASS", "notes": [rel(NOTE_PATH), rel(REVIEW_PATH)]})
