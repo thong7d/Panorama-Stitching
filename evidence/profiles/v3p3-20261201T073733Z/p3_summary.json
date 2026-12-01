@@ -1,0 +1,706 @@
+{
+  "session_id": "v3p3-20261201T073733Z",
+  "phases": {
+    "build": {
+      "phase": "build",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "make clean",
+          "command": [
+            "make",
+            "clean"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/01_make_clean.log",
+          "started_utc": "2026-12-01T07:37:42Z"
+        },
+        {
+          "label": "make cpu",
+          "command": [
+            "make",
+            "cpu"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/02_make_cpu.log",
+          "started_utc": "2026-12-01T07:37:42Z"
+        },
+        {
+          "label": "make test",
+          "command": [
+            "make",
+            "test"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/03_make_test.log",
+          "started_utc": "2026-12-01T07:37:58Z"
+        },
+        {
+          "label": "make cuda",
+          "command": [
+            "make",
+            "cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/04_make_cuda.log",
+          "started_utc": "2026-12-01T07:38:13Z"
+        },
+        {
+          "label": "make test_cuda",
+          "command": [
+            "make",
+            "test_cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/05_make_test_cuda.log",
+          "started_utc": "2026-12-01T07:39:14Z"
+        },
+        {
+          "label": "test_scripts.py",
+          "command": [
+            "/usr/bin/python3",
+            "tests/test_scripts.py"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/06_test_scripts.py.log",
+          "started_utc": "2026-12-01T07:40:17Z"
+        },
+        {
+          "label": "test_v2_review.py",
+          "command": [
+            "/usr/bin/python3",
+            "tests/test_v2_review.py"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/07_test_v2_review.py.log",
+          "started_utc": "2026-12-01T07:40:25Z"
+        },
+        {
+          "label": "./test_cuda",
+          "command": [
+            "./test_cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/build/08_._test_cuda.log",
+          "started_utc": "2026-12-01T07:40:38Z",
+          "skip_lines": 0,
+          "has_test_12": true
+        }
+      ],
+      "finished_utc": "2026-12-01T07:40:40Z"
+    },
+    "bench": {
+      "phase": "bench",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "benchmark_final V0..V3",
+          "command": [
+            "/usr/bin/python3",
+            "scripts/benchmark_final.py",
+            "--versions",
+            "0",
+            "1",
+            "2",
+            "3",
+            "--runs",
+            "5",
+            "--session-id",
+            "v3p3-20261201T073733Z",
+            "--output-root",
+            "/content/group19_v3p3/output/final",
+            "--parent-reports",
+            "--cases",
+            "synthetic",
+            "site1_indoor",
+            "site2_outdoor",
+            "site3_custom",
+            "challenging",
+            "--sizes",
+            "small",
+            "medium",
+            "large"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/bench/01_benchmark_final_V0..V3.log",
+          "started_utc": "2026-12-01T07:40:40Z"
+        }
+      ],
+      "finished_utc": "2026-12-01T07:48:00Z",
+      "result_dir": "output/final/v3p3-20261201T073733Z"
+    },
+    "cv10": {
+      "phase": "cv10",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "benchmark_final cv10",
+          "command": [
+            "/usr/bin/python3",
+            "scripts/benchmark_final.py",
+            "--versions",
+            "0",
+            "1",
+            "2",
+            "3",
+            "--runs",
+            "10",
+            "--session-id",
+            "v3p3-20261201T073733Z-cv10",
+            "--output-root",
+            "/content/group19_v3p3/output/final",
+            "--parent-reports",
+            "--pairs",
+            "site1_indoor:medium"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/cv10/01_benchmark_final_cv10.log",
+          "started_utc": "2026-12-01T07:48:00Z"
+        }
+      ],
+      "finished_utc": "2026-12-01T07:48:17Z",
+      "result_dir": "output/final/v3p3-20261201T073733Z-cv10",
+      "flagged_pairs": [
+        "site1_indoor:medium"
+      ]
+    },
+    "sanitizer": {
+      "phase": "sanitizer",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "1_test_cuda_memcheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "memcheck",
+            "--leak-check",
+            "full",
+            "./test_cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+            "========= ERROR SUMMARY: 0 errors"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/01_1_test_cuda_memcheck.log",
+          "started_utc": "2026-12-01T07:48:17Z",
+          "tool": "memcheck",
+          "strict_marker": "ERROR SUMMARY: 0 errors"
+        },
+        {
+          "label": "2_test_cuda_racecheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "racecheck",
+            "./test_cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/02_2_test_cuda_racecheck.log",
+          "started_utc": "2026-12-01T07:48:23Z",
+          "tool": "racecheck",
+          "strict_marker": "RACECHECK SUMMARY: 0 hazards"
+        },
+        {
+          "label": "3_test_cuda_synccheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "synccheck",
+            "./test_cuda"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= ERROR SUMMARY: 0 errors"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/03_3_test_cuda_synccheck.log",
+          "started_utc": "2026-12-01T07:50:02Z",
+          "tool": "synccheck",
+          "strict_marker": "ERROR SUMMARY: 0 errors"
+        },
+        {
+          "label": "4_stitch_v3_small_memcheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "memcheck",
+            "--leak-check",
+            "full",
+            "./stitch",
+            "dataset/synthetic/left_small.jpg",
+            "dataset/synthetic/right_small.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/san_v3_small.png",
+            "--version",
+            "3",
+            "--runs",
+            "1"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+            "========= ERROR SUMMARY: 0 errors"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/04_4_stitch_v3_small_memcheck.log",
+          "started_utc": "2026-12-01T07:50:04Z",
+          "tool": "memcheck",
+          "strict_marker": "ERROR SUMMARY: 0 errors"
+        },
+        {
+          "label": "5_stitch_v3_small_racecheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "racecheck",
+            "./stitch",
+            "dataset/synthetic/left_small.jpg",
+            "dataset/synthetic/right_small.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/san_v3_small.png",
+            "--version",
+            "3",
+            "--runs",
+            "1"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/05_5_stitch_v3_small_racecheck.log",
+          "started_utc": "2026-12-01T07:50:05Z",
+          "tool": "racecheck",
+          "strict_marker": "RACECHECK SUMMARY: 0 hazards"
+        },
+        {
+          "label": "6_stitch_v3_small_synccheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "synccheck",
+            "./stitch",
+            "dataset/synthetic/left_small.jpg",
+            "dataset/synthetic/right_small.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/san_v3_small.png",
+            "--version",
+            "3",
+            "--runs",
+            "1"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= ERROR SUMMARY: 0 errors"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/06_6_stitch_v3_small_synccheck.log",
+          "started_utc": "2026-12-01T07:50:32Z",
+          "tool": "synccheck",
+          "strict_marker": "ERROR SUMMARY: 0 errors"
+        },
+        {
+          "label": "7_stitch_v3_large_memcheck",
+          "command": [
+            "/usr/local/cuda/bin/compute-sanitizer",
+            "--error-exitcode",
+            "99",
+            "--tool",
+            "memcheck",
+            "--leak-check",
+            "full",
+            "./stitch",
+            "dataset/synthetic/left_large.jpg",
+            "dataset/synthetic/right_large.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/san_v3_large.png",
+            "--version",
+            "3",
+            "--runs",
+            "1"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [
+            "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+            "========= ERROR SUMMARY: 0 errors"
+          ],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/sanitizer/07_7_stitch_v3_large_memcheck.log",
+          "started_utc": "2026-12-01T07:50:33Z",
+          "tool": "memcheck",
+          "strict_marker": "ERROR SUMMARY: 0 errors"
+        }
+      ],
+      "finished_utc": "2026-12-01T07:50:38Z"
+    },
+    "nsys": {
+      "phase": "nsys",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "nsys profile v2-medium",
+          "command": [
+            "/usr/local/bin/nsys",
+            "profile",
+            "--trace=cuda,nvtx",
+            "--sample=none",
+            "--cpuctxsw=none",
+            "--force-overwrite=true",
+            "-o",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v2-medium",
+            "./stitch",
+            "dataset/synthetic/left_medium.jpg",
+            "dataset/synthetic/right_medium.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v2-medium.png",
+            "--version",
+            "2",
+            "--runs",
+            "5"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/01_nsys_profile_v2-medium.log",
+          "started_utc": "2026-12-01T07:50:38Z"
+        },
+        {
+          "label": "nsys stats v2-medium",
+          "command": [
+            "/usr/local/bin/nsys",
+            "stats",
+            "--force-export=true",
+            "--report",
+            "cuda_gpu_kern_sum",
+            "--report",
+            "cuda_gpu_mem_time_sum",
+            "--report",
+            "cuda_api_sum",
+            "--format",
+            "csv",
+            "--output",
+            "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v2-medium",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v2-medium.nsys-rep"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/02_nsys_stats_v2-medium.log",
+          "started_utc": "2026-12-01T07:50:42Z"
+        },
+        {
+          "label": "nsys profile v3-medium",
+          "command": [
+            "/usr/local/bin/nsys",
+            "profile",
+            "--trace=cuda,nvtx",
+            "--sample=none",
+            "--cpuctxsw=none",
+            "--force-overwrite=true",
+            "-o",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-medium",
+            "./stitch",
+            "dataset/synthetic/left_medium.jpg",
+            "dataset/synthetic/right_medium.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v3-medium.png",
+            "--version",
+            "3",
+            "--runs",
+            "5"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/03_nsys_profile_v3-medium.log",
+          "started_utc": "2026-12-01T07:50:42Z"
+        },
+        {
+          "label": "nsys stats v3-medium",
+          "command": [
+            "/usr/local/bin/nsys",
+            "stats",
+            "--force-export=true",
+            "--report",
+            "cuda_gpu_kern_sum",
+            "--report",
+            "cuda_gpu_mem_time_sum",
+            "--report",
+            "cuda_api_sum",
+            "--format",
+            "csv",
+            "--output",
+            "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-medium",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-medium.nsys-rep"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/04_nsys_stats_v3-medium.log",
+          "started_utc": "2026-12-01T07:50:45Z"
+        },
+        {
+          "label": "nsys profile v2-large",
+          "command": [
+            "/usr/local/bin/nsys",
+            "profile",
+            "--trace=cuda,nvtx",
+            "--sample=none",
+            "--cpuctxsw=none",
+            "--force-overwrite=true",
+            "-o",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v2-large",
+            "./stitch",
+            "dataset/synthetic/left_large.jpg",
+            "dataset/synthetic/right_large.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v2-large.png",
+            "--version",
+            "2",
+            "--runs",
+            "5"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/05_nsys_profile_v2-large.log",
+          "started_utc": "2026-12-01T07:50:45Z"
+        },
+        {
+          "label": "nsys stats v2-large",
+          "command": [
+            "/usr/local/bin/nsys",
+            "stats",
+            "--force-export=true",
+            "--report",
+            "cuda_gpu_kern_sum",
+            "--report",
+            "cuda_gpu_mem_time_sum",
+            "--report",
+            "cuda_api_sum",
+            "--format",
+            "csv",
+            "--output",
+            "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v2-large",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v2-large.nsys-rep"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/06_nsys_stats_v2-large.log",
+          "started_utc": "2026-12-01T07:50:52Z"
+        },
+        {
+          "label": "nsys profile v3-large",
+          "command": [
+            "/usr/local/bin/nsys",
+            "profile",
+            "--trace=cuda,nvtx",
+            "--sample=none",
+            "--cpuctxsw=none",
+            "--force-overwrite=true",
+            "-o",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large",
+            "./stitch",
+            "dataset/synthetic/left_large.jpg",
+            "dataset/synthetic/right_large.jpg",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v3-large.png",
+            "--version",
+            "3",
+            "--runs",
+            "5"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/07_nsys_profile_v3-large.log",
+          "started_utc": "2026-12-01T07:50:52Z"
+        },
+        {
+          "label": "nsys stats v3-large",
+          "command": [
+            "/usr/local/bin/nsys",
+            "stats",
+            "--force-export=true",
+            "--report",
+            "cuda_gpu_kern_sum",
+            "--report",
+            "cuda_gpu_mem_time_sum",
+            "--report",
+            "cuda_api_sum",
+            "--format",
+            "csv",
+            "--output",
+            "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-large",
+            "/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.nsys-rep"
+          ],
+          "exit_code": 0,
+          "verdict": "PASS",
+          "notes": [],
+          "log": "/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/08_nsys_stats_v3-large.log",
+          "started_utc": "2026-12-01T07:50:58Z"
+        }
+      ],
+      "finished_utc": "2026-12-01T07:50:58Z"
+    },
+    "collect": {
+      "phase": "collect",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "copy",
+          "verdict": "PASS",
+          "notes": [
+            "10 file -> evidence/optimizations/v3p3-20261201T073733Z",
+            "10 file -> evidence/optimizations/v3p3-20261201T073733Z-cv10"
+          ]
+        }
+      ],
+      "finished_utc": "2026-12-01T07:50:58Z"
+    },
+    "report": {
+      "phase": "report",
+      "status": "PASS",
+      "steps": [
+        {
+          "label": "write",
+          "verdict": "PASS",
+          "notes": [
+            "evidence/optimizations/v3_five_part_note.md",
+            "evidence/reviews/G3_tuan.md"
+          ]
+        }
+      ],
+      "finished_utc": "2026-12-01T07:50:58Z"
+    }
+  },
+  "checks": {
+    "expected_configs": 60,
+    "expected_raw_runs": 300,
+    "matrix_60": true,
+    "raw_300_complete": true,
+    "determinism": true,
+    "correctness": {
+      "V1_vs_V0": {
+        "overall": "PASS",
+        "summary": {
+          "PASS": 15,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        }
+      },
+      "V2_vs_V0": {
+        "overall": "PASS",
+        "summary": {
+          "PASS": 15,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        }
+      },
+      "V3_vs_V0": {
+        "overall": "PASS",
+        "summary": {
+          "PASS": 15,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        }
+      },
+      "V3_vs_V2": {
+        "overall": "PASS",
+        "summary": {
+          "PASS": 15,
+          "FAIL": 0,
+          "NOT_RUN": 0
+        }
+      }
+    },
+    "correctness_15x4": true,
+    "v3_schema_labels": true,
+    "v3_json_files_checked": 15,
+    "gpu_cv_flagged": [
+      [
+        "site1_indoor",
+        "medium",
+        "V2"
+      ]
+    ],
+    "gpu_cv_unresolved": [],
+    "cv_resolved": true,
+    "cv10_raw_runs": 40,
+    "cv10_overall": "PASS",
+    "v0_cpu_cv_over_10pct": [
+      [
+        "challenging",
+        "large"
+      ],
+      [
+        "site2_outdoor",
+        "large"
+      ],
+      [
+        "site3_custom",
+        "large"
+      ],
+      [
+        "site3_custom",
+        "medium"
+      ],
+      [
+        "synthetic",
+        "large"
+      ],
+      [
+        "synthetic",
+        "small"
+      ]
+    ],
+    "sanitizer_7": true,
+    "nsys_4": true,
+    "build": true,
+    "gate_keys": [
+      "build",
+      "matrix_60",
+      "raw_300_complete",
+      "determinism",
+      "correctness_15x4",
+      "v3_schema_labels",
+      "cv_resolved",
+      "sanitizer_7",
+      "nsys_4"
+    ],
+    "technical_status": "PASS",
+    "overall_matrix": "PASS"
+  }
+}

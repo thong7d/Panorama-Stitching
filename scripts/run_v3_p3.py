@@ -695,7 +695,7 @@ def section_result(d: Data):
 def section_analysis(d: Data):
     L = ["## 5. Analysis — kỳ vọng so với thực tế, giải thích profiler, trade-off", ""]
     ns = d.nsys
-    blur_ratio = {}
+    blur_ratio, gray_ratio = {}, {}
     if ns:
         L += [f"Nguồn: `evidence/profiles/{d.session_id}/nsys/stats-*_cuda_gpu_kern_sum.csv` (synthetic, `--runs {RUNS}` ⇒ "
               f"mỗi kernel {RUNS + 1} lần gọi gồm warm-up; số dưới đây là trung bình/lần gọi).", "",
@@ -709,8 +709,7 @@ def section_analysis(d: Data):
                     L.append(f"| `{n3}` | {size} | N/A | N/A | N/A | N/A |")
                     continue
                 r = a["avg_ns"] / b["avg_ns"]
-                if n2 == "kernel_gaussian_blur":
-                    blur_ratio[size] = r
+                (blur_ratio if n2 == "kernel_gaussian_blur" else gray_ratio)[size] = r
                 L.append(f"| `{n2}` → `{n3}` | {size} | {a['avg_ns'] / 1000:.1f} | {b['avg_ns'] / 1000:.1f} | "
                          f"**{r:.2f}×** | {a['pct']:.1f}% → {b['pct']:.1f}% |")
         L.append("")
@@ -736,7 +735,21 @@ def section_analysis(d: Data):
     L.append(f"2. **Thực tế (CUDA events, trung bình 5 case):** S1 V2/V3 = {fx(s1x['small'])} (small, {verdict(s1x['small'])}), "
              f"{fx(s1x['medium'])} (medium, {verdict(s1x['medium'])}), {fx(s1x['large'])} (large, {verdict(s1x['large'])}). "
              + (f"Riêng kernel blur theo `nsys`: {', '.join(f'{k} {v:.2f}×' for k, v in blur_ratio.items())}. " if blur_ratio else "")
-             + "`kernel_rgb_to_gray` không đổi mã nên tỉ số của nó (≈1.00×) là thước đo nhiễu giữa hai process.")
+             + ("`kernel_rgb_to_gray` không đổi mã nên tỉ số của nó "
+                + f"({', '.join(f'{k} {v:.2f}×' for k, v in gray_ratio.items())}) là thước đo nhiễu giữa hai process; "
+                + "sau khi chia cho nhiễu đó, blur V2/V3 còn "
+                + f"{', '.join(f'{k} {blur_ratio[k] / gray_ratio[k]:.2f}×' for k in blur_ratio if k in gray_ratio)}."
+                if gray_ratio else ""))
+    spread = {}
+    for s in SIZES:
+        rs = [ratio(d.avg(c, s, "V2", "stage1_preprocess"), d.avg(c, s, "V3", "stage1_preprocess")) for c in CASES]
+        rs = [x for x in rs if x is not None]
+        spread[s] = (min(rs), max(rs)) if rs else (None, None)
+    L.append("   **Độ tin cậy của so sánh S1 theo từng process:** tỉ số S1 V2/V3 giữa 5 case dao động "
+             + ", ".join(f"{s} {fx(lo)}–{fx(hi)}" for s, (lo, hi) in spread.items())
+             + ". Vì V2 và V3 chạy ở hai process khác nhau, xung nhịp/nhiệt GPU T4 giữa hai lần chạy làm một cấu hình "
+             "đơn lẻ có thể lệch vài chục phần trăm theo cả hai chiều; kết luận chỉ dựa trên trung bình 5 case và "
+             "`nsys` (cùng ảnh, nhiều lần gọi), không dựa trên một cấu hình riêng lẻ.")
     if big is not None and big < 1.05:
         L.append("3. **Vì sao không đạt kỳ vọng ở ảnh lớn (giả thuyết, cần `ncu` của Tiến ở "
                  "`evidence/reviews/V3_T2_stage1_ncu_note.md` để xác nhận):**")
@@ -764,8 +777,14 @@ def section_analysis(d: Data):
              f"**{pct(tr['large'])}** E2E của V3 nên dù S1 có về 0 thì E2E 4K cũng chỉ nhanh hơn tối đa "
              f"{fx(None if f_s1['large'] is None else 1 / (1 - f_s1['large']))}; chênh lệch E2E còn lại là jitter PCIe "
              "giữa các process (đã thấy ở V2: ~2.5 ms).")
-    L.append(f"5. **Kernel_total V3/V2:** {', '.join(f'{s} {fx(kx[s])}' for s in SIZES)}. Các stage không đổi mã "
-             "(S2–S6) chỉ dao động trong mức jitter; mọi thay đổi có hệ thống phải nằm ở S1.")
+    parts = []
+    for s in SIZES:
+        dk = (e[s]["V3"].get("kernel_total_avg_mean") or 0) - (e[s]["V2"].get("kernel_total_avg_mean") or 0)
+        d1 = (e[s]["V3"].get("stage1_preprocess_avg_mean") or 0) - (e[s]["V2"].get("stage1_preprocess_avg_mean") or 0)
+        parts.append(f"{s} {fx(kx[s])} (Δkernel {dk:+.3f} ms = ΔS1 {d1:+.3f} ms + ΔS2..S6 {dk - d1:+.3f} ms)")
+    L.append("5. **Kernel_total V2/V3:** " + "; ".join(parts) + ". S2–S6 không đổi mã giữa V2 và V3, nên phần "
+             "ΔS2..S6 thuần túy là dao động giữa các process (xung nhịp/nhiệt GPU); khi phần này lớn hơn ΔS1 thì "
+             "tỉ số kernel_total và E2E V3/V2 không phản ánh tác động của tiling, chỉ ΔS1 và `nsys` mới phản ánh.")
     L.append("6. **Trade-off:** +1.6 KB shared/block (không giới hạn occupancy: T4 có 64 KB/SM, block 256 thread bị giới hạn "
              "bởi số thread/SM trước), +1 rào cản đồng bộ, mã nạp tile phức tạp hơn; đổi lại số lần đọc global giảm 16× — "
              "lợi ích chỉ thể hiện khi đường L1/TEX không đủ giữ vùng lân cận (ví dụ kernel lớn hơn 5×5 hoặc GPU L1 nhỏ).")

@@ -1,0 +1,1130 @@
+{
+  "tool": "scripts/validate_cpu_gpu.py",
+  "baseline_dir": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0",
+  "candidate_dir": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3",
+  "reference_dir": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V2",
+  "tolerances": {
+    "grid_rmse_vs_v0_px_max": 1.0,
+    "synthetic_gt_rmse_diag_fraction_max": 0.001,
+    "ssim_min": 0.98,
+    "coverage_iou_min": 0.99
+  },
+  "ssim_method": "NumPy, cửa sổ đều 7×7, K1=0.01, K2=0.03, sample covariance, data_range=255, trung bình 3 kênh RGB trên tâm có cửa sổ nằm trọn vùng hợp lệ chung",
+  "grid": "10x10 tâm ô trong frame A (synthetic GT dùng validation_grid_A)",
+  "session_check": {
+    "ok": true,
+    "detail": null
+  },
+  "rows": [
+    {
+      "case": "synthetic",
+      "size": "small",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-small.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-small.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-small.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-small.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "homography",
+        "candidate": "homography"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 852,
+          "candidate": 852
+        },
+        "keypoints_b": {
+          "baseline": 917,
+          "candidate": 917
+        },
+        "matches": {
+          "baseline": 259,
+          "candidate": 259
+        },
+        "inliers": {
+          "baseline": 253,
+          "candidate": 253
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "gt_rmse_baseline": 0.49578302988691625,
+      "gt_rmse_candidate": 0.49578302988691625,
+      "gt_rmse_limit_px": 1.4686047800548656,
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -25
+        ],
+        "candidate_origin": [
+          0,
+          -25
+        ],
+        "baseline_size": [
+          2097,
+          753
+        ],
+        "candidate_size": [
+          2097,
+          753
+        ]
+      },
+      "ssim": 0.9999714067216796,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 1519626,
+      "union_valid_pixels": 1519626,
+      "ssim_pixels": 1502586,
+      "common_roi_xywh": [
+        0,
+        -25,
+        2097,
+        753
+      ]
+    },
+    {
+      "case": "synthetic",
+      "size": "medium",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-medium.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-medium.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-medium.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-medium.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "homography",
+        "candidate": "homography"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 744,
+          "candidate": 744
+        },
+        "inliers": {
+          "baseline": 740,
+          "candidate": 740
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "gt_rmse_baseline": 0.31865332678288716,
+      "gt_rmse_candidate": 0.31865332678288716,
+      "gt_rmse_limit_px": 2.202907170082298,
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -39
+        ],
+        "candidate_origin": [
+          0,
+          -39
+        ],
+        "baseline_size": [
+          3150,
+          1131
+        ],
+        "candidate_size": [
+          3150,
+          1131
+        ]
+      },
+      "ssim": 0.9999677413953986,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 3425006,
+      "union_valid_pixels": 3425006,
+      "ssim_pixels": 3399374,
+      "common_roi_xywh": [
+        0,
+        -39,
+        3150,
+        1131
+      ]
+    },
+    {
+      "case": "synthetic",
+      "size": "large",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-large.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-large.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/synthetic-large.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/synthetic-large.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "homography",
+        "candidate": "homography"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 612,
+          "candidate": 612
+        },
+        "inliers": {
+          "baseline": 606,
+          "candidate": 606
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "gt_rmse_baseline": 0.2376287492775009,
+      "gt_rmse_candidate": 0.2376287492775009,
+      "gt_rmse_limit_px": 4.405814340164596,
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -75
+        ],
+        "candidate_origin": [
+          0,
+          -75
+        ],
+        "baseline_size": [
+          6297,
+          2259
+        ],
+        "candidate_size": [
+          6297,
+          2259
+        ]
+      },
+      "ssim": 0.9999592838764314,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 13688379,
+      "union_valid_pixels": 13688379,
+      "ssim_pixels": 13637097,
+      "common_roi_xywh": [
+        0,
+        -75,
+        6297,
+        2259
+      ]
+    },
+    {
+      "case": "site1_indoor",
+      "size": "small",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-small.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-small.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-small.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-small.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 1092,
+          "candidate": 1092
+        },
+        "keypoints_b": {
+          "baseline": 1248,
+          "candidate": 1248
+        },
+        "matches": {
+          "baseline": 160,
+          "candidate": 160
+        },
+        "inliers": {
+          "baseline": 131,
+          "candidate": 131
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -38
+        ],
+        "candidate_origin": [
+          0,
+          -38
+        ],
+        "baseline_size": [
+          2078,
+          758
+        ],
+        "candidate_size": [
+          2078,
+          758
+        ]
+      },
+      "ssim": 0.9999959493540485,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 1512959,
+      "union_valid_pixels": 1512959,
+      "ssim_pixels": 1495985,
+      "common_roi_xywh": [
+        0,
+        -38,
+        2078,
+        758
+      ]
+    },
+    {
+      "case": "site1_indoor",
+      "size": "medium",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-medium.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-medium.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-medium.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-medium.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 1661,
+          "candidate": 1661
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 189,
+          "candidate": 189
+        },
+        "inliers": {
+          "baseline": 141,
+          "candidate": 141
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -58
+        ],
+        "candidate_origin": [
+          0,
+          -58
+        ],
+        "baseline_size": [
+          3118,
+          1138
+        ],
+        "candidate_size": [
+          3118,
+          1138
+        ]
+      },
+      "ssim": 0.9999966371706543,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 3407039,
+      "union_valid_pixels": 3407039,
+      "ssim_pixels": 3381545,
+      "common_roi_xywh": [
+        0,
+        -58,
+        3118,
+        1138
+      ]
+    },
+    {
+      "case": "site1_indoor",
+      "size": "large",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-large.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-large.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site1_indoor-large.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site1_indoor-large.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 154,
+          "candidate": 154
+        },
+        "inliers": {
+          "baseline": 96,
+          "candidate": 96
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          -120
+        ],
+        "candidate_origin": [
+          0,
+          -120
+        ],
+        "baseline_size": [
+          6239,
+          2280
+        ],
+        "candidate_size": [
+          6239,
+          2280
+        ]
+      },
+      "ssim": 0.9999970053711448,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 13644602,
+      "union_valid_pixels": 13644602,
+      "ssim_pixels": 13593530,
+      "common_roi_xywh": [
+        0,
+        -120,
+        6239,
+        2280
+      ]
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "small",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-small.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-small.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-small.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-small.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 1775,
+          "candidate": 1775
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 138,
+          "candidate": 138
+        },
+        "inliers": {
+          "baseline": 117,
+          "candidate": 117
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          2136,
+          734
+        ],
+        "candidate_size": [
+          2136,
+          734
+        ]
+      },
+      "ssim": 0.9999984368537549,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 1541857,
+      "union_valid_pixels": 1541857,
+      "ssim_pixels": 1524685,
+      "common_roi_xywh": [
+        0,
+        0,
+        2136,
+        734
+      ]
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "medium",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-medium.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-medium.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-medium.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-medium.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 139,
+          "candidate": 139
+        },
+        "inliers": {
+          "baseline": 109,
+          "candidate": 109
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          3209,
+          1101
+        ],
+        "candidate_size": [
+          3209,
+          1101
+        ]
+      },
+      "ssim": 0.9999984863738255,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 3475972,
+      "union_valid_pixels": 3475972,
+      "ssim_pixels": 3450160,
+      "common_roi_xywh": [
+        0,
+        0,
+        3209,
+        1101
+      ]
+    },
+    {
+      "case": "site2_outdoor",
+      "size": "large",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-large.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-large.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site2_outdoor-large.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site2_outdoor-large.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 114,
+          "candidate": 114
+        },
+        "inliers": {
+          "baseline": 84,
+          "candidate": 84
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          6427,
+          2202
+        ],
+        "candidate_size": [
+          6427,
+          2202
+        ]
+      },
+      "ssim": 0.9999986340058363,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 13928947,
+      "union_valid_pixels": 13928947,
+      "ssim_pixels": 13877221,
+      "common_roi_xywh": [
+        0,
+        0,
+        6427,
+        2202
+      ]
+    },
+    {
+      "case": "site3_custom",
+      "size": "small",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-small.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-small.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-small.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-small.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 30,
+          "candidate": 30
+        },
+        "inliers": {
+          "baseline": 19,
+          "candidate": 19
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          2218,
+          770
+        ],
+        "candidate_size": [
+          2218,
+          770
+        ]
+      },
+      "ssim": 0.9999997118755407,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 1612061,
+      "union_valid_pixels": 1612061,
+      "ssim_pixels": 1594181,
+      "common_roi_xywh": [
+        0,
+        0,
+        2218,
+        770
+      ]
+    },
+    {
+      "case": "site3_custom",
+      "size": "medium",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-medium.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-medium.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-medium.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-medium.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 37,
+          "candidate": 37
+        },
+        "inliers": {
+          "baseline": 26,
+          "candidate": 26
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          3326,
+          1175
+        ],
+        "candidate_size": [
+          3326,
+          1175
+        ]
+      },
+      "ssim": 0.9999998222093935,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 3637911,
+      "union_valid_pixels": 3637911,
+      "ssim_pixels": 3610953,
+      "common_roi_xywh": [
+        0,
+        0,
+        3326,
+        1175
+      ]
+    },
+    {
+      "case": "site3_custom",
+      "size": "large",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-large.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-large.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/site3_custom-large.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/site3_custom-large.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "LOW_CONFIDENCE",
+        "candidate": "LOW_CONFIDENCE"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "matches": {
+          "baseline": 15,
+          "candidate": 15
+        },
+        "inliers": {
+          "baseline": 8,
+          "candidate": 8
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          6660,
+          2358
+        ],
+        "candidate_size": [
+          6660,
+          2358
+        ]
+      },
+      "ssim": 0.9999998651457939,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 14581561,
+      "union_valid_pixels": 14581561,
+      "ssim_pixels": 14527501,
+      "common_roi_xywh": [
+        0,
+        0,
+        6660,
+        2358
+      ]
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-small.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-small.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-small.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-small.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 1319,
+          "candidate": 1319
+        },
+        "keypoints_b": {
+          "baseline": 767,
+          "candidate": 767
+        },
+        "matches": {
+          "baseline": 140,
+          "candidate": 140
+        },
+        "inliers": {
+          "baseline": 120,
+          "candidate": 120
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          2065,
+          755
+        ],
+        "candidate_size": [
+          2065,
+          755
+        ]
+      },
+      "ssim": 0.999998654692269,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 1502126,
+      "union_valid_pixels": 1502126,
+      "ssim_pixels": 1485254,
+      "common_roi_xywh": [
+        0,
+        0,
+        2065,
+        755
+      ]
+    },
+    {
+      "case": "challenging",
+      "size": "medium",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-medium.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-medium.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-medium.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-medium.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 913,
+          "candidate": 913
+        },
+        "matches": {
+          "baseline": 144,
+          "candidate": 144
+        },
+        "inliers": {
+          "baseline": 116,
+          "candidate": 116
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          3098,
+          1128
+        ],
+        "candidate_size": [
+          3098,
+          1128
+        ]
+      },
+      "ssim": 0.9999986785186957,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 3378457,
+      "union_valid_pixels": 3378457,
+      "ssim_pixels": 3353149,
+      "common_roi_xywh": [
+        0,
+        0,
+        3098,
+        1128
+      ]
+    },
+    {
+      "case": "challenging",
+      "size": "large",
+      "verdict": "PASS",
+      "failures": [],
+      "notes": [],
+      "paths": {
+        "baseline_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-large.json",
+        "candidate_json": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-large.json",
+        "baseline_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0/challenging-large.png",
+        "candidate_png": "/content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3/challenging-large.png"
+      },
+      "baseline_version": "V0",
+      "candidate_version": "V3",
+      "status": {
+        "baseline": "SUCCESS",
+        "candidate": "SUCCESS"
+      },
+      "transform_model": {
+        "baseline": "translation_fallback",
+        "candidate": "translation_fallback"
+      },
+      "counts": {
+        "keypoints_a": {
+          "baseline": 2000,
+          "candidate": 2000
+        },
+        "keypoints_b": {
+          "baseline": 913,
+          "candidate": 913
+        },
+        "matches": {
+          "baseline": 74,
+          "candidate": 74
+        },
+        "inliers": {
+          "baseline": 59,
+          "candidate": 59
+        }
+      },
+      "grid_rmse_vs_v0": 0.0,
+      "grid_rmse_vs_reference": 0.0,
+      "reference_version": "V2",
+      "canvas": {
+        "baseline_origin": [
+          0,
+          0
+        ],
+        "candidate_origin": [
+          0,
+          0
+        ],
+        "baseline_size": [
+          6191,
+          2254
+        ],
+        "candidate_size": [
+          6191,
+          2254
+        ]
+      },
+      "ssim": 0.9999992936290635,
+      "coverage_iou": 1.0,
+      "common_valid_pixels": 13506527,
+      "union_valid_pixels": 13506527,
+      "ssim_pixels": 13455905,
+      "common_roi_xywh": [
+        0,
+        0,
+        6191,
+        2254
+      ]
+    }
+  ],
+  "overall": "PASS",
+  "summary": {
+    "PASS": 15,
+    "FAIL": 0,
+    "NOT_RUN": 0
+  }
+}

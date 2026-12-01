@@ -1,0 +1,169 @@
+$ /usr/bin/python3 scripts/benchmark_final.py --versions 0 1 2 3 --runs 5 --session-id v3p3-20261201T073733Z --output-root /content/group19_v3p3/output/final --parent-reports --cases synthetic site1_indoor site2_outdoor site3_custom challenging --sizes small medium large
+# exit=0
+--- stdout ---
+=========================================================
+Session v3p3-20261201T073733Z | GPU: Tesla T4, 580.82.07, 15360 MiB
+Source SHA: e9cc8069cf599affbde0061b5ec033b2ce965012 (dirty=False)
+Ma trận: 4 version × 5 case × 3 size, runs=5
+=========================================================
+  synthetic      small  V0 | PASS    | exit=0 | SUCCESS        | S1=43.581 | S5=5.614 | E2E=166.534 ms
+  synthetic      small  V1 | PASS    | exit=0 | SUCCESS        | S1=0.282 | S5=2.884 | E2E=8.027 ms
+  synthetic      small  V2 | PASS    | exit=0 | SUCCESS        | S1=0.285 | S5=1.185 | E2E=6.503 ms
+  synthetic      small  V3 | PASS    | exit=0 | SUCCESS        | S1=0.291 | S5=1.178 | E2E=6.169 ms
+  synthetic      medium V0 | PASS    | exit=0 | SUCCESS        | S1=87.482 | S5=10.797 | E2E=362.753 ms
+  synthetic      medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.557 | S5=5.763 | E2E=15.791 ms
+  synthetic      medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.459 | S5=0.892 | E2E=10.129 ms
+  synthetic      medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.686 | S5=1.480 | E2E=11.716 ms
+  synthetic      large  V0 | PASS    | exit=0 | SUCCESS        | S1=438.641 | S5=10.341 | E2E=1288.392 ms
+  synthetic      large  V1 | PASS    | exit=0 | SUCCESS        | S1=2.178 | S5=4.843 | E2E=37.783 ms
+  synthetic      large  V2 | PASS    | exit=0 | SUCCESS        | S1=2.816 | S5=1.558 | E2E=37.176 ms
+  synthetic      large  V3 | PASS    | exit=0 | SUCCESS        | S1=2.166 | S5=1.044 | E2E=35.407 ms
+  site1_indoor   small  V0 | PASS    | exit=0 | SUCCESS        | S1=39.641 | S5=2.931 | E2E=157.923 ms
+  site1_indoor   small  V1 | PASS    | exit=0 | SUCCESS        | S1=0.323 | S5=3.370 | E2E=8.812 ms
+  site1_indoor   small  V2 | PASS    | exit=0 | SUCCESS        | S1=0.318 | S5=1.682 | E2E=7.123 ms
+  site1_indoor   small  V3 | PASS    | exit=0 | SUCCESS        | S1=0.336 | S5=1.685 | E2E=7.191 ms
+  site1_indoor   medium V0 | PASS    | exit=0 | SUCCESS        | S1=90.641 | S5=3.254 | E2E=339.908 ms
+  site1_indoor   medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.784 | S5=4.106 | E2E=17.689 ms
+  site1_indoor   medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.584 | S5=1.399 | E2E=12.852 ms
+  site1_indoor   medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.589 | S5=1.381 | E2E=11.067 ms
+  site1_indoor   large  V0 | PASS    | exit=0 | SUCCESS        | S1=362.896 | S5=2.864 | E2E=1051.297 ms
+  site1_indoor   large  V1 | PASS    | exit=0 | SUCCESS        | S1=2.442 | S5=2.572 | E2E=39.352 ms
+  site1_indoor   large  V2 | PASS    | exit=0 | SUCCESS        | S1=2.490 | S5=1.455 | E2E=35.736 ms
+  site1_indoor   large  V3 | PASS    | exit=0 | SUCCESS        | S1=2.234 | S5=1.173 | E2E=34.620 ms
+  site2_outdoor  small  V0 | PASS    | exit=0 | SUCCESS        | S1=58.940 | S5=4.320 | E2E=372.885 ms
+  site2_outdoor  small  V1 | PASS    | exit=0 | SUCCESS        | S1=0.349 | S5=3.357 | E2E=9.435 ms
+  site2_outdoor  small  V2 | PASS    | exit=0 | SUCCESS        | S1=0.280 | S5=1.393 | E2E=6.810 ms
+  site2_outdoor  small  V3 | PASS    | exit=0 | SUCCESS        | S1=0.298 | S5=1.404 | E2E=6.894 ms
+  site2_outdoor  medium V0 | PASS    | exit=0 | SUCCESS        | S1=89.360 | S5=2.700 | E2E=372.859 ms
+  site2_outdoor  medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.566 | S5=2.273 | E2E=11.998 ms
+  site2_outdoor  medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.543 | S5=1.178 | E2E=11.307 ms
+  site2_outdoor  medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.561 | S5=1.170 | E2E=10.848 ms
+  site2_outdoor  large  V0 | PASS    | exit=0 | SUCCESS        | S1=418.786 | S5=2.621 | E2E=1267.427 ms
+  site2_outdoor  large  V1 | PASS    | exit=0 | SUCCESS        | S1=2.448 | S5=2.049 | E2E=36.863 ms
+  site2_outdoor  large  V2 | PASS    | exit=0 | SUCCESS        | S1=2.130 | S5=1.132 | E2E=34.896 ms
+  site2_outdoor  large  V3 | PASS    | exit=0 | SUCCESS        | S1=2.348 | S5=1.187 | E2E=34.968 ms
+  site3_custom   small  V0 | PASS    | exit=0 | SUCCESS        | S1=38.344 | S5=1.251 | E2E=240.334 ms
+  site3_custom   small  V1 | PASS    | exit=0 | SUCCESS        | S1=0.261 | S5=1.220 | E2E=6.825 ms
+  site3_custom   small  V2 | PASS    | exit=0 | SUCCESS        | S1=0.258 | S5=1.060 | E2E=6.724 ms
+  site3_custom   small  V3 | PASS    | exit=0 | SUCCESS        | S1=0.274 | S5=1.061 | E2E=6.634 ms
+  site3_custom   medium V0 | PASS    | exit=0 | SUCCESS        | S1=114.775 | S5=1.499 | E2E=515.585 ms
+  site3_custom   medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.554 | S5=1.236 | E2E=11.674 ms
+  site3_custom   medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.529 | S5=1.000 | E2E=11.143 ms
+  site3_custom   medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.538 | S5=0.950 | E2E=10.942 ms
+  site3_custom   large  V0 | PASS    | exit=0 | LOW_CONFIDENCE | S1=401.385 | S5=1.277 | E2E=1538.397 ms
+  site3_custom   large  V1 | PASS    | exit=0 | LOW_CONFIDENCE | S1=2.216 | S5=1.201 | E2E=37.109 ms
+  site3_custom   large  V2 | PASS    | exit=0 | LOW_CONFIDENCE | S1=2.300 | S5=1.174 | E2E=41.378 ms
+  site3_custom   large  V3 | PASS    | exit=0 | LOW_CONFIDENCE | S1=2.155 | S5=1.012 | E2E=36.674 ms
+  challenging    small  V0 | PASS    | exit=0 | SUCCESS        | S1=38.238 | S5=2.690 | E2E=149.401 ms
+  challenging    small  V1 | PASS    | exit=0 | SUCCESS        | S1=0.261 | S5=2.279 | E2E=7.213 ms
+  challenging    small  V2 | PASS    | exit=0 | SUCCESS        | S1=0.243 | S5=1.118 | E2E=6.165 ms
+  challenging    small  V3 | PASS    | exit=0 | SUCCESS        | S1=0.260 | S5=1.115 | E2E=6.048 ms
+  challenging    medium V0 | PASS    | exit=0 | SUCCESS        | S1=98.148 | S5=2.955 | E2E=314.018 ms
+  challenging    medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.531 | S5=2.073 | E2E=11.328 ms
+  challenging    medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.517 | S5=1.123 | E2E=10.352 ms
+  challenging    medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.619 | S5=1.319 | E2E=11.025 ms
+  challenging    large  V0 | PASS    | exit=0 | SUCCESS        | S1=441.097 | S5=2.197 | E2E=1195.962 ms
+  challenging    large  V1 | PASS    | exit=0 | SUCCESS        | S1=2.570 | S5=1.855 | E2E=36.339 ms
+  challenging    large  V2 | PASS    | exit=0 | SUCCESS        | S1=2.045 | S5=1.026 | E2E=33.720 ms
+  challenging    large  V3 | PASS    | exit=0 | SUCCESS        | S1=2.944 | S5=1.582 | E2E=38.198 ms
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V1 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V2 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | vs_V1=0.000000 px | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V2=0.000000 px | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V2=0.000000 px | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | vs_V2=0.000000 px | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V2 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V1 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V3 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z/V2 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Speedup trung bình trên các case (E2E avg) ===
+  small  | V0=217.42ms(vsV0=1.00x, vsParent=N/Ax) | V1=8.06ms(vsV0=26.97x, vsParent=26.97x) | V2=6.67ms(vsV0=32.62x, vsParent=1.21x) | V3=6.59ms(vsV0=33.01x, vsParent=1.01x)
+  medium | V0=381.02ms(vsV0=1.00x, vsParent=N/Ax) | V1=13.70ms(vsV0=27.82x, vsParent=27.82x) | V2=11.16ms(vsV0=34.15x, vsParent=1.23x) | V3=11.12ms(vsV0=34.27x, vsParent=1.00x)
+  large  | V0=1268.30ms(vsV0=1.00x, vsParent=N/Ax) | V1=37.49ms(vsV0=33.83x, vsParent=33.83x) | V2=36.58ms(vsV0=34.67x, vsParent=1.02x) | V3=35.97ms(vsV0=35.26x, vsParent=1.02x)
+
+[OK] Kết quả lưu tại /content/group19_v3p3/output/final/v3p3-20261201T073733Z
+  raw_runs.jsonl, aggregate.json, aggregate.csv, summary.md, correctness/, logs/
+
+--- stderr ---
+
