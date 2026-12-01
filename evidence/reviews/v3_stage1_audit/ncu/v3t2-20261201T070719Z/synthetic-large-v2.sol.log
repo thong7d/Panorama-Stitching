@@ -1,0 +1,48 @@
+$ ncu --kernel-name regex:kernel_gaussian_blur --launch-skip 0 --launch-count 2 --section SpeedOfLight --section MemoryWorkloadAnalysis --section WarpStateStats --section Occupancy --section LaunchStats --section SourceCounters -o /content/pano/evidence/reviews/v3_stage1_audit/ncu/v3t2-20261201T070719Z/synthetic-large-v2 -f ./stitch dataset/synthetic/left_large.jpg dataset/synthetic/right_large.jpg /tmp/synthetic-large-v2.png --version 2 --runs 1
+[exit 0]
+==PROF== Connected to process 3529 (/content/pano/stitch)
+==PROF== Profiling "kernel_gaussian_blur": 0%....50%....100% - 15 passes
+==PROF== Profiling "kernel_gaussian_blur": 0%....50%....100% - 15 passes
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V2 | Số lần chạy: 1
+Ảnh trái:    dataset/synthetic/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/synthetic/right_large.jpg (3840x2160)
+Đầu ra:      /tmp/synthetic-large-v2.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14785 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 1 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/1] S1: 5.09 | S2: 11.24 | S3: 1.20 | S4: 2.55 | S5: 1.71 | S6: 3.38 | D2H: 24.43 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":5.086015701,"stage2_fast_nms_topk":11.244544983,"stage3_orb_descriptor":1.204351902,"stage4_matching":2.545567989,"stage5_ransac":1.710783958,"stage6_warping_blending":3.377759933,"kernel_total":25.169023514,"h2d":29.000768661,"control":0.150022000,"d2h":24.429727554,"end_to_end":81.859092712,"residual_host_overhead":3.109552383},"transfer_bytes":{"h2d":66355200,"control":76,"d2h":56899692},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":612,"inliers":606,"transform_model":"homography","homography_a_to_b":[1.016096830,-0.021063132,-2318.072753906,0.021374444,1.016039729,-57.562397003,0.000006854,0.000003484,1.000000000]}
+[V2 GPU Kernels S1..S6] TB: 25.169 ms | Trung vị: 25.169 ms | Min: 25.169 ms
+[V2 Transfers] H2D: 29.001 ms | Control: 0.150 ms | D2H: 24.430 ms
+[V2 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=612 Inliers=606 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    5.086 ms | Trung vị:    5.086 ms | Tối thiểu:    5.086 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:   11.245 ms | Trung vị:   11.245 ms | Tối thiểu:   11.245 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    1.204 ms | Trung vị:    1.204 ms | Tối thiểu:    1.204 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    2.546 ms | Trung vị:    2.546 ms | Tối thiểu:    2.546 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    1.711 ms | Trung vị:    1.711 ms | Tối thiểu:    1.711 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    3.378 ms | Trung vị:    3.378 ms | Tối thiểu:    3.378 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   25.169 ms | Trung vị:   25.169 ms | Tối thiểu:   25.169 ms
+  Toàn quy trình End-to-End:     TB:   81.859 ms | Trung vị:   81.859 ms | Tối thiểu:   81.859 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      612 | Số inliers: 606 (99.02%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01610,    -0.02106, -2318.07275]
+    [    0.02137,     1.01604,   -57.56240]
+    [    0.00001,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /tmp/synthetic-large-v2.png (6297x2259)
+==PROF== Disconnected from process 3529
+==PROF== Report: /content/pano/evidence/reviews/v3_stage1_audit/ncu/v3t2-20261201T070719Z/synthetic-large-v2.ncu-rep

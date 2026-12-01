@@ -1,0 +1,43 @@
+$ ncu --kernel-name regex:kernel_gaussian_blur --launch-skip 0 --launch-count 2 --metrics gpu__time_duration.sum,dram__bytes_read.sum,dram__bytes_write.sum,dram__throughput.avg.pct_of_peak_sustained_elapsed,lts__t_sector_hit_rate.pct,l1tex__t_sector_hit_rate.pct,l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum,l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum,l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum,l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum,smsp__average_warp_latency_issue_stalled_lg_throttle.ratio,smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio,smsp__average_warp_latency_issue_stalled_barrier.ratio,smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio,sm__warps_active.avg.pct_of_peak_sustained_active,sm__maximum_warps_per_active_cycle_pct,launch__registers_per_thread,launch__shared_mem_per_block_static,launch__occupancy_limit_shared_mem,launch__occupancy_limit_registers --csv --page raw --log-file /content/pano/evidence/reviews/v3_stage1_audit/ncu/v3t2-20261201T070719Z/site3_custom-large-v2.raw.csv ./stitch dataset/site3_custom/left_large.jpg dataset/site3_custom/right_large.jpg /tmp/site3_custom-large-v2.png --version 2 --runs 1
+[exit 0]
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V2 | Số lần chạy: 1
+Ảnh trái:    dataset/site3_custom/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/site3_custom/right_large.jpg (3840x2160)
+Đầu ra:      /tmp/site3_custom-large-v2.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14785 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 1 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/1] S1: 3.13 | S2: 8.16 | S3: 1.17 | S4: 1.01 | S5: 1.54 | S6: 1.29 | D2H: 13.54 ms | LOW_CONFIDENCE
+[RAW_RUN] {"version":"V2","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":3.126496077,"stage2_fast_nms_topk":8.157504082,"stage3_orb_descriptor":1.169791937,"stage4_matching":1.013375998,"stage5_ransac":1.542623997,"stage6_warping_blending":1.291136026,"kernel_total":16.300928116,"h2d":15.113856316,"control":0.142653003,"d2h":13.542880058,"end_to_end":45.717311859,"residual_host_overhead":0.616993904},"transfer_bytes":{"h2d":66355200,"control":76,"d2h":62817120},"cuda_errors":0,"status":"LOW_CONFIDENCE","keypoints_a":2000,"keypoints_b":2000,"matches":15,"inliers":8,"transform_model":"translation_fallback","homography_a_to_b":[1.000000000,0.000000000,-2820.000000000,0.000000000,1.000000000,-198.000000000,0.000000000,0.000000000,1.000000000]}
+[V2 GPU Kernels S1..S6] TB: 16.301 ms | Trung vị: 16.301 ms | Min: 16.301 ms
+[V2 Transfers] H2D: 15.114 ms | Control: 0.143 ms | D2H: 13.543 ms
+[V2 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=15 Inliers=8 Status=LOW_CONFIDENCE
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    3.126 ms | Trung vị:    3.126 ms | Tối thiểu:    3.126 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    8.158 ms | Trung vị:    8.158 ms | Tối thiểu:    8.158 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    1.170 ms | Trung vị:    1.170 ms | Tối thiểu:    1.170 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    1.013 ms | Trung vị:    1.013 ms | Tối thiểu:    1.013 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    1.543 ms | Trung vị:    1.543 ms | Tối thiểu:    1.543 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    1.291 ms | Trung vị:    1.291 ms | Tối thiểu:    1.291 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   16.301 ms | Trung vị:   16.301 ms | Tối thiểu:   16.301 ms
+  Toàn quy trình End-to-End:     TB:   45.717 ms | Trung vị:   45.717 ms | Tối thiểu:   45.717 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      15 | Số inliers: 8 (53.33%)
+  Trạng thái:       LOW_CONFIDENCE
+  Cảnh báo:         Unstable homography rejected; translation fallback has low consensus
+  Ma trận Homography H_A_to_B:
+    [    1.00000,     0.00000, -2820.00000]
+    [    0.00000,     1.00000,  -198.00000]
+    [    0.00000,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /tmp/site3_custom-large-v2.png (6660x2358)

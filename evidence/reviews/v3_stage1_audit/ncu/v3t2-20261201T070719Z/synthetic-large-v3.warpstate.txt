@@ -1,0 +1,8 @@
+0 Warp Cycles Per Issued Instruction = 30.58 cycle
+0 Warp Cycles Per Executed Instruction = 30.58 cycle
+0 Avg. Active Threads Per Warp = 31.64 
+0 Avg. Not Predicated Off Threads Per Warp = 30.60 
+1 Warp Cycles Per Issued Instruction = 30.59 cycle
+1 Warp Cycles Per Executed Instruction = 30.60 cycle
+1 Avg. Active Threads Per Warp = 31.64 
+1 Avg. Not Predicated Off Threads Per Warp = 30.60 

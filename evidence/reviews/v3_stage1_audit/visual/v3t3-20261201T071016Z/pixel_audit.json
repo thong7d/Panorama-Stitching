@@ -1,0 +1,305 @@
+{
+  "session": "v3t3-20261201T071016Z",
+  "rows": [
+    {
+      "config": "challenging-large",
+      "V0_status": "SUCCESS",
+      "V0_sha": "08d0ba74d1bfb3ee",
+      "V2_status": "SUCCESS",
+      "V2_sha": "da80ccc0141b311b",
+      "V3_status": "SUCCESS",
+      "V3_sha": "da80ccc0141b311b",
+      "shape": [
+        2254,
+        6191
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 2222
+    },
+    {
+      "config": "challenging-medium",
+      "V0_status": "SUCCESS",
+      "V0_sha": "a985f7ad18df02ec",
+      "V2_status": "SUCCESS",
+      "V2_sha": "1f367ec583bbeb6b",
+      "V3_status": "SUCCESS",
+      "V3_sha": "1f367ec583bbeb6b",
+      "shape": [
+        1128,
+        3098
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 1115
+    },
+    {
+      "config": "challenging-small",
+      "V0_status": "SUCCESS",
+      "V0_sha": "4f63fb02428bacfe",
+      "V2_status": "SUCCESS",
+      "V2_sha": "9bdb2f1f57ec4508",
+      "V3_status": "SUCCESS",
+      "V3_sha": "9bdb2f1f57ec4508",
+      "shape": [
+        755,
+        2065
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 535
+    },
+    {
+      "config": "site1_indoor-large",
+      "V0_status": "SUCCESS",
+      "V0_sha": "47313ec7e6464e7c",
+      "V2_status": "SUCCESS",
+      "V2_sha": "ef757f7dfea8dde8",
+      "V3_status": "SUCCESS",
+      "V3_sha": "ef757f7dfea8dde8",
+      "shape": [
+        2280,
+        6239
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 7955
+    },
+    {
+      "config": "site1_indoor-medium",
+      "V0_status": "SUCCESS",
+      "V0_sha": "cd17f388674a1aca",
+      "V2_status": "SUCCESS",
+      "V2_sha": "0c7a98fec65bb433",
+      "V3_status": "SUCCESS",
+      "V3_sha": "0c7a98fec65bb433",
+      "shape": [
+        1138,
+        3118
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 2290
+    },
+    {
+      "config": "site1_indoor-small",
+      "V0_status": "SUCCESS",
+      "V0_sha": "b4caac280de839f7",
+      "V2_status": "SUCCESS",
+      "V2_sha": "1f8543b6f01bec66",
+      "V3_status": "SUCCESS",
+      "V3_sha": "1f8543b6f01bec66",
+      "shape": [
+        758,
+        2078
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 1274
+    },
+    {
+      "config": "site2_outdoor-large",
+      "V0_status": "SUCCESS",
+      "V0_sha": "15d9797fe04c4541",
+      "V2_status": "SUCCESS",
+      "V2_sha": "c11e5d1fea1a48a9",
+      "V3_status": "SUCCESS",
+      "V3_sha": "c11e5d1fea1a48a9",
+      "shape": [
+        2202,
+        6427
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 4372
+    },
+    {
+      "config": "site2_outdoor-medium",
+      "V0_status": "SUCCESS",
+      "V0_sha": "7d6ca85b597c8b5c",
+      "V2_status": "SUCCESS",
+      "V2_sha": "f9dfc812088a72bd",
+      "V3_status": "SUCCESS",
+      "V3_sha": "f9dfc812088a72bd",
+      "shape": [
+        1101,
+        3209
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 1327
+    },
+    {
+      "config": "site2_outdoor-small",
+      "V0_status": "SUCCESS",
+      "V0_sha": "6b3ad12f1d3c0209",
+      "V2_status": "SUCCESS",
+      "V2_sha": "3303fb46a4e50d0a",
+      "V3_status": "SUCCESS",
+      "V3_sha": "3303fb46a4e50d0a",
+      "shape": [
+        734,
+        2136
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 645
+    },
+    {
+      "config": "site3_custom-large",
+      "V0_status": "LOW_CONFIDENCE",
+      "V0_sha": "1b2c9dfd6a476aa9",
+      "V2_status": "LOW_CONFIDENCE",
+      "V2_sha": "a575f0761788b034",
+      "V3_status": "LOW_CONFIDENCE",
+      "V3_sha": "a575f0761788b034",
+      "shape": [
+        2358,
+        6660
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 888
+    },
+    {
+      "config": "site3_custom-medium",
+      "V0_status": "SUCCESS",
+      "V0_sha": "5707d7a310937ebc",
+      "V2_status": "SUCCESS",
+      "V2_sha": "7fa3213822c1e8c3",
+      "V3_status": "SUCCESS",
+      "V3_sha": "7fa3213822c1e8c3",
+      "shape": [
+        1175,
+        3326
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 408
+    },
+    {
+      "config": "site3_custom-small",
+      "V0_status": "SUCCESS",
+      "V0_sha": "1868f98d4dfc3ce5",
+      "V2_status": "SUCCESS",
+      "V2_sha": "d695f4449ab28ac7",
+      "V3_status": "SUCCESS",
+      "V3_sha": "d695f4449ab28ac7",
+      "shape": [
+        770,
+        2218
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 253
+    },
+    {
+      "config": "synthetic-large",
+      "V0_status": "SUCCESS",
+      "V0_sha": "c79a2022b340ff33",
+      "V2_status": "SUCCESS",
+      "V2_sha": "a788cb8944698fdb",
+      "V3_status": "SUCCESS",
+      "V3_sha": "a788cb8944698fdb",
+      "shape": [
+        2259,
+        6297
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 100889
+    },
+    {
+      "config": "synthetic-medium",
+      "V0_status": "SUCCESS",
+      "V0_sha": "827ac7779d315f4a",
+      "V2_status": "SUCCESS",
+      "V2_sha": "5aa76ff85a564fb3",
+      "V3_status": "SUCCESS",
+      "V3_sha": "5aa76ff85a564fb3",
+      "shape": [
+        1131,
+        3150
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 20046
+    },
+    {
+      "config": "synthetic-small",
+      "V0_status": "SUCCESS",
+      "V0_sha": "eafa48f624f0719c",
+      "V2_status": "SUCCESS",
+      "V2_sha": "297802b5f632ea47",
+      "V3_status": "SUCCESS",
+      "V3_sha": "297802b5f632ea47",
+      "shape": [
+        753,
+        2097
+      ],
+      "png_identical_vs_V2": true,
+      "max_lsb_vs_V2": 0,
+      "pixels_diff_vs_V2": 0,
+      "tile_edge_max_lsb_vs_V2": 0,
+      "png_identical_vs_V0": false,
+      "max_lsb_vs_V0": 1,
+      "pixels_diff_vs_V0": 8009
+    }
+  ]
+}

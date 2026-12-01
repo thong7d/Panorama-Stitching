@@ -1,0 +1,4 @@
+$ make clean
+[exit 0]
+rm -f stitch test_cpu test_cuda *.o *.obj
+[OK] Cleaned build artifacts.

@@ -1,0 +1,48 @@
+$ ncu --kernel-name regex:kernel_gaussian_blur --launch-skip 0 --launch-count 2 --section SpeedOfLight --section MemoryWorkloadAnalysis --section WarpStateStats --section Occupancy --section LaunchStats --section SourceCounters -o /content/pano/evidence/reviews/v3_stage1_audit/ncu/v3t2-20261201T070719Z/site3_custom-large-v3 -f ./stitch dataset/site3_custom/left_large.jpg dataset/site3_custom/right_large.jpg /tmp/site3_custom-large-v3.png --version 3 --runs 1
+[exit 0]
+==PROF== Connected to process 4147 (/content/pano/stitch)
+==PROF== Profiling "kernel_gaussian_blur_v3": 0%....50%....100% - 15 passes
+==PROF== Profiling "kernel_gaussian_blur_v3": 0%....50%....100% - 15 passes
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V3 | Số lần chạy: 1
+Ảnh trái:    dataset/site3_custom/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/site3_custom/right_large.jpg (3840x2160)
+Đầu ra:      /tmp/site3_custom-large-v3.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14785 MB
+[V3 CUDA] Warm-up run...
+[V3 CUDA] Bắt đầu 1 benchmark run(s) (Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1))...
+[V3 Run 1/1] S1: 2.85 | S2: 7.08 | S3: 1.07 | S4: 0.87 | S5: 1.40 | S6: 1.16 | D2H: 13.35 ms | LOW_CONFIDENCE
+[RAW_RUN] {"version":"V3","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":2.850591898,"stage2_fast_nms_topk":7.077599525,"stage3_orb_descriptor":1.068287969,"stage4_matching":0.873567998,"stage5_ransac":1.398784041,"stage6_warping_blending":1.156064034,"kernel_total":14.424894333,"h2d":15.080927849,"control":0.144216999,"d2h":13.351008415,"end_to_end":43.377574921,"residual_host_overhead":0.376527786},"transfer_bytes":{"h2d":66355200,"control":76,"d2h":62817120},"cuda_errors":0,"status":"LOW_CONFIDENCE","keypoints_a":2000,"keypoints_b":2000,"matches":15,"inliers":8,"transform_model":"translation_fallback","homography_a_to_b":[1.000000000,0.000000000,-2820.000000000,0.000000000,1.000000000,-198.000000000,0.000000000,0.000000000,1.000000000]}
+[V3 GPU Kernels S1..S6] TB: 14.425 ms | Trung vị: 14.425 ms | Min: 14.425 ms
+[V3 Transfers] H2D: 15.081 ms | Control: 0.144 ms | D2H: 13.351 ms
+[V3 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=15 Inliers=8 Status=LOW_CONFIDENCE
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    2.851 ms | Trung vị:    2.851 ms | Tối thiểu:    2.851 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    7.078 ms | Trung vị:    7.078 ms | Tối thiểu:    7.078 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    1.068 ms | Trung vị:    1.068 ms | Tối thiểu:    1.068 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    0.874 ms | Trung vị:    0.874 ms | Tối thiểu:    0.874 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    1.399 ms | Trung vị:    1.399 ms | Tối thiểu:    1.399 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    1.156 ms | Trung vị:    1.156 ms | Tối thiểu:    1.156 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   14.425 ms | Trung vị:   14.425 ms | Tối thiểu:   14.425 ms
+  Toàn quy trình End-to-End:     TB:   43.378 ms | Trung vị:   43.378 ms | Tối thiểu:   43.378 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      15 | Số inliers: 8 (53.33%)
+  Trạng thái:       LOW_CONFIDENCE
+  Cảnh báo:         Unstable homography rejected; translation fallback has low consensus
+  Ma trận Homography H_A_to_B:
+    [    1.00000,     0.00000, -2820.00000]
+    [    0.00000,     1.00000,  -198.00000]
+    [    0.00000,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /tmp/site3_custom-large-v3.png (6660x2358)
+==PROF== Disconnected from process 4147
+==PROF== Report: /content/pano/evidence/reviews/v3_stage1_audit/ncu/v3t2-20261201T070719Z/site3_custom-large-v3.ncu-rep
