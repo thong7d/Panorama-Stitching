@@ -12,10 +12,11 @@ import numpy as np
 from unittest.mock import patch
 from types import SimpleNamespace
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import validate_cpu_gpu as validator
 from scripts import benchmark_final as benchmark
-from tests.test_scripts import _valid_metrics, _write_rgba
+from test_scripts import _valid_metrics, _write_rgba
 
 
 class ReviewTests(unittest.TestCase):
@@ -105,6 +106,38 @@ class ReviewTests(unittest.TestCase):
         record = self._run_config_with_stdout('[V1 Run 1/2] S1: 1 | SUCCESS\n[V1 Run 2/2] S1: 1 | SUCCESS')
         self.assertEqual(record['verdict'], 'FAIL')
         self.assertTrue(any('version/runs_declared' in x for x in record['checks']))
+
+    def _structured_run(self, index=1):
+        return {'version':'V2', 'run_index':index, 'runs':2, 'warmup':False,
+                'timing_ms':{key:1.0 for key in benchmark.TIMING_KEYS if key!='setup'},
+                'status':'SUCCESS', 'keypoints_a':100, 'keypoints_b':100,
+                'matches':50, 'inliers':40, 'transform_model':'homography',
+                'homography_a_to_b':[1,0,0,0,1,0,0,0,1],
+                'transfer_bytes':{'h2d':100,'control':20,'d2h':100}, 'cuda_errors':0}
+
+    def test_structured_runs_preferred_without_double_counting(self):
+        stdout='[V2 Run 1/2] S1: 1 | SUCCESS\n'
+        stdout+='\n'.join('[RAW_RUN] '+json.dumps(self._structured_run(i)) for i in (1,2))
+        parsed=benchmark.parse_run_lines(stdout)
+        self.assertEqual(len(parsed),2)
+        self.assertEqual(parsed[0]['diagnostics']['inliers'],40)
+        self.assertEqual(parsed[0]['transfer_bytes']['control'],20)
+        self.assertEqual(parsed[0]['fields_ms']['end_to_end'],1)
+
+    def test_malformed_structured_run_is_fail_not_crash(self):
+        for payload in ('{bad json', json.dumps({'version':'V2'})):
+            rec=self._run_config_with_stdout('[RAW_RUN] '+payload)
+            self.assertEqual(rec['verdict'],'FAIL')
+            self.assertTrue(any('Malformed structured' in x for x in rec['checks']))
+
+    def test_missing_timing_nan_and_warmup_rejected(self):
+        for mutation in ('missing','nan','warmup'):
+            raw=self._structured_run()
+            if mutation=='missing': del raw['timing_ms']['end_to_end']
+            elif mutation=='nan': raw['timing_ms']['end_to_end']=float('nan')
+            else: raw['warmup']=True
+            with self.assertRaises(ValueError):
+                benchmark.parse_run_lines('[RAW_RUN] '+json.dumps(raw))
 
 
 if __name__ == '__main__':

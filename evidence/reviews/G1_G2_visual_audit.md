@@ -178,7 +178,7 @@ Phân tích nguyên nhân (chỉ phân tích, không sửa thuật toán):
 
 ## 6. Đề xuất (chưa thực hiện — cần quyết định nhóm)
 
-1. **Sửa `project_plan.md` Mục 25.8.2 (owner: Thông):** thay "14 cấu hình `SUCCESS` (`homography`)" bằng "14 `SUCCESS`, trong đó 3 `homography` (`synthetic`) + 11 `translation_fallback`; `site3_custom/large` `LOW_CONFIDENCE`". Riêng phần `status`/`transform_model` của V0 thì Tiến đã tự chạy và xác nhận; các số `SSIM/IoU/grid RMSE` so V1/V2 với V0 thì chưa kiểm lại (§9).
+1. **Đã kiểm chứng trong `project_plan.md` Mục 25.8.2 (sau merge `dbb60df`):** dòng tương ứng đã sửa đúng thành *"14 cấu hình `SUCCESS`: 3 synthetic dùng homography, 11 ảnh thật dùng `translation_fallback`; riêng `site3_custom/large` là `LOW_CONFIDENCE` + `translation_fallback` với `inliers = 8/15`"*. Không cần sửa thêm vào code/kernel; ghi nhận trong §8 bên dưới.
 2. **Baseline Stage 5 (V0 + mọi version, theo quy tắc thay baseline):** cân nhắc nới bộ lọc hình học. Ví dụ đo `area_scale` trên vùng chồng lấn thay vì 4 góc ảnh, hoặc nới `area_scale`/`span` cho homography có inlier cao. Phải chạy lại toàn bộ ma trận và cập nhật GT. Nếu nhóm không đổi baseline (khuyến nghị nếu sát hạn), báo cáo Final **phải** ghi rõ "11/12 ảnh thật dùng fallback tịnh tiến, vùng nối lệch 11–53 px" trong phần giới hạn và gallery. Không được trình bày các panorama này như ghép hoàn hảo.
 3. **Ngữ nghĩa status:** `SUCCESS` + `translation_fallback` đang che lỗi thị giác. Đề nghị báo cáo luôn kèm `transform_model` cạnh `status` (đã có trong JSON và `aggregate.csv`).
 4. **Manifest:** khi nhóm chốt, thêm mục `failure_01` trỏ tới `site3_custom/large` với lý do ở §4 (Tiến cập nhật, trong phạm vi file của Tiến).
@@ -198,8 +198,8 @@ Phân tích nguyên nhân (chỉ phân tích, không sửa thuật toán):
 
 | Vai trò | Người | Kết luận | Ngày |
 |---|---|---|---|
-| Author V2-T2 | Nguyễn Lê Tấn Tiến (23120369) | PASS (§0) — ⟨ký khi hoàn thành project⟩ | |
-| Reviewer | Phạm Minh Thông (23120364) | ⟨chưa ký — Thông tự ghi tại `evidence/reviews/G2.md` §3⟩ | |
+| Author V2-T2 | Nguyễn Lê Tấn Tiến (23120369) | **PASS** (§0 & tái kiểm trên PNG lossless `g2closure-20261130T163621Z`: `15/15` `V1/V2 vs V0`, grid RMSE `0.000000 px`, `SSIM >= 0.999959`, `IoU = 1.0`) | 2026-11-30 |
+| Reviewer | Phạm Minh Thông (23120364) | **PASS** — Xác nhận nội dung visual audit & `translation_fallback` trong `project_plan.md` Mục `25.8.2` (xem `evidence/reviews/G2.md` §3) | 2026-11-30 |
 
 ---
 

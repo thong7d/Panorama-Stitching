@@ -1,0 +1,49 @@
+$ compute-sanitizer --tool synccheck --error-exitcode 99 ./stitch dataset/synthetic/left_small.jpg dataset/synthetic/right_small.jpg /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png --version 2 --runs 1
+# exit=0
+--- stdout ---
+========= COMPUTE-SANITIZER
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V2 | Số lần chạy: 1
+Ảnh trái:    dataset/synthetic/left_small.jpg (1280x720)
+Ảnh phải:    dataset/synthetic/right_small.jpg (1280x720)
+Đầu ra:      /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14767 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 1 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/1] S1: 6.80 | S2: 10.07 | S3: 0.45 | S4: 0.24 | S5: 2.45 | S6: 4.10 | D2H: 1.66 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":6.795328140,"stage2_fast_nms_topk":10.073280334,"stage3_orb_descriptor":0.451647997,"stage4_matching":0.239135996,"stage5_ransac":2.453408003,"stage6_warping_blending":4.102240086,"kernel_total":24.115039825,"h2d":1.751551986,"control":0.484628975,"d2h":1.658303976,"end_to_end":28.240205765,"residual_host_overhead":0.230680943},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V2 GPU Kernels S1..S6] TB: 24.115 ms | Trung vị: 24.115 ms | Min: 24.115 ms
+[V2 Transfers] H2D: 1.752 ms | Control: 0.485 ms | D2H: 1.658 ms
+[V2 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    6.795 ms | Trung vị:    6.795 ms | Tối thiểu:    6.795 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:   10.073 ms | Trung vị:   10.073 ms | Tối thiểu:   10.073 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    0.452 ms | Trung vị:    0.452 ms | Tối thiểu:    0.452 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    0.239 ms | Trung vị:    0.239 ms | Tối thiểu:    0.239 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    2.453 ms | Trung vị:    2.453 ms | Tối thiểu:    2.453 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    4.102 ms | Trung vị:    4.102 ms | Tối thiểu:    4.102 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   24.115 ms | Trung vị:   24.115 ms | Tối thiểu:   24.115 ms
+  Toàn quy trình End-to-End:     TB:   28.240 ms | Trung vị:   28.240 ms | Tối thiểu:   28.240 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 852 | Điểm đặc trưng B: 917
+  Số cặp khớp:      259 | Số inliers: 253 (97.68%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01056,    -0.02153,  -767.96924]
+    [    0.01975,     1.00884,   -16.02580]
+    [    0.00002,     0.00001,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png (2097x753)
+========= ERROR SUMMARY: 0 errors
+
+--- stderr ---
+

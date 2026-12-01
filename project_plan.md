@@ -488,8 +488,8 @@ Xếp hạng theo tỷ trọng stage trung bình Medium/Large; tie-break: Matchi
 ```text
 V0: sequential reference (Single-thread C++)
 V1: basic CUDA (All 6 stages on GPU, preallocated CudaWorkspace), parent V0
-V2: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5), parent V1  [ĐÃ KHÓA TỪ PROFILE V1 T4 — XEM MỤC 25]
-V3: <optimization selected from V2 profile>, parent V2  [CHỈ KHÓA SAU KHI ĐO PROFILE V2]
+V2: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5), parent V1  [ĐÃ KHÓA & ĐÓNG GATE G2 (2026-11-30) — XEM MỤC 25 & evidence/reviews/G2.md]
+V3: Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1 — Candidate B / Mục 9 D3), parent V2  [ĐÃ KHÓA TẠI GATE G2 (2026-11-30) — OWNER: THÔNG]
 V4+: optional, parent previous (ngoài phạm vi bắt buộc)
 ```
 
@@ -1923,9 +1923,9 @@ Thực hiện Task V2-B0, chuẩn bị kịch bản V2-P2 và khung V2-R2 của 
 - [x] Bảng mẫu `2000×4` của V2 khớp 100% V0/V1; repeated runs của V2 cho cùng counts và cùng ma trận `H` tất định (`Test 10.1–10.3`).
 - [x] `compute-sanitizer` (`memcheck --leak-check full`, `racecheck`, `synccheck`) sạch `0 errors / 0 leaks / 0 hazards` trên V2 (`test_cuda` + `stitch` Small & 4K — 7/7 checks PASS).
 - [x] Ma trận 45 cấu hình `V0, V1, V2` (`5 pairs × 3 sizes × 5 timed runs`, không bật profiler) và `nsys` V2 Medium/Large đã chạy tại `notebooks/v2_check.ipynb`, lưu `raw_runs.jsonl` và đạt `SSIM >= 0.99996`, `IoU = 1.00000`, `grid_rmse_vs_v0 = 0.00000 px`.
-- [ ] **Tiến (`V2-T1..T3`):** Hoàn thành suite cô lập Stage 2 (`tests/test_stage2_cuda.cuh`), biên bản kiểm định ảnh `evidence/reviews/G1_G2_visual_audit.md` và ghi chú phân tích bộ nhớ S2 4K.
-- [ ] **Tuấn (`V2-B0`, `V2-R2`):** Đưa logic kiểm định/benchmark thành script chính thức trong repo (`scripts/validate_metrics.py`, `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, `tests/test_scripts.py`, `version_manifest.json`), chạy đối chiếu khớp mốc Mục `25.8`, hoàn tất `evidence/optimizations/v2_five_part_note.md`.
-- [ ] **Chốt Gate G2:** Chữ ký review chéo của cả 3 thành viên tại `evidence/reviews/G2.md` và khóa ứng viên số 1 cho **V3 (`parent: V2`)**.
+- [x] **Tiến (`V2-T1..T3`):** Hoàn thành suite cô lập Stage 2 (`tests/test_stage2_cuda.cuh`, Test 11.1–11.6), biên bản kiểm định ảnh `evidence/reviews/G1_G2_visual_audit.md` và ghi chú phân tích bộ nhớ S2 4K `evidence/reviews/V2_T3_stage2_memory_note.md` (`ncu` 30/11/2026). (Riêng `dataset/provided/` giữ `external_blocker` chờ kiểm tra LMS).
+- [x] **Tuấn (`V2-B0`, `V2-R2`):** Đưa logic kiểm định/benchmark thành script chính thức (`scripts/validate_metrics.py`, `scripts/validate_cpu_gpu.py`, `scripts/benchmark_final.py`, `tests/test_scripts.py`, `tests/test_v2_review.py`, `version_manifest.json`), chạy đối chiếu T4 sạch (`g2closure-20261130T163621Z` + `-small-cv10`) với `255/255` `[RAW_RUN]`, `15/15` `V1/V2 vs V0` PASS trên PNG lossless, `challenging/small` 10-run `CV_K <= 0.37%` (GPU), và hoàn tất `evidence/optimizations/v2_five_part_note.md`.
+- [x] **Chốt Gate G2:** Đủ chữ ký review chéo của cả 3 thành viên tại `evidence/reviews/G2.md` (Thông, Tiến, Tuấn ngày `2026-11-30`), `notebooks/Group19_V2_G2_Closure.ipynb` (`closure.json` `PASS`), và khóa **V3 (`parent: V2`)** là **Candidate B (`Mục 9 D3`: Stage 1 Gaussian 5×5 Shared-Memory Tiling 20×20, owner: Thông)** tại Mục `9 D1` & `version_manifest.json`.
 
 ---
 
@@ -1978,3 +1978,111 @@ Mục này là **hợp đồng nghiệm thu chuẩn** sau khi Thông push mã ng
   2. Chạy chính các script vừa viết trên Colab Tesla T4 (`45` cấu hình `--runs 5`, tách riêng với `compute-sanitizer` và `nsys`), kiểm chứng **100%** kết quả `validate_cpu_gpu.py` và `validate_metrics.py` khớp số liệu mục `25.8.2` (`SSIM`, `IoU`, `grid_rmse_vs_v0`, `status`, `synthetic GT`).
   3. Viết `evidence/optimizations/v2_five_part_note.md` (`V2-R2`) từ số liệu chạy thật của `benchmark_final.py` + `nsys`.
 - **Bước 4 — Điều kiện bàn giao:** Push nhánh riêng lên GitHub kèm log/JSON/evidence đường dẫn rõ ràng và thông báo cho Thông review merge. Chỉ khi cả `V2-T1..T3`, `V2-B0/P2/R2` khớp chuẩn `25.8` và có đủ 3 chữ ký tại `evidence/reviews/G2.md` mới chuyển sang triển khai **V3**.
+
+---
+
+## 26. Kế hoạch thực hiện V3 (`Candidate B / Mục 9 D3`) và Phân công song song 3 thành viên
+
+### 26.1 Căn cứ đầu vào sau khi đóng Gate G2 (`2026-11-30`)
+
+Gate G2 đã đóng (`PASS`) với đầy đủ chữ ký chéo tại `evidence/reviews/G2.md` và bằng chứng Colab Tesla T4 tại `notebooks/Group19_V2_G2_Closure.ipynb` (`g2closure-20261130T163621Z`, `g2closure-20261130T163621Z-small-cv10`). Các con số chốt từ V2 làm mốc đầu vào cho V3:
+
+1. **Hiệu năng V2 (trung bình 5 case trên Tesla T4):**
+   - `small`: E2E `6.486 ms` (`33.89×` vs V0, `1.23×` vs V1), Kernel `3.014 ms` (`1.52×`), Stage 1 `0.259 ms` (`8.6%`).
+   - `medium`: E2E `10.800 ms` (`42.85×` vs V0, `1.19×` vs V1), Kernel `3.577 ms` (`1.59×`), Stage 1 `0.521 ms` (`14.6%`).
+   - `large` (4K): E2E `35.917 ms` (`34.90×` vs V0, `1.06×` vs V1), Kernel `8.044 ms` (`1.18×`), Stage 1 `2.309 ms` (`28.7%`).
+2. **Lý do khóa ứng viên duy nhất cho V3 (`parent_version = "V2"`):**
+   - **Stage 1 (`preprocess`) đứng `#1` trên cả hai thước đo:** chiếm **`24.35%`** trung bình `Medium + Large` GPU kernel time (vượt S2 `24.00%` và S5 `20.28%`) và **`28.7%`** ở 4K (`nsys` `13_nsys_v2_kern_sum.log`: `kernel_gaussian_blur` đứng `#1` toàn pipeline `22.0%` + `kernel_rgb_to_gray` `8.2%` = `30.2%`).
+   - **Xác nhận phần cứng từ `ncu` (`evidence/reviews/V2_T3_stage2_memory_note.md`):** `kernel_gaussian_blur` bị **LSU / memory-load bound** (`49 GB/s` = `15%` peak DRAM, `LG Throttle = 15.7` cycles/inst, `5.59 sectors/request`, mỗi pixel đọc lặp `25` lần = `100 B` từ global memory). Trong khi đó `kernel_fast_response` (S2) là ALU-bound (`67.6%` ALU) và phần còn lại của S5 (`kernel_ransac_generate_samples_v2`) bị khóa bởi hợp đồng sinh mẫu LCG tuần tự 1-thread `seed = 42`.
+3. **Ứng viên V3 đã khóa:** **Candidate B (`Mục 9 D3`) — `Stage 1 Gaussian 5×5 Shared-Memory Tiling (tile 20×20)`**, `parent_version = "V2"`, **owner kỹ thuật: Phạm Minh Thông (`23120364`)**.
+
+---
+
+### 26.2 Hợp đồng kỹ thuật và bất biến của V3
+
+1. **Đúng một ý tưởng tối ưu duy nhất (Mục 9 D3):**
+   - Áp dụng trên `kernel_gaussian_blur_v3` trong `src/cuda_stage1_preprocess.cu`: block `16×16` xử lý tile nội tâm `16×16`, halo `2` mỗi phía → shared memory `20×20` `float` (`1.6 KB/block`).
+   - Nạp hợp tác (`cooperative load`) có **boundary clamp** khớp 100% logic biên của V0/V1/V2, đúng **1** `__syncthreads()` trước vòng tích chập 5×5.
+   - Giữ nguyên hằng số trọng số Gaussian 5×5 và thứ tự vòng lặp `ky, kx` để bảo toàn tính tất định và độ chính xác số học.
+   - **Cấm gộp tối ưu thứ hai trong V3:** không đồng thời tách separable 1D, không gộp fusion `rgb_to_gray + gaussian_blur`, không sửa kernel Stage 2/3/4/5/6, không thêm CUDA streams hoặc pinned memory.
+2. **Kế thừa tuyến tính & bảo toàn V0/V1/V2:**
+   - `--version 3` chạy **Stage 1 V3** kết hợp **Stage 5 V2** (Stage 2/3/4/6 dùng chung qua `CudaPipelineConfig` trong `src/cuda_pipeline.cu`, không copy pipeline).
+   - Không sửa `kernel_gaussian_blur` của V1/V2 để `./stitch --version 0/1/2` luôn tái lập đúng kết quả cũ từ cùng một binary `./stitch`.
+   - `export_metrics_json` xuất đúng `version = "V3"`, `parent_version = "V2"`, nhãn `optimization` trùng khớp 100% với `version_manifest.json`.
+3. **Tiêu chí correctness & ổn định bắt buộc cho V3:**
+   - `V3 vs V0` và `V3 vs V2`: cùng `status`, cùng `transform_model`, `grid_rmse_vs_v0 <= 1.0 px`, `grid_rmse_vs_parent <= 1.0 px` (kỳ vọng `0.000000 px`), `SSIM >= 0.98`, `coverage_iou >= 0.99`, `synthetic` GT RMSE `<= 0.1%` đường chéo; repeated runs bit-exact.
+   - `0` compiler warning (`make cpu`, `make cuda`, `make test_cuda`); `0 [SKIP]` ở `./test_cuda`; `7/7 compute-sanitizer` (`0 errors / 0 leaks / 0 hazards`).
+   - Toàn bộ cấu hình GPU có `CV <= 10%` (nếu vượt, đo lại `10` runs cho cả nhóm `V0..V3` ở cấu hình đó trong cùng phiên T4).
+
+---
+
+### 26.3 Bảng phân công song song V3 cho 3 thành viên (không phụ thuộc chéo giữa Tuấn và Tiến)
+
+Nguyên tắc chia việc: **Thông làm xong Chặng 1 và push lên `main`** → sau đó **Tuấn** và **Tiến** cùng kéo `main` về làm **hoàn toàn độc lập**, **không ai phải đợi ai** và **không sửa trùng file** → cuối cùng **Thông** kéo cả 2 nhánh về merge, kiểm tra chốt và đóng **Gate G3**.
+
+| Thành viên | Vai trò trong V3 | Mã Task | Công việc cụ thể | Phạm vi File được phép sửa | Reviewer nghiệm thu |
+|---|---|---|---|---|---|
+| **Phạm Minh Thông** (`23120364`) | Trưởng nhóm, **Owner V3 Kernel (Stage 1)**, khóa mốc `main` & chốt Gate G3 | `V3-K1`, `V3-G3` | **1. (`V3-K1` — làm trước trên `main`):**<br>- Triển khai `kernel_gaussian_blur_v3` (tile `16×16` + halo `2` = shared `20×20` `float`, cooperative load + boundary clamp) và `stage1_preprocess_v3_gpu(...)` trong `src/cuda_stage1_preprocess.cu`, khai báo tại `src/cuda_pipeline.cuh`.<br>- Mở rộng `CudaPipelineConfig` trong `src/cuda_pipeline.cu` hỗ trợ `V3` (`Stage 1 V3 + Stage 5 V2`, `parent = V2`), nối `--version 3` trong `src/versions.h` và `src/main.cu`.<br>- Viết `Test Suite 12` (V3 vs V0/V1/V2 + repeated-run determinism) trong `tests/test_cuda.cu`.<br>- Cập nhật `version_manifest.json` (`V3.optimization`, `status = "implemented_pending_G3"`) và đồng bộ kỳ vọng số cell/version tại `tests/test_scripts.py` (Test 12) để toàn bộ unit/integration tests PASS ngay trên `main`.<br>- Chạy nghiệm thu nền tảng trên Colab T4 (`notebooks/v3_check.ipynb`: build `0` warning, `make test`, `test_scripts.py`, `test_v2_review.py`, `./test_cuda` `Test 1..12` `0 [SKIP]`, `7/7 compute-sanitizer` V3, đo đối chiếu nhanh Stage 1 V3 vs V2), điền mốc chuẩn vào Mục `26.6`, rồi **push `main`**.<br>**2. (`V3-G3` — làm cuối sau khi Tuấn & Tiến push):**<br>- Kéo và merge `feat/tuan-v3-bench` và `feat/tien-v3-verify` vào `main`.<br>- Chạy kiểm tra xác nhận sau hợp nhất (nếu có chỉnh sửa tích hợp nhỏ), tổng hợp chữ ký 3 người vào `evidence/reviews/G3.md`, đổi `V3.status = "locked"` trong `version_manifest.json` và đánh dấu hoàn tất Mục `26.5`. | **Chặng 1:** `src/cuda_stage1_preprocess.cu`, `src/cuda_pipeline.cuh`, `src/cuda_pipeline.cu`, `src/versions.h`, `src/main.cu`, `tests/test_cuda.cu`, `version_manifest.json`, `tests/test_scripts.py` (chỉ cập nhật Test 12 cho `V0..V3`), `notebooks/v3_check.ipynb`, `project_plan.md` (Mục `26.6`).<br>**Chặng 3:** `evidence/reviews/G3.md`, `version_manifest.json`, `project_plan.md`. | **Tiến** (correctness, biên halo/clamp, `ncu` S1)<br>**Tuấn** (timing, sanitizer, schema, speedup) |
+| **Đào Quốc Tuấn** (`23120392`) | **Owner Benchmark sạch `V0..V3`**, Profiling `nsys`/Sanitizer, Báo cáo 5 phần V3 & khung Final Notebook | `V3-P3`, `V3-R3` | **Làm ngay sau khi Thông push `main` — KHÔNG cần đợi Tiến:**<br>**1. (`V3-P3`):** Chạy trên **1 phiên Colab Tesla T4**:<br>- Ma trận benchmark sạch không profiler `60` cấu hình (`V0, V1, V2, V3 × 5 cases × 3 sizes × 5 timed runs`) bằng `scripts/benchmark_final.py --versions 0 1 2 3 --runs 5` → xuất đủ `300` dòng `raw_runs.jsonl`, `aggregate.json`, `aggregate.csv`, `summary.md`, `correctness/V{1,2,3}_vs_V0.json` vào `evidence/optimizations/<session_v3>/`. Nếu bất kỳ cấu hình GPU nào `CV > 10%`, đo lại `10` runs cho đủ `V0..V3` của cấu hình đó trong cùng phiên T4 (`<session_v3>-cv10`).<br>- Tách riêng: `7/7 compute-sanitizer` trên V3 (`./test_cuda` + `./stitch --version 3` small & 4K) và `nsys profile` trên `V2` & `V3` (`synthetic/medium` và `synthetic/large`) → lưu log/CSV tại `evidence/profiles/<session_v3>/`.<br>**2. (`V3-R3`):**<br>- Viết báo cáo 5 phần V3 tại `evidence/optimizations/v3_five_part_note.md` (đủ 5 phần theo Mục 9: Bottleneck V2 → Idea D3 → Implementation → Result cả E2E & Kernel/S1 `vs V0` & `vs V2` → Analysis kỳ vọng vs thực tế, giải thích PCIe/Amdahl ở 4K và trade-off).<br>- Cập nhật `scripts/build_final_notebook.py` (nếu cần hỗ trợ bảng/biểu đồ 4 phiên bản `V0..V3`) và tái sinh khung `notebooks/Group19_Final.ipynb` (không ghi đè `Group19_Midterm.ipynb`).<br>- Ghi phần review & ký tên của Tuấn cho V3 vào `evidence/reviews/G3_tuan.md`. | `scripts/benchmark_final.py`, `scripts/validate_cpu_gpu.py`, `scripts/validate_metrics.py`, `scripts/build_final_notebook.py`, `notebooks/Group19_Final.ipynb`, `evidence/optimizations/v3_five_part_note.md`, `evidence/optimizations/<session_v3>*`, `evidence/profiles/<session_v3>/`, `evidence/reviews/G3_tuan.md`.<br>*(Không sửa `src/`, `tests/test_cuda.cu`, `tests/test_stage1_cuda.cuh`, `dataset/`).* | **Thông** (biên đo, công thức speedup, tính nhất quán `v3_five_part_note.md`) |
+| **Nguyễn Lê Tấn Tiến** (`23120369`) | **Owner Verification Stage 1 V3**, Profiling `ncu` phần cứng, Visual Audit V3 & Dataset/LMS | `V3-T1`, `V3-T2`, `V3-T3` | **Làm ngay sau khi Thông push `main` — KHÔNG cần đợi Tuấn:**<br>**1. (`V3-T1`):** Viết bộ unit test cô lập Stage 1 V3 (`tests/test_stage1_cuda.cuh` + gọi từ `tests/test_cuda.cu`, chỉ thêm ~6 dòng không sửa test cũ): ảnh phẳng `0/128/255`, xung đơn 5×5 tại tâm và 4 góc/biên (kiểm chứng halo `2` + boundary clamp), kích thước lẻ không chia hết `16` (`15×15`, `17×17`, `333×217`), ảnh thật `720p`/`4K` đối chiếu 1:1 với V1 và V0 CPU, repeated-run bit-exact; chạy trên T4 (`./test_cuda` + `compute-sanitizer` memcheck/racecheck/synccheck) và lưu `notebooks/v3_t1_stage1_check.ipynb`.<br>**2. (`V3-T2`):** Chạy `ncu` trên T4 so sánh trực tiếp `kernel_gaussian_blur` (V2) với `kernel_gaussian_blur_v3` (V3) ở 4K: định lượng `DRAM throughput`, `Global Load Sectors/Request`, `Shared Bank Conflicts`, `LG Throttle` / stall, `Achieved Occupancy`, thời gian blur/ảnh → viết `evidence/reviews/V3_T2_stage1_ncu_note.md` + lưu log vào `evidence/reviews/v3_stage1_audit/ncu/`.<br>**3. (`V3-T3`):** Chạy kiểm định trực quan + `validate_cpu_gpu.py` độc lập cho `V3 vs V0` và `V3 vs V2` trên 15 cấu hình (xác nhận không sinh lỗi viền halo 2 hay seam artifact mới) → viết `evidence/reviews/G3_visual_audit.md`; đăng ký `failure_01 = site3_custom/large` và cập nhật ngày kiểm tra thực tế LMS cho `dataset/provided/` trong `dataset/manifest.json`; ghi phần review & ký tên của Tiến cho V3 vào `evidence/reviews/G3_tien.md`. | `tests/test_stage1_cuda.cuh`, `tests/test_cuda.cu` (chỉ thêm `#include` & lời gọi suite S1 V3), `dataset/manifest.json`, `notebooks/v3_t1_stage1_check.ipynb`, `evidence/reviews/V3_T2_stage1_ncu_note.md`, `evidence/reviews/G3_visual_audit.md`, `evidence/reviews/G3_tien.md`, `evidence/reviews/v3_stage1_audit/*`.<br>*(Không sửa `src/`, `scripts/`, `version_manifest.json`, `evidence/optimizations/*`).* | **Thông** (biên test halo/clamp S1, đối chiếu `ncu` & visual audit) |
+
+---
+
+### 26.4 Trình tự phối hợp Git (3 chặng, tách nhánh không xung đột)
+
+```text
+Chặng 1 (Thông trên main)
+  V3-K1 (kernel_gaussian_blur_v3 + --version 3 + Test 12 + manifest + v3_check.ipynb)
+        │
+        ├──► push main (khóa mốc chuẩn Mục 26.6)
+        │
+        ├──────────────────────────────┐
+        ▼                              ▼
+Chặng 2A (Tuấn: feat/tuan-v3-bench)   Chặng 2B (Tiến: feat/tien-v3-verify)
+  - V3-P3: 60-config T4 + nsys + san    - V3-T1: tests/test_stage1_cuda.cuh
+  - V3-R3: v3_five_part_note.md         - V3-T2: ncu V2 vs V3 Stage 1 (4K)
+  - Group19_Final.ipynb + G3_tuan.md    - V3-T3: G3_visual_audit + manifest + G3_tien.md
+  (không đợi Tiến)                      (không đợi Tuấn)
+        │                              │
+        └──────────────┬───────────────┘
+                       ▼
+Chặng 3 (Thông trên main)
+  - Merge feat/tien-v3-verify + feat/tuan-v3-bench (0 xung đột file)
+  - Tổng hợp evidence/reviews/G3.md (đủ 3 chữ ký: Thông, Tiến, Tuấn)
+  - Khóa V3.status = "locked" trong version_manifest.json -> ĐÓNG GATE G3
+```
+
+**Quy ước tránh xung đột bắt buộc:**
+- Tuấn và Tiến **đều tạo nhánh mới từ cùng commit `main` của Thông sau Chặng 1** (`git checkout main && git pull --ff-only && git checkout -b feat/...`).
+- Tuấn chỉ ghi review vào `evidence/reviews/G3_tuan.md`; Tiến chỉ ghi review vào `evidence/reviews/G3_tien.md`. Thông là người duy nhất hợp nhất hai file đó cùng phần review của Thông vào `evidence/reviews/G3.md` ở Chặng 3.
+- Cả Tuấn và Tiến **không sửa** bất kỳ file nào trong `src/` ở Chặng 2. Nếu phát hiện lỗi trong `src/` khi test hoặc profile, báo ngay trong `G3_tuan.md` / `G3_tien.md` để Thông sửa tập trung ở Chặng 3 và chạy lại kiểm chứng tương ứng.
+
+---
+
+### 26.5 Checklist chốt Gate G3 (đóng hoàn toàn V3 trước Phase E Final)
+
+- [x] **Chặng 1 — Thông (`V3-K1` trên `main`):** `kernel_gaussian_blur_v3` (tile `16×16`, halo `2`, shared `20×20` `float`) + `--version 3` (`parent = V2`) biên dịch `0` warning; `make test`, `tests/test_scripts.py` (`12/12` gồm `--version 4` exit `2` và `Test 12` `['V0', 'V1', 'V2', 'V3']`), `tests/test_v2_review.py` (`13/13`), `./test_cuda` (`Test 1..12`, `0 [SKIP]`), `7/7 compute-sanitizer` PASS trên Tesla T4 (`notebooks/v3_check.ipynb`); đã cập nhật mốc chuẩn Mục `26.6` (chờ người dùng commit/push `main` để Tuấn và Tiến kéo về).
+- [ ] **Chặng 2A — Tuấn (`V3-P3`, `V3-R3` trên `feat/tuan-v3-bench`):** Hoàn tất ma trận sạch `60` cấu hình (`V0..V3`, `300` `[RAW_RUN]`), `15/15` correctness `V3 vs V0` & `V3 vs V2` PASS trên PNG lossless, `0` cấu hình GPU `CV > 10%` (hoặc đã đo lại `10` runs cùng nhóm), `7/7` sanitizer + `nsys` V2/V3 4K, hoàn tất `evidence/optimizations/v3_five_part_note.md`, khung `notebooks/Group19_Final.ipynb` và `evidence/reviews/G3_tuan.md`.
+- [ ] **Chặng 2B — Tiến (`V3-T1..T3` trên `feat/tien-v3-verify`):** Hoàn tất suite cô lập Stage 1 V3 (`tests/test_stage1_cuda.cuh`, `notebooks/v3_t1_stage1_check.ipynb`), báo cáo `ncu` V2 vs V3 (`evidence/reviews/V3_T2_stage1_ncu_note.md`), kiểm định trực quan (`evidence/reviews/G3_visual_audit.md`), cập nhật `dataset/manifest.json` (`failure_01` + kết quả kiểm tra LMS `provided`) và `evidence/reviews/G3_tien.md`.
+- [ ] **Chặng 3 — Thông (`V3-G3` trên `main`):** Merge sạch cả 2 nhánh vào `main`, xác nhận build/test sạch sau hợp nhất, tổng hợp đủ 3 chữ ký vào `evidence/reviews/G3.md` và khóa `V3.status = "locked"` trong `version_manifest.json`.
+
+---
+
+### 26.6 Mốc chuẩn V3 của Thông trên Tesla T4 (đã nghiệm thu `2026-12-01`)
+
+- **Phiên nghiệm thu:** `v3check-20261201T004935Z` (`notebooks/v3_check.ipynb`) trên **Tesla T4** (`Driver 580.82.07`, `CUDA 13.0`).
+- **Hash mã nguồn & dữ liệu:** `source_hash = a46d1115258cd8e66a8d0c361fd3725242d5c52f9de093b86fa77eaa77a5c604`, `data_hash = 17ce17ccd322e82508fa3086256839e75f145336a940ef9991e3752395054a61`.
+- **Build & Test:** `make cpu`, `make cuda`, `make test_cuda` đạt `0` compiler warning; `make test` (`7/7`), `tests/test_scripts.py` (`12/12`), `tests/test_v2_review.py` (`13/13`), `./test_cuda` (`Test 1..12`, `0 [SKIP]`, `Test 12.1` `333×217` bit-exact repeat, `Test 12.2` `Grid RMSE vs V0 = 0.000000 px`, `vs V2 = 0.000000 px`), và `7/7 compute-sanitizer` (`0 errors / 0 hazards / 0 bytes leaked`) đều **PASS**.
+- **Correctness `V3 vs V0` & `V3 vs V2` (`6/6` cấu hình `synthetic` + `site2_outdoor`, 5 timed runs):** `PASS` (`6/6`), `max grid_rmse_vs_v0 = 0.000000 px`, `max grid_rmse_vs_parent = 0.000000 px`, `min SSIM = 0.9999592839`, `min IoU = 1.000000`, `GT RMSE (synthetic)` = `0.49578 / 0.31865 / 0.23763 px`.
+- **Hiệu năng tham chiếu `V2 -> V3` (5 timed runs, Tesla T4):**
+
+| Cặp ảnh | Size | Stage 1 V2 → V3 (ms) | Kernel V2 → V3 (ms) | E2E V2 → V3 (ms) | `CV_K(V3)` |
+|---|---|---:|---:|---:|---:|
+| `synthetic` | `small` | `0.340 → 0.265` (`1.28×`) | `3.586 → 2.490` (`1.44×`) | `7.076 → 6.063` (`1.17×`) | `0.68%` |
+| `synthetic` | `medium` | `0.777 → 0.789` (`0.98×`) | `5.307 → 5.314` (`1.00×`) | `12.849 → 12.584` (`1.02×`) | `0.21%` |
+| `synthetic` | `large` | `2.523 → 2.722` (`0.93×`) | `8.400 → 8.918` (`0.94×`) | `37.526 → 38.469` (`0.98×`) | `1.96%` |
+| `site2_outdoor` | `small` | `0.252 → 0.270` (`0.93×`) | `3.052 → 3.075` (`0.99×`) | `6.382 → 6.501` (`0.98×`) | `0.28%` |
+| `site2_outdoor` | `medium` | `0.563 → 0.586` (`0.96×`) | `4.026 → 4.081` (`0.99×`) | `11.289 → 11.625` (`0.97×`) | `0.23%` |
+| `site2_outdoor` | `large` | `2.608 → 2.813` (`0.93×`) | `9.035 → 9.597` (`0.94×`) | `37.929 → 37.877` (`1.00×`) | `0.12%` |
+
+*(Ghi chú cho Tuấn & Tiến: ở 4K, `kernel_gaussian_blur_v3` `16×16 + halo 2` đạt `~0.93×` so với `kernel_gaussian_blur` trên T4 do L1/TEX cache của V1/V2 đã giữ tốt vùng lân cận 5×5 trong khi shared tiling thêm `__syncthreads()`, phép chia/dư chỉ số và bank stride; đây là kết quả âm/trung tính cần giữ nguyên trung thực và phân tích bằng `ncu`/`nsys` ở Chặng 2 theo Mục `9 D1` & `D5`.)*

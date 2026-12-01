@@ -32,6 +32,7 @@
 // PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB, int runs = DEFAULT_RUNS);
 // Đã được khai báo trong cuda_pipeline.cuh khi biên dịch CUDA.
 
-// V3: Phiên bản tối ưu thứ hai (Tên và thứ tự khóa sau khi profile V2)
-// PipelineResult run_v3_opt2(...);
+// V3: Tối ưu Stage 1 — Gaussian 5×5 Shared-Memory Tiling (20×20 tile, parent V2)
+// PipelineResult run_v3_opt2_cuda(const Image& imgA, const Image& imgB, int runs = DEFAULT_RUNS);
+// Đã được khai báo trong cuda_pipeline.cuh khi biên dịch CUDA.
 

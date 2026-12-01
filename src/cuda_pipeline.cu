@@ -531,6 +531,8 @@ static PipelineResult run_cuda_pipeline_with_config(
         bool record
     ) -> bool {
         ws.reset_counters();
+        cuda_internal_control_ms = 0.0f;
+        cuda_control_bytes = 0;
         out_origin_x = 0;
         out_origin_y = 0;
         out_pano_w   = 0;
@@ -547,8 +549,12 @@ static PipelineResult run_cuda_pipeline_with_config(
         float t_h2d = h2d_timer.Stop();
 
         // ---- Stage 1: Grayscale + Gaussian Blur 5×5 (GPU — Thông) ----
-        float t_s1A = stage1_preprocess_gpu(ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h);
-        float t_s1B = stage1_preprocess_gpu(ws.d_imgB, ws.d_grayB, ws.d_blurB, w, h);
+        float t_s1A = cfg.use_v3_stage1
+            ? stage1_preprocess_v3_gpu(ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h)
+            : stage1_preprocess_gpu   (ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h);
+        float t_s1B = cfg.use_v3_stage1
+            ? stage1_preprocess_v3_gpu(ws.d_imgB, ws.d_grayB, ws.d_blurB, w, h)
+            : stage1_preprocess_gpu   (ws.d_imgB, ws.d_grayB, ws.d_blurB, w, h);
         float t_s1  = t_s1A + t_s1B;
 
         // ---- Stage 2: FAST-9 + NMS + Top-K (GPU — Thông khởi tạo / Tiến quản lý) ----
@@ -581,6 +587,7 @@ static PipelineResult run_cuda_pipeline_with_config(
         int nkpA = 0, nkpB = 0;
         CHECK_CUDA(cudaMemcpy(&nkpA, ws.d_nkpA, sizeof(int), cudaMemcpyDeviceToHost));
         CHECK_CUDA(cudaMemcpy(&nkpB, ws.d_nkpB, sizeof(int), cudaMemcpyDeviceToHost));
+        cuda_control_bytes += 2 * sizeof(int);
         float t_ctrl = ctrl_timer.Stop();
 
         // ---- Stage 3: ORB Descriptor 256-bit (GPU — Tiến) ----
@@ -612,6 +619,7 @@ static PipelineResult run_cuda_pipeline_with_config(
         ctrl_timer.Start();
         int n_matches = 0;
         CHECK_CUDA(cudaMemcpy(&n_matches, ws.d_nmatches, sizeof(int), cudaMemcpyDeviceToHost));
+        cuda_control_bytes += sizeof(int);
         t_ctrl += ctrl_timer.Stop();
 
         // ---- Stage 5: RANSAC Homography + Refit + Fallback (GPU — Thông) ----
@@ -693,6 +701,7 @@ static PipelineResult run_cuda_pipeline_with_config(
             out_pano.free();
         }
 
+        t_ctrl += cuda_internal_control_ms;
         float t_e2e = e2e_timer.Stop();
 
         if (record) {
@@ -732,6 +741,11 @@ static PipelineResult run_cuda_pipeline_with_config(
         bool ok = run_once(t_h2d, t_s1, t_s2, t_s3, t_s4, t_s5, t_s6, t_ctrl, t_d2h, t_e2e,
                            last_pano, origin_x, origin_y, pano_w, pano_h, run_diag, /*record=*/true);
         last_diag = run_diag;
+        if (t_s1.size() != static_cast<size_t>(r + 1)) {
+            result.diagnostics = run_diag;
+            result.panorama.free();
+            return result; // Early failure không được đọc .back() của vector rỗng.
+        }
         if (!ok) {
             any_failure = true;
             failure_warning = run_diag.warning;
@@ -740,6 +754,10 @@ static PipelineResult run_cuda_pipeline_with_config(
                     cfg.version_str, r + 1, runs,
                     t_s1.back(), t_s2.back(), t_s3.back(), t_s4.back(), t_s5.back(), t_s6.back(), t_d2h.back(),
                     status_to_string(run_diag.status));
+        const float raw_stage[] = {t_s1.back(), t_s2.back(), t_s3.back(), t_s4.back(), t_s5.back(), t_s6.back()};
+        print_raw_run(cfg.version_str, r + 1, runs, raw_stage, t_h2d.back(), t_ctrl.back(),
+                      t_d2h.back(), t_e2e.back(), run_diag, 2 * N * sizeof(uchar4),
+                      cuda_control_bytes, static_cast<size_t>(pano_w) * pano_h * sizeof(uchar4));
     }
 
     // ---- Tổng hợp timing & diagnostics ----
@@ -810,6 +828,7 @@ PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB, int runs)
     cfg.version_str = "V1";
     cfg.parent_version_str = "V0";
     cfg.optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
+    cfg.use_v3_stage1 = false;
     cfg.use_v2_stage5 = false;
     return run_cuda_pipeline_with_config(imgA, imgB, runs, cfg);
 }
@@ -819,6 +838,17 @@ PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB, int runs) 
     cfg.version_str = "V2";
     cfg.parent_version_str = "V1";
     cfg.optimization_str = "Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)";
+    cfg.use_v3_stage1 = false;
+    cfg.use_v2_stage5 = true;
+    return run_cuda_pipeline_with_config(imgA, imgB, runs, cfg);
+}
+
+PipelineResult run_v3_opt2_cuda(const Image& imgA, const Image& imgB, int runs) {
+    CudaPipelineConfig cfg;
+    cfg.version_str = "V3";
+    cfg.parent_version_str = "V2";
+    cfg.optimization_str = "Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1)";
+    cfg.use_v3_stage1 = true;
     cfg.use_v2_stage5 = true;
     return run_cuda_pipeline_with_config(imgA, imgB, runs, cfg);
 }

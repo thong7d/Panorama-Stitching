@@ -325,12 +325,21 @@ struct CudaPipelineConfig {
     const char* version_str = "V1";
     const char* parent_version_str = "V0";
     const char* optimization_str = "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)";
+    bool use_v3_stage1 = false;
     bool use_v2_stage5 = false;
 };
+
+float stage1_preprocess_v3_gpu(const uchar4* d_rgb,
+                                float*        d_gray,
+                                float*        d_blur,
+                                int w, int h);
 
 PipelineResult run_v1_basic_cuda(const Image& imgA, const Image& imgB,
                                  int runs = DEFAULT_RUNS);
 
 PipelineResult run_v2_opt1_cuda(const Image& imgA, const Image& imgB,
+                                int runs = DEFAULT_RUNS);
+
+PipelineResult run_v3_opt2_cuda(const Image& imgA, const Image& imgB,
                                 int runs = DEFAULT_RUNS);
 

@@ -70,15 +70,56 @@ __global__ void kernel_gaussian_blur(const float* __restrict__ d_gray,
 }
 
 // ============================================================================
-// stage1_preprocess_gpu — API công khai (khai báo trong cuda_pipeline.cuh)
-// Thực hiện tuần tự: kernel_rgb_to_gray → kernel_gaussian_blur
-// Đo thời gian bằng cudaEvent (Plan v4 C.3: kernel timing bằng cudaEvent)
-// Trả về thời gian GPU elapsed ms (chỉ 2 kernel, không bao gồm H2D/D2H)
+// Kernel 3 (V3 — Candidate B / Mục 9 D3): Gaussian Blur 5×5 Shared-Memory Tiling
+// Tile nội tâm 16×16, halo 2 → shared memory 20×20 float (1.6 KB/block).
+// Cooperative load với boundary clamp + đúng 1 __syncthreads() trước tích chập.
+// Giữ nguyên hằng số d_gauss_kernel và thứ tự vòng lặp ky, kx để khớp bit-exact.
 // ============================================================================
-float stage1_preprocess_gpu(const uchar4* d_rgb,
-                             float*        d_gray,
-                             float*        d_blur,
-                             int w, int h) {
+__global__ void kernel_gaussian_blur_v3(const float* __restrict__ d_gray,
+                                         float* __restrict__ d_blur,
+                                         int w, int h) {
+    constexpr int TILE_W = 16;
+    constexpr int TILE_H = 16;
+    constexpr int HALO   = 2;
+    constexpr int SH_W   = TILE_W + 2 * HALO; // 20
+    constexpr int SH_H   = TILE_H + 2 * HALO; // 20
+
+    __shared__ float s_tile[SH_H][SH_W];
+
+    const int bx  = blockIdx.x * TILE_W;
+    const int by  = blockIdx.y * TILE_H;
+    const int tx  = threadIdx.x;
+    const int ty  = threadIdx.y;
+    const int tid = ty * TILE_W + tx;
+
+    for (int idx = tid; idx < SH_W * SH_H; idx += TILE_W * TILE_H) {
+        const int sy = idx / SH_W;
+        const int sx = idx % SH_W;
+        const int gx = max(0, min(w - 1, bx + sx - HALO));
+        const int gy = max(0, min(h - 1, by + sy - HALO));
+        s_tile[sy][sx] = d_gray[gy * w + gx];
+    }
+    __syncthreads();
+
+    const int x = bx + tx;
+    const int y = by + ty;
+    if (x >= w || y >= h) return;
+
+    float sum = 0.0f;
+    for (int ky = -HALO; ky <= HALO; ky++) {
+        for (int kx = -HALO; kx <= HALO; kx++) {
+            sum += s_tile[ty + HALO + ky][tx + HALO + kx] *
+                   d_gauss_kernel[(ky + HALO) * 5 + (kx + HALO)];
+        }
+    }
+    d_blur[y * w + x] = sum;
+}
+
+static float run_stage1_preprocess(const uchar4* d_rgb,
+                                   float*        d_gray,
+                                   float*        d_blur,
+                                   int w, int h,
+                                   bool use_v3_tiling) {
     if (d_rgb == nullptr || d_gray == nullptr || d_blur == nullptr ||
         w <= 0 || h <= 0 || w > MAX_IMG_W || h > MAX_IMG_H) {
         std::cerr << "[Lỗi Stage 1] Tham số đầu vào không hợp lệ: " << w << "x" << h << "\n";
@@ -99,8 +140,12 @@ float stage1_preprocess_gpu(const uchar4* d_rgb,
     kernel_rgb_to_gray<<<grid, block>>>(d_rgb, d_gray, w, h);
     CHECK_CUDA(cudaGetLastError());
 
-    // Pass 2: Gaussian Blur 5×5
-    kernel_gaussian_blur<<<grid, block>>>(d_gray, d_blur, w, h);
+    // Pass 2: Gaussian Blur 5×5 (V1/V2: global; V3: shared-memory tiling 20×20)
+    if (use_v3_tiling) {
+        kernel_gaussian_blur_v3<<<grid, block>>>(d_gray, d_blur, w, h);
+    } else {
+        kernel_gaussian_blur<<<grid, block>>>(d_gray, d_blur, w, h);
+    }
     CHECK_CUDA(cudaGetLastError());
 
     CHECK_CUDA(cudaEventRecord(ev_stop));
@@ -113,4 +158,21 @@ float stage1_preprocess_gpu(const uchar4* d_rgb,
     CHECK_CUDA(cudaEventDestroy(ev_stop));
 
     return elapsed_ms;
+}
+
+// ============================================================================
+// stage1_preprocess_gpu / stage1_preprocess_v3_gpu — API công khai
+// ============================================================================
+float stage1_preprocess_gpu(const uchar4* d_rgb,
+                             float*        d_gray,
+                             float*        d_blur,
+                             int w, int h) {
+    return run_stage1_preprocess(d_rgb, d_gray, d_blur, w, h, /*use_v3_tiling=*/false);
+}
+
+float stage1_preprocess_v3_gpu(const uchar4* d_rgb,
+                                float*        d_gray,
+                                float*        d_blur,
+                                int w, int h) {
+    return run_stage1_preprocess(d_rgb, d_gray, d_blur, w, h, /*use_v3_tiling=*/true);
 }

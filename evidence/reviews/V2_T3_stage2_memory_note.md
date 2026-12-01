@@ -228,4 +228,4 @@ smsp__average_warp_latency_issue_stalled_long_scoreboard \
 | Vai trò | Người | Kết luận | Ngày |
 |---|---|---|---|
 | Author V2-T3 | Nguyễn Lê Tấn Tiến (23120369) | Đã lập ghi chú (ký khi commit bằng tài khoản Git của Tiến) | 2026-11-30 |
-| Reviewer | Phạm Minh Thông (23120364) | ⟨chưa ký — Thông tự ghi tại `evidence/reviews/G2.md` §3⟩ | |
+| Reviewer | Phạm Minh Thông (23120364) | **PASS** — Xác nhận phân tích `ncu` & đồng thuận chọn `D3` (Gaussian 5×5 Shared-Memory Tiling, Stage 1) làm **V3** (xem `evidence/reviews/G2.md` §3 & §5) | 2026-11-30 |

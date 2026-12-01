@@ -379,8 +379,9 @@ def test_negative_cli():
     with tempfile.TemporaryDirectory() as tmp:
         out = str(Path(tmp) / "neg.png")
         cases = {
-            "--version 3 (chưa triển khai)": [left, right, out, "--version", "3", "--runs", "1"],
+            "--version 4 (chưa triển khai)": [left, right, out, "--version", "4", "--runs", "1"],
             "--version 99": [left, right, out, "--version", "99", "--runs", "1"],
+            "--version abc": [left, right, out, "--version", "abc", "--runs", "1"],
             "--runs 0": [left, right, out, "--version", "2", "--runs", "0"],
             "--runs -1": [left, right, out, "--version", "0", "--runs", "-1"],
             "ảnh trái không tồn tại": [str(Path(tmp) / "missing.jpg"), right, out, "--version", "2", "--runs", "1"],

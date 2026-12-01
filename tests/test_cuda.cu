@@ -1520,11 +1520,101 @@ void test_stage5_v2_and_pipeline_correctness() {
 #include "test_stage2_cuda.cuh"
 
 // ============================================================================
+// TEST SUITE 12: V3 Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20) + E2E
+// ============================================================================
+void test_stage1_v3_and_pipeline_correctness() {
+    std::cout << "[Test 12] Testing V3 Stage 1 Shared-Memory Tiling & E2E (vs V0/V1/V2)...\n";
+
+    // Test 12.1: So sánh trực tiếp stage1_preprocess_v3_gpu với stage1_preprocess_gpu (V1/V2)
+    // trên kích thước lẻ không chia hết 16 (333x217) để kiểm tra halo=2 + boundary clamp.
+    {
+        const int w = 333, h = 217;
+        const size_t N = static_cast<size_t>(w) * h;
+        Image img;
+        img.allocate(w, h);
+        LcgRngCpu rng(7);
+        for (size_t i = 0; i < N; i++) {
+            uint8_t r = static_cast<uint8_t>(rng.next_int(256));
+            uint8_t g = static_cast<uint8_t>(rng.next_int(256));
+            uint8_t b = static_cast<uint8_t>(rng.next_int(256));
+            img.data[i] = uchar4{r, g, b, 255};
+        }
+
+        CudaWorkspace ws;
+        ws.allocate(w, h);
+        TEST_ASSERT(ws.d_imgA != nullptr, "Workspace allocation must succeed for 333x217");
+        CHECK_CUDA(cudaMemcpy(ws.d_imgA, img.data, N * sizeof(uchar4), cudaMemcpyHostToDevice));
+
+        float t_v1 = stage1_preprocess_gpu   (ws.d_imgA, ws.d_grayA, ws.d_blurA, w, h);
+        float t_v3 = stage1_preprocess_v3_gpu(ws.d_imgA, ws.d_grayB, ws.d_blurB, w, h);
+        TEST_ASSERT(t_v1 >= 0.0f && t_v3 >= 0.0f, "Stage 1 V1 and V3 must succeed on 333x217");
+
+        std::vector<float> blur_v1(N), blur_v3(N), blur_v3_repeat(N);
+        CHECK_CUDA(cudaMemcpy(blur_v1.data(), ws.d_blurA, N * sizeof(float), cudaMemcpyDeviceToHost));
+        CHECK_CUDA(cudaMemcpy(blur_v3.data(), ws.d_blurB, N * sizeof(float), cudaMemcpyDeviceToHost));
+
+        float t_v3_rep = stage1_preprocess_v3_gpu(ws.d_imgA, ws.d_grayB, ws.d_blurB, w, h);
+        TEST_ASSERT(t_v3_rep >= 0.0f, "Repeated Stage 1 V3 must succeed");
+        CHECK_CUDA(cudaMemcpy(blur_v3_repeat.data(), ws.d_blurB, N * sizeof(float), cudaMemcpyDeviceToHost));
+
+        float max_abs_diff = 0.0f;
+        for (size_t i = 0; i < N; i++) {
+            float d = std::fabs(blur_v3[i] - blur_v1[i]);
+            if (d > max_abs_diff) max_abs_diff = d;
+            TEST_ASSERT(blur_v3[i] == blur_v3_repeat[i], "Stage 1 V3 repeated runs must be bit-exact");
+        }
+        TEST_ASSERT(max_abs_diff <= 1e-5f, "Stage 1 V3 blur must match V1/V2 within 1e-5");
+
+        // Guard checks
+        TEST_ASSERT(stage1_preprocess_v3_gpu(nullptr, ws.d_grayB, ws.d_blurB, w, h) < 0.0f,
+                    "Stage 1 V3 null pointer must return < 0");
+        TEST_ASSERT(stage1_preprocess_v3_gpu(ws.d_imgA, ws.d_grayB, ws.d_blurB, 0, h) < 0.0f,
+                    "Stage 1 V3 zero width must return < 0");
+        TEST_ASSERT(stage1_preprocess_v3_gpu(ws.d_imgA, ws.d_grayB, ws.d_blurB, MAX_IMG_W + 1, h) < 0.0f,
+                    "Stage 1 V3 oversize width must return < 0");
+
+        std::cout << "  -> Test 12.1 (Stage 1 V3 333x217 vs V1/V2, max_diff="
+                  << std::setprecision(6) << max_abs_diff << ", bit-exact repeat): PASS\n";
+    }
+
+    // Test 12.2: Full End-to-End V3 vs V0/V2 trên synthetic/small
+    {
+        Image imgA, imgB;
+        if (!load_image("dataset/synthetic/left_small.jpg", imgA) ||
+            !load_image("dataset/synthetic/right_small.jpg", imgB)) {
+            std::cout << "  -> [SKIP] dataset/synthetic/*_small.jpg not found in cwd.\n";
+            return;
+        }
+        PipelineResult v0 = run_v0_pipeline(imgA, imgB, 1);
+        PipelineResult v2 = run_v2_opt1_cuda(imgA, imgB, 2);
+        PipelineResult v3 = run_v3_opt2_cuda(imgA, imgB, 2);
+
+        TEST_ASSERT(v3.version_str == "V3", "V3 version_str must be V3");
+        TEST_ASSERT(v3.parent_version_str == "V2", "V3 parent_version_str must be V2");
+        TEST_ASSERT(v3.diagnostics.status == v0.diagnostics.status &&
+                    v3.diagnostics.H.used_translation_fallback == v0.diagnostics.H.used_translation_fallback,
+                    "V3 status & model must match V0");
+        TEST_ASSERT(v3.canvas_origin_x == v0.canvas_origin_x && v3.canvas_origin_y == v0.canvas_origin_y &&
+                    v3.panorama_width == v3.panorama.w && v3.panorama_height == v3.panorama.h,
+                    "V3 canvas origin and dimensions metadata must match V0 and panorama buffer");
+
+        double rmse_v0 = compute_grid_rmse_h(v0.diagnostics.H, v3.diagnostics.H, imgA.w, imgA.h);
+        double rmse_v2 = compute_grid_rmse_h(v2.diagnostics.H, v3.diagnostics.H, imgA.w, imgA.h);
+        TEST_ASSERT(rmse_v0 <= 1.0 && rmse_v2 <= 1.0, "V3 E2E projected-grid RMSE vs V0/V2 must be <= 1.0 px");
+
+        std::cout << "  -> Test 12.2 (V3 E2E synthetic/small: Grid RMSE vs V0="
+                  << std::setprecision(6) << rmse_v0 << " px, vs V2=" << rmse_v2
+                  << " px, S1 V2=" << std::setprecision(3) << v2.timings.stage1_preprocess.avg
+                  << " ms -> V3=" << v3.timings.stage1_preprocess.avg << " ms): PASS\n";
+    }
+}
+
+// ============================================================================
 // MAIN RUNNER
 // ============================================================================
 int main() {
     std::cout << "==============================================================================\n";
-    std::cout << "     CSC14120 — CUDA VERIFICATION TEST SUITE (V1 & V2 STAGE 5 OPT S1..S6)     \n";
+    std::cout << "     CSC14120 — CUDA VERIFICATION TEST SUITE (V1..V3 S1..S6)                  \n";
     std::cout << "==============================================================================\n";
 
     test_workspace_lifecycle();
@@ -1538,6 +1628,7 @@ int main() {
     test_full_v1_e2e_vs_v0();
     test_stage5_v2_and_pipeline_correctness();
     test_stage2_cuda_correctness();
+    test_stage1_v3_and_pipeline_correctness();
 
     std::cout << "==============================================================================\n";
     std::cout << "[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!\n";
@@ -1546,6 +1637,7 @@ int main() {
     std::cout << "[V1_FULL_CUDA_PASS]   Toàn bộ 6 stage V1 Basic CUDA + E2E vs V0 đã PASS!\n";
     std::cout << "[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!\n";
     std::cout << "[TIEN_STAGE2_VERIFY]  Stage 2 FAST/NMS/Top-K isolated fixtures vs V0: PASS!\n";
+    std::cout << "[V3_STAGE1_CUDA_PASS] V3 Gaussian 5x5 Shared-Memory Tiling (20x20) + E2E đã PASS!\n";
     std::cout << "==============================================================================\n";
     return 0;
 }

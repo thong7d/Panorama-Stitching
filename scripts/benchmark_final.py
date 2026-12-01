@@ -19,10 +19,9 @@ Chức năng:
   2. Lưu stdout/stderr/exit code từng lệnh, JSON metrics và panorama PNG tại
        <output-root>/<session-id>/V<n>/<case>-<size>.{json,png}
        <output-root>/<session-id>/logs/<case>-<size>-v<n>.{stdout,stderr}.txt
-  3. Trích xuất raw_runs.jsonl: mỗi dòng là một timed run lấy từ dòng
-     "[Vn Run i/N] S1: .. | ... | D2H: .. ms | STATUS" mà binary CUDA in ra.
-     Binary hiện KHÔNG in per-run cho V0 và không in E2E/H2D/control từng
-     run; harness ghi rõ "per_run_available": false thay vì bịa số.
+  3. Trích xuất raw_runs.jsonl từ [RAW_RUN] JSON cho V0/V1/V2, gồm stage,
+     transfers/control/E2E, residual, diagnostics và byte count. Tương thích log
+     lịch sử [Vn Run i/N]; dữ liệu cũ thiếu gì ghi thiếu, không bịa số.
   4. Tổng hợp Avg/Median/Min (từ JSON của binary) và CV (từ raw runs khi có),
      speedup_vs_v0 và speedup_vs_parent theo công thức Mục 20.5 (trên avg
      E2E), kèm kernel/stage speedup có nhãn riêng.
@@ -171,6 +170,24 @@ def parse_run_lines(stdout: str):
     nếu binary bổ sung sau này mà không cần sửa harness.
     """
     runs = []
+    structured = []
+    for line in stdout.splitlines():
+        if line.startswith('[RAW_RUN] '):
+            raw = json.loads(line[len('[RAW_RUN] '):])
+            required = set(TIMING_KEYS) - {'setup'}
+            timing = raw['timing_ms']
+            if raw.get('warmup') is not False or not required <= timing.keys():
+                raise ValueError('Structured run missing timing fields or is a warmup')
+            if any(not isinstance(v, (int, float)) or not math.isfinite(v) or
+                   (v < 0 and k != 'residual_host_overhead') for k, v in timing.items()):
+                raise ValueError('Structured run has invalid timing')
+            structured.append({'version_label': raw['version'], 'run_index': raw['run_index'],
+                               'runs_declared': raw['runs'], 'fields_ms': raw['timing_ms'],
+                               'transfer_bytes': raw.get('transfer_bytes'), 'cuda_errors': raw.get('cuda_errors'),
+                               'status': raw['status'], 'diagnostics': {k: raw[k] for k in
+                               ('keypoints_a', 'keypoints_b', 'matches', 'inliers', 'transform_model', 'homography_a_to_b')}})
+    if structured:
+        return structured
     for line in stdout.splitlines():
         m = RUN_LINE_RE.match(line.strip())
         if not m:
@@ -305,7 +322,11 @@ def run_config(binary, dataset_root, session_dir, case, size, version, runs, tim
         rec["transform_model"] = data.get("transform_model")
         rec["device_name"] = data.get("device_name")
 
-    per_runs = parse_run_lines(stdout or "")
+    try:
+        per_runs = parse_run_lines(stdout or "")
+    except (ValueError, KeyError, TypeError) as exc:
+        bad(f'Malformed structured per-run record: {type(exc).__name__}')
+        per_runs = []
     if per_runs and len(per_runs) != runs:
         bad(f"Số dòng per-run {len(per_runs)} khác --runs {runs}")
     if per_runs:
@@ -615,7 +636,9 @@ def main(argv=None) -> int:
                         for pr in per_runs:
                             raw.write(json.dumps({**base, "warmup": False, "run_index": pr["run_index"],
                                                   "runs_declared": pr["runs_declared"], "source": "stdout",
-                                                  "timing_ms": pr["fields_ms"], "status": pr["status"]},
+                                                  "timing_ms": pr["fields_ms"], "status": pr["status"],
+                                                  "transfer_bytes": pr.get('transfer_bytes'), 'cuda_errors': pr.get('cuda_errors'),
+                                                  "diagnostics": pr.get("diagnostics")},
                                                  ensure_ascii=False) + "\n")
                     else:
                         raw.write(json.dumps({**base, "warmup": None, "run_index": None, "source": "not_available",

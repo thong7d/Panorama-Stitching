@@ -1374,8 +1374,9 @@ PipelineResult run_v0_pipeline(const Image& imgA,
             matches, kpA, kpB, H, inliers, t5, imgA.w, imgA.h);
         t_s5[r] = t5;
 
-        // Lưu thông số diagnostics ở lần chạy đầu tiên
-        if (r == 0) {
+        // Tính diagnostics thật của từng run cho raw evidence; aggregate vẫn giữ run đầu.
+        const PipelineDiagnostics first_diagnostics = result.diagnostics;
+        {
             result.diagnostics.keypoints_a = static_cast<int>(kpA.size());
             result.diagnostics.keypoints_b = static_cast<int>(kpB.size());
             result.diagnostics.matches = static_cast<int>(matches.size());
@@ -1431,6 +1432,11 @@ PipelineResult run_v0_pipeline(const Image& imgA,
         t_s6[r] = t6;
 
         t_e2e[r] = timer_e2e.Stop();
+        if (!ok_ransac || !ok_warp) result.diagnostics.status = PipelineStatus::FAILURE;
+        const float raw_stage[] = {t_s1[r], t_s2[r], t_s3[r], t_s4[r], t_s5[r], t_s6[r]};
+        print_raw_run("V0", r + 1, runs, raw_stage, 0.0f, 0.0f, 0.0f, t_e2e[r], result.diagnostics);
+        if (r > 0 && result.diagnostics.status != PipelineStatus::FAILURE)
+            result.diagnostics = first_diagnostics;
     }
 
     // Tính thống kê Avg và Min

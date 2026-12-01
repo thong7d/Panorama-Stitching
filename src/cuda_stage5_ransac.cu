@@ -1601,7 +1601,11 @@ static bool stage5_ransac_dispatch(
     CHECK_CUDA(cudaEventElapsedTime(&elapsed_ms, ev_start, ev_stop));
 
     GpuRansacResult h_result;
+    CpuTimer control_timer;
+    control_timer.Start();
     CHECK_CUDA(cudaMemcpy(&h_result, d_result, sizeof(GpuRansacResult), cudaMemcpyDeviceToHost));
+    cuda_control_bytes += sizeof(GpuRansacResult);
+    cuda_internal_control_ms += control_timer.Stop();
 
     CHECK_CUDA(cudaEventDestroy(ev_start));
     CHECK_CUDA(cudaEventDestroy(ev_stop));

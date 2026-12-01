@@ -1,0 +1,28 @@
+$ /usr/bin/python3 scripts/benchmark_final.py --versions 0 1 2 --cases challenging --sizes small --runs 10 --session-id g2closure-20261130T163621Z-small-cv10 --output-root output/final
+# exit=0
+--- stdout ---
+=========================================================
+Session g2closure-20261130T163621Z-small-cv10 | GPU: Tesla T4, 580.82.07, 15360 MiB
+Source SHA: 51e3625c6e33ba60b6515c28255b91ba181cec7c (dirty=True)
+Ma trận: 3 version × 1 case × 1 size, runs=10
+=========================================================
+  challenging    small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.789 | E2E=159.343 ms
+  challenging    small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.336 | E2E=7.380 ms
+  challenging    small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.149 | E2E=6.058 ms
+
+=== Đối chiếu /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V1 với baseline /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V0 ===
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V2 với baseline /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V0 ===
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+Kết luận: PASS
+
+=== Speedup trung bình trên các case (E2E avg) ===
+  small  | V0=159.34ms(vsV0=1.00x, vsParent=N/Ax) | V1=7.38ms(vsV0=21.59x, vsParent=21.59x) | V2=6.06ms(vsV0=26.30x, vsParent=1.22x)
+
+[OK] Kết quả lưu tại /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10
+  raw_runs.jsonl, aggregate.json, aggregate.csv, summary.md, correctness/, logs/
+
+--- stderr ---
+

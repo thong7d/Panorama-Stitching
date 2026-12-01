@@ -182,6 +182,23 @@ E2E V2 vs V1 = 1.22× / 1.21× / 1.00× và S5 V1/V2 = 1.94× / 2.73× / 2.07× 
 Artifact: `evidence/optimizations/v2p2-20261129-a/`, `evidence/profiles/v2p2-20261129-a/`.
 Hai session cho thấy E2E 4K của V2 so với V1 dao động 0.95–1.00× giữa các phiên đo.
 
+### 4.7 Phiên nghiệm thu Gate G2 cuối (2026-11-30): `g2closure-20261130T163621Z` + `-small-cv10`
+
+Sau khi hợp nhất `dbb60df` (telemetry `[RAW_RUN]` cho V0 + V1/V2, strict validator và strict parse `--version abc`), toàn bộ ma trận sạch 45 cấu hình (1 warm-up + 5 timed runs) và phiên đo lại `challenging/small` 10 runs (`V0/V1/V2`) được chạy tự động trên **Tesla T4** qua `notebooks/Group19_V2_G2_Closure.ipynb`:
+
+- **Build & test:** `make cpu`, `make cuda`, `make test_cuda` đều `0` warning; `make test` (`7/7`), `tests/test_scripts.py` (`12/12` gồm `--version abc`), `tests/test_v2_review.py` (`13/13`), `./test_cuda` (`Test 1..11`, `0 [SKIP]`), và `compute-sanitizer` `7/7` đều **PASS** (`0` error / `0` leak / `0` hazard).
+- **255/255 `[RAW_RUN]` hoàn chỉnh:** 225 dòng ma trận chính + 30 dòng đo lại `challenging/small` đều có đủ `stage1..6`, `kernel_total`, `h2d`, `control`, `d2h`, `end_to_end`, `residual_host_overhead`, `transfer_bytes`, `cuda_errors = 0` (GPU) và `diagnostics` nhất quán 100% giữa các run.
+- **Đo lại `challenging/small` (10 runs, `g2closure-20261130T163621Z-small-cv10`):**
+  - `V0`: E2E `159.343 ms`, Kernel `159.333 ms`, S5 `2.789 ms`, `CV_K = 5.10%`, `CV_E2E = 5.10%` (`< 10%`).
+  - `V1`: E2E `7.380 ms` (`21.59×`), Kernel `3.999 ms`, S5 `2.336 ms`, `CV_K = 0.24%`, `CV_E2E = 1.54%` (giải quyết dứt điểm ca `10.20%` ở session b).
+  - `V2`: E2E `6.058 ms` (`26.30×` vs V0, `1.22×` vs V1), Kernel `2.676 ms` (`1.49×` vs V1), S5 `1.149 ms` (`2.03×` vs V1), `CV_K = 0.37%`, `CV_E2E = 1.81%`.
+- **Trung bình 5 case ở ma trận sạch (`g2closure-20261130T163621Z`):**
+  - Small: E2E V0 `219.785` → V1 `7.988` (`27.52×`) → V2 `6.486 ms` (`33.89×` vs V0, `1.23×` vs V1; Kernel `1.52×`; S5 `2.10×`).
+  - Medium: E2E V0 `462.807` → V1 `12.894` (`35.89×`) → V2 `10.800 ms` (`42.85×` vs V0, `1.19×` vs V1; Kernel `1.59×`; S5 `2.65×`).
+  - Large (4K): E2E V0 `1253.342` → V1 `38.165` (`32.84×`) → V2 `35.917 ms` (`34.90×` vs V0, `1.06×` vs V1; Kernel `1.18×`; S5 `2.03×`).
+  - Toàn bộ `30/30` cấu hình GPU (`V1/V2`) có CV `<= 1.40%` (kernel) và `<= 4.02%` (E2E); `V0` CPU đơn luồng có 5 cấu hình `CV = 11.4–21.6%` do jitter lịch vCPU VM Colab dùng chung (không phải biến động GPU).
+  - **Tỷ trọng V2 cuối trên 4K & Med+Large:** S1 (`2.309 ms` = `28.7%` ở 4K; `24.35%` Med+Large; `nsys_synth_large_v2`: `kernel_gaussian_blur` `22.0%` + `kernel_rgb_to_gray` `8.2%` = `30.2%`) đứng **#1**, vượt qua S2 (`27.0%` 4K; `24.00%` Med+Large) và S5 (`15.4%` 4K; `20.28%` Med+Large).
+
 ## 5. Analysis — kỳ vọng so với thực tế, giải thích profiler, trade-off
 
 Nguồn: `evidence/profiles/v2p2-20261130-b/nsys/stats-*_cuda_gpu_kern_sum.csv`
@@ -246,5 +263,5 @@ Tỷ trọng stage trên `kernel_total` của V2 (CUDA events, session b, trung 
 - [x] `correctness/V2_vs_V0.json` có `overall = PASS`; ca LOW_CONFIDENCE được ghi đúng.
 - [x] Benchmark chạy không profiler; nsys/sanitizer có log riêng.
 - [x] Đo lại 10 runs cho `challenging/medium` (CV V1 13.1% → 1.42%).
-- [ ] Đo lại 10 runs cho `challenging/small` (CV V1 10.2% ở session b) — giao Thông.
-- [ ] Reviewer Thông (biên đo/công thức): ⟨chữ ký/ngày⟩ — Reviewer Tiến (số liệu): ⟨chữ ký/ngày⟩.
+- [x] Đo lại 10 runs cho `challenging/small` (`g2closure-20261130T163621Z-small-cv10`: `CV_K` V0 `5.10%`, V1 `0.24%`, V2 `0.37%`) — hoàn tất trên T4.
+- [x] Reviewer Thông (biên đo/công thức/CV): Phạm Minh Thông (23120364) **PASS** (`2026-11-30`) — Reviewer Tiến (số liệu/correctness): Nguyễn Lê Tấn Tiến (23120369) **PASS** (`2026-11-30`). Xem chi tiết và khóa **V3 (`Candidate B / Mục 9 D3`: Stage 1 Gaussian 5×5 Shared-Memory Tiling)** tại `evidence/reviews/G2.md`.

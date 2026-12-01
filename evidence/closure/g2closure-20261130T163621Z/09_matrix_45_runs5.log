@@ -1,0 +1,100 @@
+$ /usr/bin/python3 scripts/benchmark_final.py --versions 0 1 2 --runs 5 --session-id g2closure-20261130T163621Z --output-root output/final
+# exit=0
+--- stdout ---
+=========================================================
+Session g2closure-20261130T163621Z | GPU: Tesla T4, 580.82.07, 15360 MiB
+Source SHA: 51e3625c6e33ba60b6515c28255b91ba181cec7c (dirty=True)
+Ma trận: 3 version × 5 case × 3 size, runs=5
+=========================================================
+  synthetic      small  V0 | PASS    | exit=0 | SUCCESS        | S5=4.186 | E2E=143.988 ms
+  synthetic      small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.690 | E2E=7.602 ms
+  synthetic      small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.028 | E2E=5.832 ms
+  synthetic      medium V0 | PASS    | exit=0 | SUCCESS        | S5=15.620 | E2E=601.304 ms
+  synthetic      medium V1 | PASS    | exit=0 | SUCCESS        | S5=5.819 | E2E=15.367 ms
+  synthetic      medium V2 | PASS    | exit=0 | SUCCESS        | S5=0.945 | E2E=10.217 ms
+  synthetic      large  V0 | PASS    | exit=0 | SUCCESS        | S5=9.301 | E2E=1125.577 ms
+  synthetic      large  V1 | PASS    | exit=0 | SUCCESS        | S5=4.690 | E2E=37.918 ms
+  synthetic      large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.172 | E2E=34.841 ms
+  site1_indoor   small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.933 | E2E=167.755 ms
+  site1_indoor   small  V1 | PASS    | exit=0 | SUCCESS        | S5=3.368 | E2E=8.948 ms
+  site1_indoor   small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.434 | E2E=6.642 ms
+  site1_indoor   medium V0 | PASS    | exit=0 | SUCCESS        | S5=5.121 | E2E=518.237 ms
+  site1_indoor   medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.897 | E2E=12.713 ms
+  site1_indoor   medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.248 | E2E=10.671 ms
+  site1_indoor   large  V0 | PASS    | exit=0 | SUCCESS        | S5=3.184 | E2E=1140.187 ms
+  site1_indoor   large  V1 | PASS    | exit=0 | SUCCESS        | S5=3.050 | E2E=38.819 ms
+  site1_indoor   large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.206 | E2E=34.963 ms
+  site2_outdoor  small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.661 | E2E=228.839 ms
+  site2_outdoor  small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.360 | E2E=7.597 ms
+  site2_outdoor  small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.269 | E2E=6.706 ms
+  site2_outdoor  medium V0 | PASS    | exit=0 | SUCCESS        | S5=3.048 | E2E=454.058 ms
+  site2_outdoor  medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.327 | E2E=12.211 ms
+  site2_outdoor  medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.158 | E2E=10.780 ms
+  site2_outdoor  large  V0 | PASS    | exit=0 | SUCCESS        | S5=2.870 | E2E=1398.885 ms
+  site2_outdoor  large  V1 | PASS    | exit=0 | SUCCESS        | S5=1.746 | E2E=36.309 ms
+  site2_outdoor  large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.126 | E2E=35.012 ms
+  site3_custom   small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.005 | E2E=402.188 ms
+  site3_custom   small  V1 | PASS    | exit=0 | SUCCESS        | S5=1.868 | E2E=8.529 ms
+  site3_custom   small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.111 | E2E=7.274 ms
+  site3_custom   medium V0 | PASS    | exit=0 | SUCCESS        | S5=1.371 | E2E=427.260 ms
+  site3_custom   medium V1 | PASS    | exit=0 | SUCCESS        | S5=1.274 | E2E=11.728 ms
+  site3_custom   medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.010 | E2E=11.219 ms
+  site3_custom   large  V0 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.320 | E2E=1588.200 ms
+  site3_custom   large  V1 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.602 | E2E=39.679 ms
+  site3_custom   large  V2 | PASS    | exit=0 | LOW_CONFIDENCE | S5=1.628 | E2E=40.477 ms
+  challenging    small  V0 | PASS    | exit=0 | SUCCESS        | S5=2.804 | E2E=156.156 ms
+  challenging    small  V1 | PASS    | exit=0 | SUCCESS        | S5=2.298 | E2E=7.262 ms
+  challenging    small  V2 | PASS    | exit=0 | SUCCESS        | S5=1.149 | E2E=5.975 ms
+  challenging    medium V0 | PASS    | exit=0 | SUCCESS        | S5=3.240 | E2E=313.175 ms
+  challenging    medium V1 | PASS    | exit=0 | SUCCESS        | S5=2.471 | E2E=12.450 ms
+  challenging    medium V2 | PASS    | exit=0 | SUCCESS        | S5=1.221 | E2E=11.111 ms
+  challenging    large  V0 | PASS    | exit=0 | SUCCESS        | S5=1.842 | E2E=1013.863 ms
+  challenging    large  V1 | PASS    | exit=0 | SUCCESS        | S5=1.488 | E2E=38.099 ms
+  challenging    large  V2 | PASS    | exit=0 | SUCCESS        | S5=1.068 | E2E=34.291 ms
+
+=== Đối chiếu /content/group19_g2/output/final/g2closure-20261130T163621Z/V1 với baseline /content/group19_g2/output/final/g2closure-20261130T163621Z/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_g2/output/final/g2closure-20261130T163621Z/V2 với baseline /content/group19_g2/output/final/g2closure-20261130T163621Z/V0 ===
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.49578 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V1=0.000000 px | GT=0.31865 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | vs_V1=0.000000 px | GT=0.23763 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+Kết luận: PASS
+
+=== Speedup trung bình trên các case (E2E avg) ===
+  small  | V0=219.79ms(vsV0=1.00x, vsParent=N/Ax) | V1=7.99ms(vsV0=27.52x, vsParent=27.52x) | V2=6.49ms(vsV0=33.89x, vsParent=1.23x)
+  medium | V0=462.81ms(vsV0=1.00x, vsParent=N/Ax) | V1=12.89ms(vsV0=35.89x, vsParent=35.89x) | V2=10.80ms(vsV0=42.85x, vsParent=1.19x)
+  large  | V0=1253.34ms(vsV0=1.00x, vsParent=N/Ax) | V1=38.16ms(vsV0=32.84x, vsParent=32.84x) | V2=35.92ms(vsV0=34.90x, vsParent=1.06x)
+
+[OK] Kết quả lưu tại /content/group19_g2/output/final/g2closure-20261130T163621Z
+  raw_runs.jsonl, aggregate.json, aggregate.csv, summary.md, correctness/, logs/
+
+--- stderr ---
+

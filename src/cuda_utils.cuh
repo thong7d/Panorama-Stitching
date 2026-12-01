@@ -10,6 +10,10 @@
 #include <iostream>
 #include <chrono>
 
+// Chỉ orchestration host dùng; V1/V2 một stream, mỗi host thread có accumulator riêng.
+inline thread_local float cuda_internal_control_ms = 0.0f;
+inline thread_local size_t cuda_control_bytes = 0;
+
 #if defined(__CUDACC__) || defined(__CUDA_RUNTIME_H__)
 #include <cuda_runtime.h>
 
@@ -27,21 +31,21 @@
 struct GpuTimer {
     cudaEvent_t start, stop;
     GpuTimer() {
-        cudaEventCreate(&start);
-        cudaEventCreate(&stop);
+        CHECK_CUDA(cudaEventCreate(&start));
+        CHECK_CUDA(cudaEventCreate(&stop));
     }
     ~GpuTimer() {
-        cudaEventDestroy(start);
-        cudaEventDestroy(stop);
+        CHECK_CUDA(cudaEventDestroy(start));
+        CHECK_CUDA(cudaEventDestroy(stop));
     }
     void Start(cudaStream_t s = 0) {
-        cudaEventRecord(start, s);
+        CHECK_CUDA(cudaEventRecord(start, s));
     }
     float Stop(cudaStream_t s = 0) {
-        cudaEventRecord(stop, s);
-        cudaEventSynchronize(stop);
+        CHECK_CUDA(cudaEventRecord(stop, s));
+        CHECK_CUDA(cudaEventSynchronize(stop));
         float ms = 0.0f;
-        cudaEventElapsedTime(&ms, start, stop);
+        CHECK_CUDA(cudaEventElapsedTime(&ms, start, stop));
         return ms;
     }
 };

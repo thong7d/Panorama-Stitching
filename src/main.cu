@@ -19,6 +19,8 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <cerrno>
+#include <climits>
 #include <cstring>
 #include <iomanip>
 #include <algorithm>
@@ -43,6 +45,18 @@ void print_usage(const char* prog) {
     std::cout << "  --metrics-json <path>   Đường dẫn xuất số liệu JSON (Plan v4 Mục 4.3)\n";
 }
 
+static bool parse_strict_int(const char* s, int& out) {
+    if (!s || *s == '\0') return false;
+    errno = 0;
+    char* end = nullptr;
+    long val = std::strtol(s, &end, 10);
+    if (errno == ERANGE || end == s || *end != '\0' || val < INT_MIN || val > INT_MAX) {
+        return false;
+    }
+    out = static_cast<int>(val);
+    return true;
+}
+
 int main(int argc, char** argv) {
     if (argc >= 2 && (std::strcmp(argv[1], "--help") == 0 || std::strcmp(argv[1], "-h") == 0)) {
         print_usage(argv[0]);
@@ -63,9 +77,15 @@ int main(int argc, char** argv) {
 
     for (int i = 4; i < argc; i++) {
         if (std::strcmp(argv[i], "--version") == 0 && i + 1 < argc) {
-            version = std::atoi(argv[++i]);
+            if (!parse_strict_int(argv[++i], version)) {
+                std::cerr << "[Lỗi] Giá trị --version phải là số nguyên hợp lệ, nhận được: " << argv[i] << "\n";
+                return EXIT_CLI_ERROR;
+            }
         } else if (std::strcmp(argv[i], "--runs") == 0 && i + 1 < argc) {
-            runs = std::atoi(argv[++i]);
+            if (!parse_strict_int(argv[++i], runs)) {
+                std::cerr << "[Lỗi] Giá trị --runs phải là số nguyên hợp lệ, nhận được: " << argv[i] << "\n";
+                return EXIT_CLI_ERROR;
+            }
         } else if (std::strcmp(argv[i], "--metrics-json") == 0 && i + 1 < argc) {
             metrics_json_path = argv[++i];
         } else {
@@ -139,6 +159,11 @@ int main(int argc, char** argv) {
         // V2: Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5, parent V1 — Mục 25)
         // Owner V2 Stage 5 + Tích hợp: Phạm Minh Thông (23120364)
         result = run_v2_opt1_cuda(imgA, imgB, runs);
+        result.device_name = device_name;
+    } else if (version == 3) {
+        // V3: Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1, parent V2 — Mục 26)
+        // Owner V3 Stage 1 + Tích hợp: Phạm Minh Thông (23120364)
+        result = run_v3_opt2_cuda(imgA, imgB, runs);
         result.device_name = device_name;
 #endif
     } else {

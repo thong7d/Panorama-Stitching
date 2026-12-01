@@ -252,12 +252,19 @@ float stage2_fast_nms_topk_gpu(const float*  d_blur,
 
     // --- D2H: lấy số candidates thực tế ---
     int n_cand = 0;
+    CpuTimer control_timer;
+    control_timer.Start();
     CHECK_CUDA(cudaMemcpy(&n_cand, d_ncand, sizeof(int), cudaMemcpyDeviceToHost));
+    cuda_control_bytes += sizeof(int);
+    cuda_internal_control_ms += control_timer.Stop();
 
     if (n_cand == 0) {
         // Không có candidate nào — ghi 0 vào d_nkp và trả về
         int zero = 0;
+        control_timer.Start();
         CHECK_CUDA(cudaMemcpy(d_nkp, &zero, sizeof(int), cudaMemcpyHostToDevice));
+        cuda_control_bytes += sizeof(int);
+        cuda_internal_control_ms += control_timer.Stop();
         float elapsed_ms = 0.0f;
         CHECK_CUDA(cudaEventElapsedTime(&elapsed_ms, ev_start, ev_stop));
         CHECK_CUDA(cudaEventDestroy(ev_start));
@@ -300,6 +307,8 @@ float stage2_fast_nms_topk_gpu(const float*  d_blur,
         CHECK_CUDA(cudaMemcpy(d_nkp, &zero, sizeof(int), cudaMemcpyHostToDevice));
         CHECK_CUDA(cudaEventDestroy(ev_sort_start));
         CHECK_CUDA(cudaEventDestroy(ev_sort_stop));
+        CHECK_CUDA(cudaEventDestroy(ev_start));
+        CHECK_CUDA(cudaEventDestroy(ev_stop));
         return -1.0f;
     }
     CHECK_CUDA(cub::DeviceRadixSort::SortPairs(d_sort_tmp, required_bytes,
@@ -314,11 +323,14 @@ float stage2_fast_nms_topk_gpu(const float*  d_blur,
     kernel_scatter_topk<<<grid_topk, BLOCK>>>(d_cand, d_vals_out, d_kp, actual_k);
     CHECK_CUDA(cudaGetLastError());
 
-    // Ghi n_actual vào d_nkp (host→device copy của scalar)
-    CHECK_CUDA(cudaMemcpy(d_nkp, &actual_k, sizeof(int), cudaMemcpyHostToDevice));
-
     CHECK_CUDA(cudaEventRecord(ev_sort_stop));
     CHECK_CUDA(cudaEventSynchronize(ev_sort_stop));
+
+    // Control copy tách khỏi compute events, vẫn nằm trong E2E.
+    control_timer.Start();
+    CHECK_CUDA(cudaMemcpy(d_nkp, &actual_k, sizeof(int), cudaMemcpyHostToDevice));
+    cuda_control_bytes += sizeof(int);
+    cuda_internal_control_ms += control_timer.Stop();
 
     // Tổng elapsed = fast+nms time + sort+scatter time
     float t1 = 0.0f, t2 = 0.0f;

@@ -267,6 +267,46 @@ struct PipelineDiagnostics {
     std::string warning = "None";
 };
 
+// Telemetry từng run, in SAU khi kết thúc E2E; không dùng stdout làm timer.
+// AI assistance: Codex hỗ trợ instrumentation; không đổi thuật toán các stage.
+inline void print_raw_run(const char* version, int index, int runs, const float* stage,
+                          float h2d, float control, float d2h, float e2e,
+                          const PipelineDiagnostics& diag, size_t h2d_bytes = 0,
+                          size_t control_bytes = 0, size_t d2h_bytes = 0) {
+    const auto flags = std::cout.flags();
+    const auto precision = std::cout.precision();
+    std::cout << std::fixed << std::setprecision(9)
+              << "[RAW_RUN] {\"version\":\"" << version << "\",\"run_index\":" << index
+              << ",\"runs\":" << runs << ",\"warmup\":false,\"timing_ms\":{";
+    const char* keys[] = {"stage1_preprocess", "stage2_fast_nms_topk", "stage3_orb_descriptor",
+                          "stage4_matching", "stage5_ransac", "stage6_warping_blending"};
+    float total = 0;
+    for (int i = 0; i < 6; ++i) {
+        if (i) std::cout << ',';
+        std::cout << '"' << keys[i] << "\":" << stage[i];
+        total += stage[i];
+    }
+    std::cout << ",\"kernel_total\":" << total << ",\"h2d\":" << h2d
+              << ",\"control\":" << control << ",\"d2h\":" << d2h
+              << ",\"end_to_end\":" << e2e
+              << ",\"residual_host_overhead\":" << (e2e - total - h2d - control - d2h)
+              << "},\"transfer_bytes\":{\"h2d\":" << h2d_bytes << ",\"control\":" << control_bytes
+              << ",\"d2h\":" << d2h_bytes << "},\"cuda_errors\":" << (version[1] == '0' ? "null" : "0")
+              << ",\"status\":\"" << status_to_string(diag.status)
+              << "\",\"keypoints_a\":" << diag.keypoints_a << ",\"keypoints_b\":" << diag.keypoints_b
+              << ",\"matches\":" << diag.matches << ",\"inliers\":" << diag.inliers
+              << ",\"transform_model\":\"" << (diag.H.used_translation_fallback ? "translation_fallback" : "homography")
+              << "\",\"homography_a_to_b\":";
+    if (diag.H.is_valid && diag.H.check_finite()) {
+        std::cout << '[';
+        for (int i = 0; i < 9; ++i) { if (i) std::cout << ','; std::cout << diag.H.h[i]; }
+        std::cout << ']';
+    } else std::cout << "null";
+    std::cout << "}\n";
+    std::cout.flags(flags);
+    std::cout.precision(precision);
+}
+
 // Stage execution metrics (Avg + Min) per Plan v4 Section 4.3
 struct StageMetric {
     float avg = 0.0f;
