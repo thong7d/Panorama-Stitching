@@ -1518,6 +1518,7 @@ void test_stage5_v2_and_pipeline_correctness() {
 // LcgRngCpu và make_block_texture đã định nghĩa ở trên.
 // ============================================================================
 #include "test_stage2_cuda.cuh"
+#include "test_stage1_cuda.cuh"
 
 // ============================================================================
 // TEST SUITE 12: V3 Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20) + E2E
@@ -1629,6 +1630,7 @@ int main() {
     test_stage5_v2_and_pipeline_correctness();
     test_stage2_cuda_correctness();
     test_stage1_v3_and_pipeline_correctness();
+    test_stage1_v3_isolated_correctness();
 
     std::cout << "==============================================================================\n";
     std::cout << "[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!\n";
@@ -1638,6 +1640,7 @@ int main() {
     std::cout << "[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!\n";
     std::cout << "[TIEN_STAGE2_VERIFY]  Stage 2 FAST/NMS/Top-K isolated fixtures vs V0: PASS!\n";
     std::cout << "[V3_STAGE1_CUDA_PASS] V3 Gaussian 5x5 Shared-Memory Tiling (20x20) + E2E đã PASS!\n";
+    std::cout << "[TIEN_V3_STAGE1_ISOLATED] Test 13 Stage 1 V3 cô lập (flat/impulse/odd/real 720p-4K/guards): PASS!\n";
     std::cout << "==============================================================================\n";
     return 0;
 }
