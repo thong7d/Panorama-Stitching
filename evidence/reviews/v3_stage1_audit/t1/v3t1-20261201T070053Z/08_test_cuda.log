@@ -1,0 +1,171 @@
+$ ./test_cuda
+[exit 0]
+==============================================================================
+     CSC14120 — CUDA VERIFICATION TEST SUITE (V1..V3 S1..S6)                  
+==============================================================================
+[Test 1] Testing CudaWorkspace Lifecycle, Move Semantics & Idempotence...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14807 MB
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 640x480 px | Pano capacity: 2457600 px | VRAM còn trống: 13995 MB
+  -> Workspace RAII, Move noexcept and Idempotence: PASS
+[Test 2] Testing Canvas Bounds & Capacity Contract (Mandatory Fixtures)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> Fixture 1 (Trans): 2304x936 = 2156544 px <= Capacity: 7372800 px (PASS)
+  -> Fixture 2 (Scale+Trans): 3200x1200 = 3840000 px <= Capacity: 7372800 px (PASS)
+  -> Fixture 3 (Pole Rejection): Singular projection correctly rejected (PASS)
+  -> Fixture 4 (Safety Limit): Canvas exceeding 4x width rejected (PASS)
+[Test 3] Testing Stage 1 CUDA Preprocess (Flat, Impulse, Border & Dimensions)...
+  -> Flat fixture: Gray=128, Blur=128 (PASS)
+  -> Impulse fixture: 5x5 Gauss impulse response matches analytical kernel (PASS)
+  -> Dimension 17x19: max_err_gray=1.52588e-05, max_err_blur=2.28882e-05 (PASS)
+  -> Dimension 131x257: max_err_gray=3.05176e-05, max_err_blur=4.57764e-05 (PASS)
+  -> Dimension 1280x720: max_err_gray=3.05176e-05, max_err_blur=4.57764e-05 (PASS)
+[Test 4] Testing RANSAC Production Sampling Path (M=4, 5, 20, 259, 2000)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> M=   4: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=   5: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=  20: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M= 259: 2000x4 = 8000 sample indices match 100% (PASS)
+  -> M=2000: 2000x4 = 8000 sample indices match 100% (PASS)
+[Test 5] Testing Stage 5 CUDA (DLT, Refit, Fallback, Edge Cases & Isolation)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> Test 5.1 (M < 4 failure & device reset): PASS
+  -> Test 5.2 (Identity H): inliers=16, H=I (PASS)
+  -> Test 5.3 (Translation H): inliers=16, dx=-300, dy=20 (PASS)
+  -> Test 5.4 (Projective H & Grid RMSE): inliers=16, RMSE=4.63097e-05 px <= 1.0 px (PASS)
+  -> Test 5.5 (30% Outliers & Noise): inliers=14/20 (PASS)
+  -> Test 5.6 (Collinear & NaN rejection): PASS
+  -> Test 5.7 (Fallback Primary & Wide Windows): PASS
+  -> Test 5.8 (Upper Median exact element selection): PASS
+  -> Test 5.9 (LOW_CONFIDENCE threshold classification): PASS
+  -> Test 5.10 (Multi-run state isolation Success->Fail->Success->Fail): PASS
+[Test 6] Testing Stage 3 CUDA ORB Descriptors (bit-exact vs V0)...
+  -> 6.1 texture/half/border: 309 descriptors, sai 0 (0 bit), GPU 0.340 ms
+  -> 6.2 theta=0: 25 descriptors, sai 0 (0 bit), GPU 0.156 ms
+  -> 6.2 theta=pi/4: 25 descriptors, sai 0 (0 bit), GPU 0.156 ms
+  -> 6.2 theta=pi/2: 25 descriptors, sai 0 (0 bit), GPU 0.154 ms
+  -> 6.2 theta=pi: 25 descriptors, sai 0 (0 bit), GPU 0.154 ms
+  -> 6.2 theta=-pi/3: 25 descriptors, sai 0 (0 bit), GPU 0.156 ms
+  -> 6.3 n_kp=0: PASS
+  -> 6.4 invalid args: PASS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> 6.5 S1->S2->S3 1280x720: 1672 descriptors, sai 0 (0 bit), GPU 0.285 ms
+  -> 6.5 repeated run determinism: PASS
+[Test 7] Testing Stage 4 (Hamming Matching + Lowe's Ratio GPU)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> Test 7.1 (Zero/Empty descriptors & invalid args): PASS
+  -> Test 7.2 (Single descriptor nB=1 returns 0 matches): PASS
+  -> Test 7.3 (Tied descriptors correctly rejected): PASS
+  -> Test 7.4 (Lowe's ratio test strict boundary condition): PASS
+  -> Test 7.5 (Strict ascending order of idx_a verified across 50 matches): PASS
+  -> Test 7.6 (CPU vs GPU 100% equivalence on 30 matches): PASS
+[Test 8] Testing Stage 6 (Warping, Bilinear Sampling & Blending GPU)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 128x128 px | Pano capacity: 131072 px | VRAM còn trống: 14805 MB
+  -> Test 8.1 (Identity warp pixel coverage & alpha contract): PASS
+  -> Test 8.2 (Feathering blend vs CPU equivalence, max diff = 1 LSB <= 1): PASS
+  -> Test 8.3 (Validity mask & invalid bounds rejection): PASS
+[Test 9] Testing Full End-to-End V1 Basic CUDA vs V0 CPU (6 Stages on GPU)...
+[RAW_RUN] {"version":"V0","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":35.626720428,"stage2_fast_nms_topk":27.931203842,"stage3_orb_descriptor":17.405532837,"stage4_matching":18.417692184,"stage5_ransac":4.076567173,"stage6_warping_blending":35.403736115,"kernel_total":138.861450195,"h2d":0.000000000,"control":0.000000000,"d2h":0.000000000,"end_to_end":138.869583130,"residual_host_overhead":0.008132935},"transfer_bytes":{"h2d":0,"control":0,"d2h":0},"cuda_errors":null,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 2 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/2] S1: 0.19 | S2: 0.21 | S3: 0.40 | S4: 0.19 | S5: 1.67 | S6: 0.10 | D2H: 1.53 ms | SUCCESS
+[RAW_RUN] {"version":"V1","run_index":1,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.188575998,"stage2_fast_nms_topk":0.214240000,"stage3_orb_descriptor":0.404608011,"stage4_matching":0.192512006,"stage5_ransac":1.674623966,"stage6_warping_blending":0.097663999,"kernel_total":2.772223949,"h2d":1.613407969,"control":0.065990999,"d2h":1.530240059,"end_to_end":6.104986191,"residual_host_overhead":0.123123169},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V1 Run 2/2] S1: 0.19 | S2: 0.21 | S3: 0.40 | S4: 0.19 | S5: 1.67 | S6: 0.10 | D2H: 1.50 ms | SUCCESS
+[RAW_RUN] {"version":"V1","run_index":2,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.186624005,"stage2_fast_nms_topk":0.205056012,"stage3_orb_descriptor":0.403263986,"stage4_matching":0.192031994,"stage5_ransac":1.669888020,"stage6_warping_blending":0.096352004,"kernel_total":2.753216028,"h2d":1.572991967,"control":0.061875001,"d2h":1.499040008,"end_to_end":6.006109238,"residual_host_overhead":0.118986249},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V1 GPU Kernels S1..S6] TB: 2.763 ms | Trung vị: 2.763 ms | Min: 2.753 ms
+[V1 Transfers] H2D: 1.593 ms | Control: 0.064 ms | D2H: 1.515 ms
+[V1 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+  -> V0 vs V1 counts: kpA=852/852, kpB=917/917, matches=259/259, inliers=253/253
+  -> Grid RMSE=0.000000 px | Coverage IoU=1.00000 | Common ROI MAE=0.0020 LSB (PASS)
+[Test 10] Testing V2 Stage 5 (Cooperative Warp/Block RANSAC & Refit)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> Test 10.1 (V2 2000x4 LCG sample table bit-exact vs V0): PASS
+  -> Test 10.2 (V2 Refit/Fallback/Determinism vs V1, grid diff = 0.000000 px): PASS
+[RAW_RUN] {"version":"V0","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":39.128349304,"stage2_fast_nms_topk":27.524353027,"stage3_orb_descriptor":18.551572800,"stage4_matching":18.586534500,"stage5_ransac":4.088685989,"stage6_warping_blending":47.116275787,"kernel_total":154.995773315,"h2d":0.000000000,"control":0.000000000,"d2h":0.000000000,"end_to_end":155.003417969,"residual_host_overhead":0.007644653},"transfer_bytes":{"h2d":0,"control":0,"d2h":0},"cuda_errors":null,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 13995 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 2 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/2] S1: 0.19 | S2: 0.21 | S3: 0.41 | S4: 0.19 | S5: 1.68 | S6: 0.10 | D2H: 1.64 ms | SUCCESS
+[RAW_RUN] {"version":"V1","run_index":1,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.192032009,"stage2_fast_nms_topk":0.213536009,"stage3_orb_descriptor":0.407616019,"stage4_matching":0.191520005,"stage5_ransac":1.679360032,"stage6_warping_blending":0.097056001,"kernel_total":2.781119823,"h2d":1.668480039,"control":0.070565999,"d2h":1.638272047,"end_to_end":6.286411762,"residual_host_overhead":0.127973795},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V1 Run 2/2] S1: 0.19 | S2: 0.21 | S3: 0.41 | S4: 0.19 | S5: 1.68 | S6: 0.10 | D2H: 1.54 ms | SUCCESS
+[RAW_RUN] {"version":"V1","run_index":2,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.189375997,"stage2_fast_nms_topk":0.212576002,"stage3_orb_descriptor":0.414592028,"stage4_matching":0.190464005,"stage5_ransac":1.676512003,"stage6_warping_blending":0.096032001,"kernel_total":2.779551983,"h2d":1.640576005,"control":0.064383999,"d2h":1.535680056,"end_to_end":6.154411793,"residual_host_overhead":0.134219766},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V1 GPU Kernels S1..S6] TB: 2.780 ms | Trung vị: 2.780 ms | Min: 2.780 ms
+[V1 Transfers] H2D: 1.655 ms | Control: 0.067 ms | D2H: 1.587 ms
+[V1 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 13995 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 2 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/2] S1: 0.19 | S2: 0.22 | S3: 0.41 | S4: 0.19 | S5: 0.69 | S6: 0.10 | D2H: 1.75 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":1,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.193984002,"stage2_fast_nms_topk":0.219776005,"stage3_orb_descriptor":0.408672005,"stage4_matching":0.192671999,"stage5_ransac":0.694271982,"stage6_warping_blending":0.097631998,"kernel_total":1.807008147,"h2d":1.907904029,"control":0.113599002,"d2h":1.754367948,"end_to_end":5.736842155,"residual_host_overhead":0.153962731},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V2 Run 2/2] S1: 0.20 | S2: 0.23 | S3: 0.41 | S4: 0.20 | S5: 0.69 | S6: 0.10 | D2H: 1.73 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":2,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.195616007,"stage2_fast_nms_topk":0.231904000,"stage3_orb_descriptor":0.407328010,"stage4_matching":0.195519999,"stage5_ransac":0.690752029,"stage6_warping_blending":0.102080002,"kernel_total":1.823200107,"h2d":2.687103987,"control":0.103324004,"d2h":1.729951978,"end_to_end":6.645727158,"residual_host_overhead":0.302147031},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V2 GPU Kernels S1..S6] TB: 1.815 ms | Trung vị: 1.815 ms | Min: 1.807 ms
+[V2 Transfers] H2D: 2.298 ms | Control: 0.108 ms | D2H: 1.742 ms
+[V2 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+  -> Test 10.3 (V2 E2E synthetic/small: Grid RMSE vs V0=0.000000 px, vs V1=0.000000 px, S5 V1=1.678 ms -> V2=0.693 ms): PASS
+[Test 11] Testing Stage 2 CUDA FAST-9 + NMS + Top-K (isolated vs V0)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+  -> 11.1 (Flat images 0/128/255: 0 cand, 0 kp, resp = 0): PASS
+  -> 11.2 (Single bright/dark corner at (61,47), r = 3760, vs V0): PASS
+  -> 11.3 (Border margin 20 px: keep 20 & w-21, drop 19 & w-20, vs V0): PASS
+  -> 11.4 (Tie-break grid 140 cand, K = 1/37/47/140/2000, analytic + V0): PASS
+  -> 11.5 (Odd size 333x217: n_cand = 755 = V0, Top-K 2000 & 50 match 1:1): PASS
+  -> 11.6 S1->S2 1280x720: n_cand = 2052 = V0, 2000/2000 kp match V0 1:1
+  -> 11.6 (S1->S2 real chain, 3 repeated runs bit-exact): PASS
+[Test 12] Testing V3 Stage 1 Shared-Memory Tiling & E2E (vs V0/V1/V2)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 333x217 px | Pano capacity: 578088 px | VRAM còn trống: 14805 MB
+  -> Test 12.1 (Stage 1 V3 333x217 vs V1/V2, max_diff=0.000000, bit-exact repeat): PASS
+[RAW_RUN] {"version":"V0","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":38.247306824,"stage2_fast_nms_topk":27.795230865,"stage3_orb_descriptor":17.978954315,"stage4_matching":17.866708755,"stage5_ransac":4.119756222,"stage6_warping_blending":35.482276917,"kernel_total":141.490234375,"h2d":0.000000000,"control":0.000000000,"d2h":0.000000000,"end_to_end":141.498626709,"residual_host_overhead":0.008392334},"transfer_bytes":{"h2d":0,"control":0,"d2h":0},"cuda_errors":null,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 2 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/2] S1: 0.19 | S2: 0.23 | S3: 0.41 | S4: 0.19 | S5: 0.69 | S6: 0.10 | D2H: 1.67 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":1,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.194559991,"stage2_fast_nms_topk":0.228480011,"stage3_orb_descriptor":0.405344009,"stage4_matching":0.194271997,"stage5_ransac":0.692224026,"stage6_warping_blending":0.098623998,"kernel_total":1.813504100,"h2d":1.686944008,"control":0.079325996,"d2h":1.674847960,"end_to_end":5.400427818,"residual_host_overhead":0.145805597},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V2 Run 2/2] S1: 0.19 | S2: 0.21 | S3: 0.41 | S4: 0.19 | S5: 0.69 | S6: 0.10 | D2H: 1.71 ms | SUCCESS
+[RAW_RUN] {"version":"V2","run_index":2,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.187007993,"stage2_fast_nms_topk":0.209759995,"stage3_orb_descriptor":0.409792006,"stage4_matching":0.193023995,"stage5_ransac":0.692416012,"stage6_warping_blending":0.102720000,"kernel_total":1.794719934,"h2d":1.684864044,"control":0.075141996,"d2h":1.712319970,"end_to_end":5.419346809,"residual_host_overhead":0.152300835},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V2 GPU Kernels S1..S6] TB: 1.804 ms | Trung vị: 1.804 ms | Min: 1.795 ms
+[V2 Transfers] H2D: 1.686 ms | Control: 0.077 ms | D2H: 1.694 ms
+[V2 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1280x720 px | Pano capacity: 7372800 px | VRAM còn trống: 14805 MB
+[V3 CUDA] Warm-up run...
+[V3 CUDA] Bắt đầu 2 benchmark run(s) (Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1))...
+[V3 Run 1/2] S1: 0.21 | S2: 0.21 | S3: 0.40 | S4: 0.19 | S5: 0.69 | S6: 0.10 | D2H: 1.39 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":1,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.208256006,"stage2_fast_nms_topk":0.207295999,"stage3_orb_descriptor":0.400959998,"stage4_matching":0.192864001,"stage5_ransac":0.688127995,"stage6_warping_blending":0.096320003,"kernel_total":1.793824077,"h2d":1.541120052,"control":0.066228002,"d2h":1.388736010,"end_to_end":4.898556232,"residual_host_overhead":0.108647943},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V3 Run 2/2] S1: 0.20 | S2: 0.21 | S3: 0.40 | S4: 0.19 | S5: 0.69 | S6: 0.10 | D2H: 1.37 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":2,"runs":2,"warmup":false,"timing_ms":{"stage1_preprocess":0.203967988,"stage2_fast_nms_topk":0.207167998,"stage3_orb_descriptor":0.400415987,"stage4_matching":0.192512006,"stage5_ransac":0.687295973,"stage6_warping_blending":0.095040001,"kernel_total":1.786399961,"h2d":1.550304055,"control":0.058640003,"d2h":1.373919964,"end_to_end":4.877807140,"residual_host_overhead":0.108543277},"transfer_bytes":{"h2d":7372800,"control":76,"d2h":6316164},"cuda_errors":0,"status":"SUCCESS","keypoints_a":852,"keypoints_b":917,"matches":259,"inliers":253,"transform_model":"homography","homography_a_to_b":[1.010559082,-0.021525709,-767.969238281,0.019746466,1.008837938,-16.025798798,0.000018009,0.000006923,1.000000000]}
+[V3 GPU Kernels S1..S6] TB: 1.790 ms | Trung vị: 1.790 ms | Min: 1.786 ms
+[V3 Transfers] H2D: 1.546 ms | Control: 0.062 ms | D2H: 1.381 ms
+[V3 CUDA] Hoàn thành. Keypoints A=852 B=917 Matches=259 Inliers=253 Status=SUCCESS
+  -> Test 12.2 (V3 E2E synthetic/small: Grid RMSE vs V0=0.000000 px, vs V2=0.000000 px, S1 V2=0.191 ms -> V3=0.206 ms): PASS
+[Test 13] Testing V3 Stage 1 isolated (flat, impulse, odd sizes, 720p/4K, guards)...
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14805 MB
+  -> Test 13.1 (Flat 0/128/255 vs analytical sum, V3 vs V1): PASS
+  -> Test 13.2 (Impulse tại tâm/góc/cạnh/halo, halo 2 + clamp): PASS
+  -> Test 13.3 (Odd sizes 15x15, 17x17, 333x217; V3 vs V1/V0; repeat bit-exact): PASS
+  -> Test 13.4 (1280x720: max_diff V3-V1=0.000, V3-V0=0.000): PASS
+  -> Test 13.4 (3840x2160: max_diff V3-V1=0.000, V3-V0=0.000): PASS
+  -> Test 13.5 (Guard: null, width/height <= 0, vượt MAX): PASS
+==============================================================================
+[THONG_HANDOFF_READY] Stage 1, Stage 5, CudaWorkspace & Bounds: PASS!
+[TIEN_STAGE3_READY]   Stage 2 & Stage 3 ORB Descriptors GPU: PASS!
+[TUAN_STAGE4_6_READY] Stage 4 Matching & Stage 6 Warp/Blend GPU: PASS!
+[V1_FULL_CUDA_PASS]   Toàn bộ 6 stage V1 Basic CUDA + E2E vs V0 đã PASS!
+[V2_STAGE5_CUDA_PASS] V2 Cooperative Warp/Block RANSAC & Refit + E2E đã PASS!
+[TIEN_STAGE2_VERIFY]  Stage 2 FAST/NMS/Top-K isolated fixtures vs V0: PASS!
+[V3_STAGE1_CUDA_PASS] V3 Gaussian 5x5 Shared-Memory Tiling (20x20) + E2E đã PASS!
+[TIEN_V3_STAGE1_ISOLATED] Test 13 Stage 1 V3 cô lập (flat/impulse/odd/real 720p-4K/guards): PASS!
+==============================================================================
+
+[STDERR]
+[Lỗi Stage 3] Tham số không hợp lệ: n_kp=-1 w=64 h=64
+[Lỗi Stage 3] Tham số không hợp lệ: n_kp=2001 w=64 h=64
+[Lỗi Stage 3] Con trỏ device null
+[Lỗi Stage 4 GPU] Tham số đầu vào hoặc con trỏ không hợp lệ!
+[Lỗi Stage 6 GPU] Tham số đầu vào hoặc bounds canvas không hợp lệ!
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 333x217
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 0x217
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 3841x217
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 16x16
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 0x16
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 16x-1
+[Lỗi Stage 1] Tham số đầu vào không hợp lệ: 3841x16
