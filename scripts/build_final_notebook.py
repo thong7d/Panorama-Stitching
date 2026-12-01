@@ -8,6 +8,9 @@ Script: Sinh khung notebook Final (task V2-R2/F0, project_plan.md Mục 10 E1–
 Authors: Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369),
          Dao Quoc Tuan (23120392)
 Owner: Đào Quốc Tuấn (23120392); reviewer: Thông (integration), Tiến (fresh-run)
+Cập nhật V3-R3 (Mục 26.3): bảng thành viên V0..V3, build qua scripts/run_v3_p3.py
+  (thêm tests/test_v2_review.py + kiểm 0 [SKIP]), benchmark có --parent-reports
+  (correctness/V<n>_vs_<parent>.json), in speedup stage mục tiêu của từng version.
 External sources: nbformat và matplotlib documentation; bảng màu categorical
   lấy từ bộ palette mặc định đã kiểm định CVD/độ tương phản (ghi chú trong cell
   biểu đồ). Không sao chép mã nguồn bên ngoài.
@@ -77,9 +80,9 @@ TEAM_MD = r"""
 
 | Thành viên | MSSV | Stage (V0/V1) | Version tối ưu | Harness / báo cáo |
 |---|:---:|---|---|---|
-| Phạm Minh Thông (nhóm trưởng) | 23120364 | S1, S5, workspace/dispatcher | V2 (Stage 5) | Tích hợp, release |
-| Nguyễn Lê Tấn Tiến | 23120369 | S2, S3, dataset | TODO(F0): V3 nếu được giao | Verification, gallery |
-| Đào Quốc Tuấn | 23120392 | S4, S6 | — | Benchmark/validator, notebook, package |
+| Phạm Minh Thông (nhóm trưởng) | 23120364 | S1, S5, workspace/dispatcher | V2 (Stage 5), V3 (Stage 1) | Tích hợp, release |
+| Nguyễn Lê Tấn Tiến | 23120369 | S2, S3, dataset | Verification V2 (S2 suite), V3 (S1 suite, `ncu`) | Verification, gallery |
+| Đào Quốc Tuấn | 23120392 | S4, S6 | Benchmark/profiling V2, V3 | Benchmark/validator, notebook, package |
 
 ### Pipeline sáu stage
 
@@ -202,10 +205,10 @@ assert env["nvidia_smi"], "Không thấy GPU: chọn Runtime → Change runtime 
 BUILD_CELL = r"""
 # 5.1 Build + test từ cùng src/ (0 compiler warning; test_cuda không [SKIP]); log ở evidence/profiles/<SESSION_ID>/build/
 import json, subprocess, sys
-r = subprocess.run([sys.executable, "scripts/run_v2_p2.py", "--phase", "build", "--session-id", SESSION_ID],
+r = subprocess.run([sys.executable, "scripts/run_v3_p3.py", "--phase", "build", "--session-id", SESSION_ID],
                    capture_output=True, text=True)
 print(r.stdout[-6000:])
-summary = json.loads(Path(f"evidence/profiles/{SESSION_ID}/p2_summary.json").read_text(encoding="utf-8"))
+summary = json.loads(Path(f"evidence/profiles/{SESSION_ID}/p3_summary.json").read_text(encoding="utf-8"))
 build = summary["phases"]["build"]
 for step in build["steps"]:
     print(f"  {step['label']:18s} {step['verdict']}")
@@ -220,7 +223,7 @@ if (SESSION_DIR / "aggregate.json").is_file():
     print(f"[BENCH] Dùng lại kết quả đã có của session {SESSION_ID}")
 else:
     cmd = [sys.executable, "scripts/benchmark_final.py", "--versions", *map(str, VERSIONS), "--cases", *CASES,
-           "--sizes", *SIZES, "--runs", str(RUNS), "--session-id", SESSION_ID]
+           "--sizes", *SIZES, "--runs", str(RUNS), "--session-id", SESSION_ID, "--parent-reports"]
     print("$", " ".join(cmd))
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     for line in proc.stdout:
@@ -273,6 +276,10 @@ for v in [x for x in VERSIONS if x != 0]:
                   fmt(r.get("grid_rmse_vs_v0"), ".6f"), fmt(r.get("ssim"), ".5f"), fmt(r.get("coverage_iou"), ".5f"),
                   fmt(r.get("gt_rmse_candidate"), ".5f")] for r in rep["rows"]])
     assert rep["overall"] == "PASS", f"Correctness V{v} chưa PASS"
+for p in sorted((SESSION_DIR / "correctness").glob("V*_vs_V[1-9]*.json")):
+    rep = json.loads(p.read_text(encoding="utf-8"))
+    print(f"\n=== {p.stem.replace('_vs_', ' vs ')} (so trực tiếp parent): {rep['overall']} {rep.get('summary')}")
+    assert rep["overall"] == "PASS", f"{p.stem} chưa PASS"
 low = [f"{r['case']}/{r['size']}/{r['version']}" for r in ROWS if r["low_confidence"]]
 print("\nLOW_CONFIDENCE (ghi rõ trong report):", low or "không có")
 """
@@ -323,6 +330,9 @@ for size in SIZES:
                  for k, label in STAGES + [("kernel_total", "kernel_total"), ("h2d", "H2D"), ("d2h", "D2H"),
                                            ("end_to_end", "End-to-end")]])
     print(f"Speedup E2E vs V0 = {{fx(e['speedup_vs_v0_from_means'])}} | vs parent = {{fx(e['speedup_vs_parent_from_means'])}}")
+    if TARGET and e.get(f"{{TARGET}}_avg_mean"):
+        print(f"Stage mục tiêu {{TARGET}}: {{PID}}/{{VID}} = {{fx(p[f'{{TARGET}}_avg_mean'] / e[f'{{TARGET}}_avg_mean'])}} "
+              f"| tỷ trọng trong E2E của {{PID}} = {{fmt(100 * p[f'{{TARGET}}_avg_mean'] / p['end_to_end_avg_mean'], '.1f')}}%")
     print("Tỷ trọng stage của", VID, ":", {{label: fmt(100 * s, ".1f") + "%" for (k, label), s in
                                           zip(STAGES, stage_shares(VID, size).values())}})
 print(f"\nScene chính {{PRIMARY_SCENE}}:")

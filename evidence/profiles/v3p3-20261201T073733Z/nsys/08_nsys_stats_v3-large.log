@@ -1,0 +1,13 @@
+$ /usr/local/bin/nsys stats --force-export=true --report cuda_gpu_kern_sum --report cuda_gpu_mem_time_sum --report cuda_api_sum --format csv --output /content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-large /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.nsys-rep
+# exit=0
+--- stdout ---
+Generating SQLite file /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.sqlite from /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.nsys-rep
+Processing [/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py] to [/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-large_cuda_gpu_kern_sum.csv]... PROCESSED
+
+Processing [/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_mem_time_sum.py] to [/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-large_cuda_gpu_mem_time_sum.csv]... PROCESSED
+
+Processing [/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-large.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_api_sum.py] to [/content/group19_v3p3/evidence/profiles/v3p3-20261201T073733Z/nsys/stats-v3-large_cuda_api_sum.csv]... PROCESSED
+
+
+--- stderr ---
+

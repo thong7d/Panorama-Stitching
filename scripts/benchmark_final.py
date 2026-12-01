@@ -34,10 +34,21 @@ Chức năng:
 Không chạy script này dưới nsys/ncu/compute-sanitizer (Mục 20.4.8); harness
 từ chối nếu phát hiện môi trường profiler.
 
+Bổ sung V3-P3 (Đào Quốc Tuấn, project_plan.md Mục 26.3) — chỉ thêm, mặc định
+giữ nguyên hành vi đã dùng cho V0/V1/V2:
+  - Cột S1 (stage1_preprocess) và speedup S1 vs parent trong summary.md /
+    by_size_mean_over_cases (V3 tối ưu Stage 1).
+  - --pairs case:size ...: chỉ chạy các cặp chỉ định (đo lại 10 runs cho đúng
+    cấu hình có CV > 10%, Mục 20.5) thay vì tích Descartes cases × sizes.
+  - --parent-reports: ghi thêm correctness/V<n>_vs_V<n-1>.json (so trực tiếp
+    với parent, gồm SSIM/IoU) và tính vào overall.
+
 Ví dụ (Colab T4):
   python scripts/benchmark_final.py --versions 0 1 2 \
       --cases synthetic site1_indoor site2_outdoor site3_custom challenging \
       --runs 5 --session-id v2p2-20261129-a --output-root output/final
+  python scripts/benchmark_final.py --versions 0 1 2 3 --runs 5 \
+      --session-id v3p3-20261202T000000Z --parent-reports
 ============================================================================
 """
 
@@ -426,6 +437,8 @@ def by_size_means(rows, versions, sizes, cases, manifest):
                                                               e.get("kernel_total_avg_mean")) if pc else None)
             e["s5_speedup_vs_parent_from_means"] = (ratio(p.get("stage5_ransac_avg_mean"),
                                                           e.get("stage5_ransac_avg_mean")) if pc else None)
+            e["s1_speedup_vs_parent_from_means"] = (ratio(p.get("stage1_preprocess_avg_mean"),
+                                                          e.get("stage1_preprocess_avg_mean")) if pc else None)
     return out
 
 
@@ -453,7 +466,8 @@ def write_csv(rows, path: Path):
                        + [r.get(c) for c in scols])
 
 
-def write_summary_md(path: Path, session: dict, rows, means, correctness, versions, sizes, primary_scene):
+def write_summary_md(path: Path, session: dict, rows, means, correctness, versions, sizes, primary_scene,
+                     parent_correctness=None):
     L = []
     L.append(f"# Tóm tắt benchmark — session `{session['session_id']}`\n")
     L.append("> Sinh tự động bởi `scripts/benchmark_final.py` từ JSON metrics; không chỉnh tay số liệu.\n")
@@ -468,34 +482,41 @@ def write_summary_md(path: Path, session: dict, rows, means, correctness, versio
     for vid, rep in correctness.items():
         s = rep.get("summary", {})
         L.append(f"| {vid} vs V0 | **{rep['overall']}** | {s.get('PASS', 0)} | {s.get('FAIL', 0)} | {s.get('NOT_RUN', 0)} |")
+    for label, rep in (parent_correctness or {}).items():
+        s = rep.get("summary", {})
+        L.append(f"| {label.replace('_vs_', ' vs ')} (trực tiếp parent) | **{rep['overall']}** | {s.get('PASS', 0)} | "
+                 f"{s.get('FAIL', 0)} | {s.get('NOT_RUN', 0)} |")
     L.append("")
 
     L.append(f"## Bảng speedup chính — scene `{primary_scene}` (chọn trước theo Mục 20.5)\n")
-    L.append("| Size | Version | E2E avg (ms) | E2E min | Kernel avg | S5 avg | vs V0 | vs parent | Status |")
-    L.append("|---|---|---:|---:|---:|---:|---:|---:|---|")
+    L.append("| Size | Version | E2E avg (ms) | E2E min | Kernel avg | S1 avg | S5 avg | vs V0 | vs parent | Status |")
+    L.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---|")
     for size in sizes:
         for v in versions:
             r = next((x for x in rows if x["case"] == primary_scene and x["size"] == size and x["version"] == f"V{v}"), None)
             if r is None or not r["timing_ms"]:
-                L.append(f"| {size} | V{v} | N/A | N/A | N/A | N/A | N/A | N/A | {r['exec_verdict'] if r else 'NOT_RUN'} |")
+                L.append(f"| {size} | V{v} | N/A | N/A | N/A | N/A | N/A | N/A | N/A | {r['exec_verdict'] if r else 'NOT_RUN'} |")
                 continue
             t = r["timing_ms"]
             L.append(f"| {size} | V{v} | {_f(t['end_to_end']['avg'])} | {_f(t['end_to_end']['min'])} | "
-                     f"{_f(t['kernel_total']['avg'])} | {_f(t['stage5_ransac']['avg'])} | "
+                     f"{_f(t['kernel_total']['avg'])} | {_f(t['stage1_preprocess']['avg'])} | "
+                     f"{_f(t['stage5_ransac']['avg'])} | "
                      f"{_x(r['speedup_vs_v0'])} | {_x(r['speedup_vs_parent'])} | {r['status']} |")
     L.append("")
 
     L.append("## Trung bình trên các case theo size (cách trình bày Mục 25.8)\n")
-    L.append("| Size | Version | Số case | S5 (ms) | Kernel (ms) | H2D | D2H | E2E (ms) | E2E vs V0 | E2E vs parent | Kernel vs parent | S5 vs parent |")
-    L.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    L.append("| Size | Version | Số case | S1 (ms) | S5 (ms) | Kernel (ms) | H2D | D2H | E2E (ms) | E2E vs V0 | E2E vs parent | Kernel vs parent | S1 vs parent | S5 vs parent |")
+    L.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for size in sizes:
         for v in versions:
             e = means[size][f"V{v}"]
-            L.append(f"| {size} | V{v} | {e['n_cases']} | {_f(e.get('stage5_ransac_avg_mean'))} | "
+            L.append(f"| {size} | V{v} | {e['n_cases']} | {_f(e.get('stage1_preprocess_avg_mean'))} | "
+                     f"{_f(e.get('stage5_ransac_avg_mean'))} | "
                      f"{_f(e.get('kernel_total_avg_mean'))} | {_f(e.get('h2d_avg_mean'))} | {_f(e.get('d2h_avg_mean'))} | "
                      f"{_f(e.get('end_to_end_avg_mean'))} | {_x(e.get('speedup_vs_v0_from_means'))} | "
                      f"{_x(e.get('speedup_vs_parent_from_means'))} | "
                      f"{_x(e.get('kernel_speedup_vs_parent_from_means'))} | "
+                     f"{_x(e.get('s1_speedup_vs_parent_from_means'))} | "
                      f"{_x(e.get('s5_speedup_vs_parent_from_means'))} |")
     L.append("")
 
@@ -542,9 +563,24 @@ def parse_args(argv=None):
     p.add_argument("--timeout", type=int, default=900, help="Timeout mỗi lệnh (giây)")
     p.add_argument("--overwrite", action="store_true", help="Cho phép ghi đè session đã tồn tại")
     p.add_argument("--dry-run", action="store_true", help="Chỉ in lệnh sẽ chạy")
+    p.add_argument("--pairs", nargs="+", default=None, metavar="CASE:SIZE",
+                   help="Chỉ chạy các cặp case:size này (thay cho tích cases × sizes), ví dụ challenging:small")
+    p.add_argument("--parent-reports", action="store_true",
+                   help="Ghi thêm correctness/V<n>_vs_<parent>.json (so trực tiếp parent) và tính vào overall")
     args = p.parse_args(argv)
     if args.runs <= 0:
         p.error("--runs phải là số nguyên dương")
+    if args.pairs is not None:
+        parsed = []
+        for item in args.pairs:
+            case, sep, size = item.partition(":")
+            if not sep or not case or not size:
+                p.error(f"--pairs cần dạng CASE:SIZE, nhận được {item!r}")
+            if (case, size) not in parsed:
+                parsed.append((case, size))
+        args.pairs = parsed
+        args.cases = list(dict.fromkeys(c for c, _ in parsed))
+        args.sizes = list(dict.fromkeys(s for _, s in parsed))
     if not re.fullmatch(r"[A-Za-z0-9._-]+", args.session_id):
         p.error("--session-id chỉ gồm chữ, số, '.', '_' hoặc '-'")
     return args
@@ -570,15 +606,16 @@ def main(argv=None) -> int:
     if sizes is None:
         dm = json.loads(Path(args.dataset_manifest).read_text(encoding="utf-8"))
         sizes = list(dm.get("resolutions", {}).keys()) or DEFAULT_SIZES
+    # Danh sách cấu hình (case, size) theo thứ tự chạy: mặc định tích cases × sizes như cũ.
+    config_pairs = args.pairs if args.pairs is not None else [(c, s) for c in args.cases for s in sizes]
 
     if args.dry_run:
-        for case in args.cases:
-            for size in sizes:
-                for v in args.versions:
-                    print(" ".join(build_command(binary, dataset_root / case / f"left_{size}.jpg",
-                                                 dataset_root / case / f"right_{size}.jpg",
-                                                 session_dir / f"V{v}" / f"{case}-{size}.png", v, args.runs,
-                                                 session_dir / f"V{v}" / f"{case}-{size}.json")))
+        for case, size in config_pairs:
+            for v in args.versions:
+                print(" ".join(build_command(binary, dataset_root / case / f"left_{size}.jpg",
+                                             dataset_root / case / f"right_{size}.jpg",
+                                             session_dir / f"V{v}" / f"{case}-{size}.png", v, args.runs,
+                                             session_dir / f"V{v}" / f"{case}-{size}.json")))
         return 0
 
     hits = profiler_environment()
@@ -593,13 +630,15 @@ def main(argv=None) -> int:
         return 2
     session_dir.mkdir(parents=True, exist_ok=True)
 
-    inputs = [dataset_root / c / f"{side}_{s}.jpg" for c in args.cases for s in sizes for side in ("left", "right")]
+    inputs = [dataset_root / c / f"{side}_{s}.jpg" for c, s in config_pairs for side in ("left", "right")]
     missing = [str(p) for p in inputs if not p.is_file()]
     if missing:
         print(f"[Lỗi] Thiếu ảnh đầu vào: {missing[:5]}{' ...' if len(missing) > 5 else ''}")
         return 2
     config = {"versions": args.versions, "cases": args.cases, "sizes": sizes, "runs": args.runs,
               "warmups": 1, "binary_sha256": sha256_file(binary), "timeout_s": args.timeout}
+    if args.pairs is not None:  # Chỉ thêm khóa khi dùng --pairs để config_hash của ma trận đầy đủ không đổi.
+        config["pairs"] = [f"{c}:{s}" for c, s in config_pairs]
     session = {
         "schema_version": "1.0",
         "session_id": args.session_id,
@@ -618,48 +657,51 @@ def main(argv=None) -> int:
     print("=========================================================")
     print(f"Session {args.session_id} | GPU: {session['environment']['nvidia_smi']}")
     print(f"Source SHA: {session['source_sha']} (dirty={session['source_tree_dirty']})")
-    print(f"Ma trận: {len(args.versions)} version × {len(args.cases)} case × {len(sizes)} size, runs={args.runs}")
+    if args.pairs is not None:
+        print(f"Ma trận: {len(args.versions)} version × {len(config_pairs)} cặp {config['pairs']}, runs={args.runs}")
+    else:
+        print(f"Ma trận: {len(args.versions)} version × {len(args.cases)} case × {len(sizes)} size, runs={args.runs}")
     print("=========================================================")
 
     records = {}
     raw_path = session_dir / "raw_runs.jsonl"
     with open(raw_path, "w", encoding="utf-8") as raw:
-        for case in args.cases:
-            for size in sizes:
-                for v in args.versions:
-                    rec, data, per_runs = run_config(binary, dataset_root, session_dir, case, size, v,
-                                                     args.runs, args.timeout, manifest)
-                    records[(case, size, v)] = {"rec": rec, "data": data, "per_runs": per_runs}
-                    base = {"session_id": args.session_id, "case": case, "size": size, "version": f"V{v}",
-                            "exit_code": rec.get("exit_code")}
-                    if per_runs:
-                        for pr in per_runs:
-                            raw.write(json.dumps({**base, "warmup": False, "run_index": pr["run_index"],
-                                                  "runs_declared": pr["runs_declared"], "source": "stdout",
-                                                  "timing_ms": pr["fields_ms"], "status": pr["status"],
-                                                  "transfer_bytes": pr.get('transfer_bytes'), 'cuda_errors': pr.get('cuda_errors'),
-                                                  "diagnostics": pr.get("diagnostics")},
-                                                 ensure_ascii=False) + "\n")
-                    else:
-                        raw.write(json.dumps({**base, "warmup": None, "run_index": None, "source": "not_available",
-                                              "per_run_available": False,
-                                              "reason": "Binary không in dòng per-run cho version này; "
-                                                        "chỉ có aggregate trong metrics JSON",
-                                              "status": rec.get("status")}, ensure_ascii=False) + "\n")
-                    t = (data or {}).get("timing_ms", {})
-                    e2e = t.get("end_to_end", {}).get("avg")
-                    s5 = t.get("stage5_ransac", {}).get("avg")
-                    print(f"  {case:14s} {size:6s} V{v} | {rec['verdict']:7s} | exit={rec.get('exit_code')} | "
-                          f"{str(rec.get('status')):14s} | S5={_f(s5)} | E2E={_f(e2e)} ms")
-                    for msg in rec["checks"]:
-                        print(f"      - {msg}")
+        for case, size in config_pairs:
+            for v in args.versions:
+                rec, data, per_runs = run_config(binary, dataset_root, session_dir, case, size, v,
+                                                 args.runs, args.timeout, manifest)
+                records[(case, size, v)] = {"rec": rec, "data": data, "per_runs": per_runs}
+                base = {"session_id": args.session_id, "case": case, "size": size, "version": f"V{v}",
+                        "exit_code": rec.get("exit_code")}
+                if per_runs:
+                    for pr in per_runs:
+                        raw.write(json.dumps({**base, "warmup": False, "run_index": pr["run_index"],
+                                              "runs_declared": pr["runs_declared"], "source": "stdout",
+                                              "timing_ms": pr["fields_ms"], "status": pr["status"],
+                                              "transfer_bytes": pr.get('transfer_bytes'), 'cuda_errors': pr.get('cuda_errors'),
+                                              "diagnostics": pr.get("diagnostics")},
+                                             ensure_ascii=False) + "\n")
+                else:
+                    raw.write(json.dumps({**base, "warmup": None, "run_index": None, "source": "not_available",
+                                          "per_run_available": False,
+                                          "reason": "Binary không in dòng per-run cho version này; "
+                                                    "chỉ có aggregate trong metrics JSON",
+                                          "status": rec.get("status")}, ensure_ascii=False) + "\n")
+                t = (data or {}).get("timing_ms", {})
+                e2e = t.get("end_to_end", {}).get("avg")
+                s1 = t.get("stage1_preprocess", {}).get("avg")
+                s5 = t.get("stage5_ransac", {}).get("avg")
+                print(f"  {case:14s} {size:6s} V{v} | {rec['verdict']:7s} | exit={rec.get('exit_code')} | "
+                      f"{str(rec.get('status')):14s} | S1={_f(s1)} | S5={_f(s5)} | E2E={_f(e2e)} ms")
+                for msg in rec["checks"]:
+                    print(f"      - {msg}")
 
     rows = aggregate(records, manifest)
 
     # Correctness trước khi công bố speedup (Mục 20.6).
     correctness = {}
     if 0 in args.versions:
-        pairs = [(c, s) for c in args.cases for s in sizes]
+        pairs = list(config_pairs)
         for v in args.versions:
             if v == 0:
                 continue
@@ -673,6 +715,19 @@ def main(argv=None) -> int:
             vcg.print_report(rep)
     else:
         print("[Cảnh báo] Không có V0 trong session: không kiểm correctness và không có speedup_vs_v0.")
+    # Tùy chọn (--parent-reports): so trực tiếp Vn với parent V(n-1) đầy đủ SSIM/IoU/status/model.
+    parent_correctness = {}
+    if args.parent_reports:
+        for v in args.versions:
+            parent = (manifest.get(f"V{v}") or {}).get("parent")
+            if v == 0 or parent in (None, "None", "V0") or int(parent[1:]) not in args.versions:
+                continue
+            rep = vcg.compare_dirs(session_dir / parent, session_dir / f"V{v}", pairs=list(config_pairs),
+                                   gt_path=Path(args.gt))
+            vcg.dump_json(rep, session_dir / "correctness" / f"V{v}_vs_{parent}.json")
+            parent_correctness[f"V{v}_vs_{parent}"] = rep
+            print()
+            vcg.print_report(rep)
     for r in rows:
         rep = correctness.get(r["version"])
         r["correctness"] = None if rep is None else next(
@@ -680,13 +735,15 @@ def main(argv=None) -> int:
 
     means = by_size_means(rows, args.versions, sizes, args.cases, manifest)
     exec_ok = all(item["rec"]["verdict"] == "PASS" for item in records.values())
-    corr_ok = all(rep["overall"] == "PASS" for rep in correctness.values())
+    corr_ok = all(rep["overall"] == "PASS" for rep in [*correctness.values(), *parent_correctness.values()])
     result = {"session_id": args.session_id, "overall": "PASS" if exec_ok and corr_ok else "FAIL",
               "exec_ok": exec_ok, "correctness_ok": corr_ok if correctness else None,
               "speedup_formula": {"speedup_vs_v0": "avg_E2E(V0)/avg_E2E(v)",
                                   "speedup_vs_parent": "avg_E2E(parent(v))/avg_E2E(v)",
                                   "kernel_*": "cùng công thức trên kernel_total.avg (nhãn riêng, không thay E2E)"},
               "rows": rows, "by_size_mean_over_cases": means,
+              **({"parent_correctness": {k: {"overall": v["overall"], "summary": v.get("summary")}
+                                         for k, v in parent_correctness.items()}} if parent_correctness else {}),
               "runs": [item["rec"] for item in records.values()]}
     vcg.dump_json(result, session_dir / "aggregate.json")
     write_csv(rows, session_dir / "aggregate.csv")
@@ -695,7 +752,8 @@ def main(argv=None) -> int:
         primary = json.loads(Path(args.version_manifest).read_text(encoding="utf-8")).get("primary_speedup_scene", primary)
     except (OSError, json.JSONDecodeError):
         pass
-    write_summary_md(session_dir / "summary.md", session, rows, means, correctness, args.versions, sizes, primary)
+    write_summary_md(session_dir / "summary.md", session, rows, means, correctness, args.versions, sizes, primary,
+                     parent_correctness)
 
     print("\n=== Speedup trung bình trên các case (E2E avg) ===")
     if correctness and not corr_ok:

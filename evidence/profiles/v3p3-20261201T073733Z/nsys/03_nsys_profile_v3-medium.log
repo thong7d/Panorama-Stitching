@@ -1,0 +1,68 @@
+$ /usr/local/bin/nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --force-overwrite=true -o /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-medium ./stitch dataset/synthetic/left_medium.jpg dataset/synthetic/right_medium.jpg /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v3-medium.png --version 3 --runs 5
+# exit=0
+--- stdout ---
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V3 | Số lần chạy: 5
+Ảnh trái:    dataset/synthetic/left_medium.jpg (1920x1080)
+Ảnh phải:    dataset/synthetic/right_medium.jpg (1920x1080)
+Đầu ra:      /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v3-medium.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 1920x1080 px | Pano capacity: 16588800 px | VRAM còn trống: 14779 MB
+[V3 CUDA] Warm-up run...
+[V3 CUDA] Bắt đầu 5 benchmark run(s) (Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1))...
+[V3 Run 1/5] S1: 0.91 | S2: 0.88 | S3: 0.84 | S4: 1.06 | S5: 2.00 | S6: 0.37 | D2H: 3.27 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":1,"runs":5,"warmup":false,"timing_ms":{"stage1_preprocess":0.907616019,"stage2_fast_nms_topk":0.876191974,"stage3_orb_descriptor":0.838495970,"stage4_matching":1.062719941,"stage5_ransac":1.997887969,"stage6_warping_blending":0.365087986,"kernel_total":6.047999859,"h2d":3.903424025,"control":0.119270004,"d2h":3.270879984,"end_to_end":13.542871475,"residual_host_overhead":0.201297522},"transfer_bytes":{"h2d":16588800,"control":76,"d2h":14250600},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":744,"inliers":740,"transform_model":"homography","homography_a_to_b":[1.015604973,-0.021412808,-1158.052001953,0.021461997,1.014541745,-27.837301254,0.000014018,0.000006051,1.000000000]}
+[V3 Run 2/5] S1: 0.90 | S2: 0.87 | S3: 0.84 | S4: 1.06 | S5: 2.00 | S6: 0.38 | D2H: 3.83 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":2,"runs":5,"warmup":false,"timing_ms":{"stage1_preprocess":0.904479980,"stage2_fast_nms_topk":0.871616006,"stage3_orb_descriptor":0.838176012,"stage4_matching":1.061184049,"stage5_ransac":2.002815962,"stage6_warping_blending":0.376895994,"kernel_total":6.055168152,"h2d":3.561376095,"control":0.123274997,"d2h":3.834944010,"end_to_end":13.806640625,"residual_host_overhead":0.231877565},"transfer_bytes":{"h2d":16588800,"control":76,"d2h":14250600},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":744,"inliers":740,"transform_model":"homography","homography_a_to_b":[1.015604973,-0.021412808,-1158.052001953,0.021461997,1.014541745,-27.837301254,0.000014018,0.000006051,1.000000000]}
+[V3 Run 3/5] S1: 0.78 | S2: 0.79 | S3: 0.75 | S4: 0.90 | S5: 1.64 | S6: 0.32 | D2H: 3.70 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":3,"runs":5,"warmup":false,"timing_ms":{"stage1_preprocess":0.779519975,"stage2_fast_nms_topk":0.790271997,"stage3_orb_descriptor":0.747776031,"stage4_matching":0.896448016,"stage5_ransac":1.642207980,"stage6_warping_blending":0.319487989,"kernel_total":5.175712109,"h2d":3.712480068,"control":0.158858001,"d2h":3.695775986,"end_to_end":13.042927742,"residual_host_overhead":0.300101519},"transfer_bytes":{"h2d":16588800,"control":76,"d2h":14250600},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":744,"inliers":740,"transform_model":"homography","homography_a_to_b":[1.015604973,-0.021412808,-1158.052001953,0.021461997,1.014541745,-27.837301254,0.000014018,0.000006051,1.000000000]}
+[V3 Run 4/5] S1: 0.78 | S2: 0.79 | S3: 0.75 | S4: 0.90 | S5: 1.64 | S6: 0.32 | D2H: 3.62 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":4,"runs":5,"warmup":false,"timing_ms":{"stage1_preprocess":0.778303981,"stage2_fast_nms_topk":0.785120010,"stage3_orb_descriptor":0.749343991,"stage4_matching":0.899487972,"stage5_ransac":1.638880014,"stage6_warping_blending":0.318239987,"kernel_total":5.169376373,"h2d":3.704864025,"control":0.160151005,"d2h":3.623359919,"end_to_end":12.951472282,"residual_host_overhead":0.293720961},"transfer_bytes":{"h2d":16588800,"control":76,"d2h":14250600},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":744,"inliers":740,"transform_model":"homography","homography_a_to_b":[1.015604973,-0.021412808,-1158.052001953,0.021461997,1.014541745,-27.837301254,0.000014018,0.000006051,1.000000000]}
+[V3 Run 5/5] S1: 0.78 | S2: 0.76 | S3: 0.74 | S4: 0.90 | S5: 1.63 | S6: 0.31 | D2H: 3.40 ms | SUCCESS
+[RAW_RUN] {"version":"V3","run_index":5,"runs":5,"warmup":false,"timing_ms":{"stage1_preprocess":0.775712013,"stage2_fast_nms_topk":0.755840003,"stage3_orb_descriptor":0.738048017,"stage4_matching":0.895936012,"stage5_ransac":1.633056045,"stage6_warping_blending":0.309119999,"kernel_total":5.107712269,"h2d":3.817919970,"control":0.117915004,"d2h":3.397183895,"end_to_end":12.682170868,"residual_host_overhead":0.241439819},"transfer_bytes":{"h2d":16588800,"control":76,"d2h":14250600},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":744,"inliers":740,"transform_model":"homography","homography_a_to_b":[1.015604973,-0.021412808,-1158.052001953,0.021461997,1.014541745,-27.837301254,0.000014018,0.000006051,1.000000000]}
+[V3 GPU Kernels S1..S6] TB: 5.511 ms | Trung vị: 5.176 ms | Min: 5.108 ms
+[V3 Transfers] H2D: 3.740 ms | Control: 0.136 ms | D2H: 3.564 ms
+[V3 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=744 Inliers=740 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 5, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    0.829 ms | Trung vị:    0.780 ms | Tối thiểu:    0.776 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    0.816 ms | Trung vị:    0.790 ms | Tối thiểu:    0.756 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    0.782 ms | Trung vị:    0.749 ms | Tối thiểu:    0.738 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    0.963 ms | Trung vị:    0.899 ms | Tối thiểu:    0.896 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    1.783 ms | Trung vị:    1.642 ms | Tối thiểu:    1.633 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    0.338 ms | Trung vị:    0.319 ms | Tối thiểu:    0.309 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:    5.511 ms | Trung vị:    5.176 ms | Tối thiểu:    5.108 ms
+  Toàn quy trình End-to-End:     TB:   13.205 ms | Trung vị:   13.043 ms | Tối thiểu:   12.682 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      744 | Số inliers: 740 (99.46%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01560,    -0.02141, -1158.05200]
+    [    0.02146,     1.01454,   -27.83730]
+    [    0.00001,     0.00001,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/pano-v3-medium.png (3150x1131)
+Collecting data...
+Generating '/tmp/nsys-report-6dd7.qdstrm'
+
+[1/1] [0%                          ] nsys-v3-medium.nsys-rep
+[1/1] [0%                          ] nsys-v3-medium.nsys-rep
+[1/1] [===================79%      ] nsys-v3-medium.nsys-rep
+[1/1] [===================80%      ] nsys-v3-medium.nsys-rep
+[1/1] [===================81%      ] nsys-v3-medium.nsys-rep
+[1/1] [===================82%      ] nsys-v3-medium.nsys-rep
+[1/1] [========================100%] nsys-v3-medium.nsys-rep
+[1/1] [========================100%] nsys-v3-medium.nsys-rep
+Generated:
+	/content/group19_v3p3/output/v3_p3/v3p3-20261201T073733Z/nsys-v3-medium.nsys-rep
+
+--- stderr ---
+
