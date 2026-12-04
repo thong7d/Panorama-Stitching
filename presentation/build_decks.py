@@ -1,4 +1,4 @@
-"""Build 16:9 PowerPoint decks for Group 19 (25-minute video & 10-minute Q&A)."""
+"""Build 16:9 PowerPoint decks for Group 19 in a clean, basic academic style."""
 from pathlib import Path
 from PIL import Image as PILImage
 from pptx import Presentation
@@ -13,23 +13,13 @@ ASSETS = PRES_DIR / "assets"
 FIGS = ROOT / "evidence/optimizations/v3p3-20261201T073733Z/figures"
 AUDIT = ROOT / "evidence/reviews/g1_g2_visual_audit"
 
-# Theme Colors
-C_NAVY = RGBColor(15, 23, 42)       # #0F172A
-C_INK = RGBColor(30, 41, 59)        # #1E293B
-C_MUTED = RGBColor(100, 116, 139)   # #64748B
-C_BLUE = RGBColor(29, 78, 216)      # #1D4ED8
-C_BLUE_LT = RGBColor(239, 246, 255) # #EFF6FF
-C_TEAL = RGBColor(13, 148, 136)     # #0D9488
-C_GREEN = RGBColor(22, 163, 74)     # #16A34A
-C_GREEN_LT = RGBColor(240, 253, 244)
-C_ORANGE = RGBColor(234, 88, 12)    # #EA580C
-C_ORANGE_LT = RGBColor(255, 247, 237)
-C_RED = RGBColor(220, 38, 38)       # #DC2626
-C_RED_LT = RGBColor(254, 242, 242)
-C_PURPLE = RGBColor(124, 58, 237)   # #7C3AED
-C_PURPLE_LT = RGBColor(245, 243, 255)
-C_LIGHT = RGBColor(248, 250, 252)   # #F8FAFC
-C_BORDER = RGBColor(203, 213, 225)  # #CBD5E1
+# Minimalist Classic Academic Palette
+C_NAVY = RGBColor(30, 58, 95)       # #1E3A5F Primary dark navy accent
+C_INK = RGBColor(17, 24, 39)        # #111827 Charcoal black text
+C_MUTED = RGBColor(75, 85, 99)      # #4B5563 Slate gray text
+C_TINT = RGBColor(248, 250, 252)    # #F8FAFC Subtle table zebra / light box
+C_BORDER = RGBColor(203, 213, 225)  # #CBD5E1 Thin hairline border
+C_RED = RGBColor(153, 27, 27)       # #991B1B Muted brick red for bottleneck data only
 C_WHITE = RGBColor(255, 255, 255)
 
 FONT_MAIN = "Segoe UI"
@@ -48,11 +38,13 @@ def blank_slide(prs):
 
 
 def add_header(slide, title_upper, slide_num=1, total_slides=17):
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.08))
+    # Subtle thin navy top rule
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.05))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = C_BLUE
+    bar.fill.fore_color.rgb = C_NAVY
     bar.line.fill.background()
 
+    # Single compact UPPERCASE Header
     tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.22), Inches(12.23), Inches(0.50))
     tf = tb.text_frame
     tf.word_wrap = False
@@ -62,21 +54,23 @@ def add_header(slide, title_upper, slide_num=1, total_slides=17):
     r = p.add_run()
     r.text = title_upper.upper()
     r.font.name = FONT_MAIN
-    r.font.size = Pt(18.5)
+    r.font.size = Pt(19.5)
     r.font.bold = True
     r.font.color.rgb = C_NAVY
 
+    # Clean hairline divider
     div = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.55), Inches(0.78), Inches(12.23), Inches(0.015))
     div.fill.solid()
     div.fill.fore_color.rgb = C_BORDER
     div.line.fill.background()
 
+    # Minimal footer
     ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.14), Inches(10.0), Inches(0.28))
     ftf = ft.text_frame
     ftf.margin_left = ftf.margin_top = 0
     fp = ftf.paragraphs[0]
     fr = fp.add_run()
-    fr.text = "CSC14120 — Lập trình Song song  |  Nhóm 19: Ghép ảnh Panorama trên CPU & GPU CUDA"
+    fr.text = "CSC14120 — Lập trình song song  |  Nhóm 19: Ghép ảnh Panorama trên CPU và GPU CUDA"
     fr.font.name = FONT_MAIN
     fr.font.size = Pt(10)
     fr.font.color.rgb = C_MUTED
@@ -89,7 +83,7 @@ def add_header(slide, title_upper, slide_num=1, total_slides=17):
     pr = pp.add_run()
     pr.text = f"{slide_num} / {total_slides}"
     pr.font.name = FONT_MAIN
-    pr.font.size = Pt(10.5)
+    pr.font.size = Pt(10)
     pr.font.bold = True
     pr.font.color.rgb = C_NAVY
 
@@ -110,44 +104,50 @@ def add_picture_fit(slide, img_path, left, top, max_w, max_h, center_v=True):
     return slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), Inches(w), Inches(h))
 
 
-def add_card(slide, left, top, width, height, title, bullets, fill=C_LIGHT, border=C_BORDER, title_color=C_NAVY, font_size=13.5, mono_first=False):
-    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
-    box.adjustments[0] = 0.04
+def add_panel(slide, left, top, width, height, title, bullets, fill=C_WHITE, border=C_BORDER, title_color=C_NAVY, font_size=13.0, left_accent=False):
+    # Flat clean rectangle instead of pastel rounded pills
+    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     box.fill.solid()
     box.fill.fore_color.rgb = fill
     box.line.color.rgb = border
-    box.line.width = Pt(1.25)
+    box.line.width = Pt(1.0)
 
-    tb = slide.shapes.add_textbox(Inches(left + 0.18), Inches(top + 0.12), Inches(width - 0.36), Inches(height - 0.22))
+    if left_accent:
+        acc = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(0.05), Inches(height))
+        acc.fill.solid()
+        acc.fill.fore_color.rgb = title_color
+        acc.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(left + 0.16), Inches(top + 0.11), Inches(width - 0.30), Inches(height - 0.20))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
 
     p0 = tf.paragraphs[0]
-    p0.space_after = Pt(6)
+    p0.space_after = Pt(5)
     r0 = p0.add_run()
     r0.text = title
     r0.font.name = FONT_MAIN
-    r0.font.size = Pt(font_size + 2)
+    r0.font.size = Pt(font_size + 1.5)
     r0.font.bold = True
     r0.font.color.rgb = title_color
 
     for b in bullets:
         p = tf.add_paragraph()
-        p.space_after = Pt(4.5)
+        p.space_after = Pt(4)
         if isinstance(b, tuple):
             lead, rest = b
             r1 = p.add_run()
             r1.text = lead + " "
-            r1.font.name = FONT_MONO if mono_first else FONT_MAIN
+            r1.font.name = FONT_MAIN
             r1.font.size = Pt(font_size)
             r1.font.bold = True
-            r1.font.color.rgb = C_NAVY
+            r1.font.color.rgb = C_INK
             r2 = p.add_run()
             r2.text = rest
             r2.font.name = FONT_MAIN
             r2.font.size = Pt(font_size)
-            r2.font.color.rgb = C_INK
+            r2.font.color.rgb = C_MUTED
         else:
             r = p.add_run()
             r.text = b
@@ -156,7 +156,7 @@ def add_card(slide, left, top, width, height, title, bullets, fill=C_LIGHT, bord
             r.font.color.rgb = C_INK
 
 
-def add_table(slide, left, top, width, height, headers, rows, col_widths=None, font_size=11.5, header_bg=C_NAVY):
+def add_table(slide, left, top, width, height, headers, rows, col_widths=None, font_size=11.5):
     tbl_shape = slide.shapes.add_table(len(rows) + 1, len(headers), Inches(left), Inches(top), Inches(width), Inches(height))
     tbl = tbl_shape.table
     if col_widths:
@@ -166,7 +166,7 @@ def add_table(slide, left, top, width, height, headers, rows, col_widths=None, f
     for j, h in enumerate(headers):
         cell = tbl.cell(0, j)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = header_bg
+        cell.fill.fore_color.rgb = C_NAVY
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         tf = cell.text_frame
         tf.margin_left = tf.margin_right = Inches(0.08)
@@ -181,7 +181,7 @@ def add_table(slide, left, top, width, height, headers, rows, col_widths=None, f
         r.font.color.rgb = C_WHITE
 
     for i, row in enumerate(rows):
-        bg = C_WHITE if i % 2 == 0 else C_LIGHT
+        bg = C_WHITE if i % 2 == 0 else C_TINT
         for j, val in enumerate(row):
             cell = tbl.cell(i + 1, j)
             cell.fill.solid()
@@ -196,47 +196,40 @@ def add_table(slide, left, top, width, height, headers, rows, col_widths=None, f
             r.text = val
             r.font.name = FONT_MAIN
             r.font.size = Pt(font_size)
-            r.font.bold = (j == 0 or ("35." in val or "PASS" in val or "2.76x" in val or "38.09%" in val or "28.7%" in val))
-            if "PASS" in val or "35.26x" in val or "161.13x" in val:
-                r.font.color.rgb = C_GREEN
-            elif "38.09%" in val or "LOW_CONFIDENCE" in val:
+            is_emph = (j == 0 or "35.26x" in val or "2.76x" in val or "38.09%" in val or "24.35%" in val)
+            r.font.bold = is_emph
+            if "38.09%" in val:
                 r.font.color.rgb = C_RED
+            elif "35.26x" in val or "24.35%" in val:
+                r.font.color.rgb = C_NAVY
             else:
                 r.font.color.rgb = C_INK
 
 
 # ==============================================================================
-# SHARED SLIDE BUILDERS (aligned 1-to-1 between 25m and 10m decks)
+# SLIDES
 # ==============================================================================
 
 def slide_title(prs):
     s = blank_slide(prs)
-    bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
-    bg.fill.solid()
-    bg.fill.fore_color.rgb = C_NAVY
-    bg.line.fill.background()
-
-    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.12))
+    # Crisp academic white layout with top & bottom navy rules
+    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.10))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = C_GREEN
+    bar.fill.fore_color.rgb = C_NAVY
     bar.line.fill.background()
 
-    badge = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(0.75), Inches(5.6), Inches(0.45))
-    badge.fill.solid()
-    badge.fill.fore_color.rgb = RGBColor(30, 58, 138)
-    badge.line.color.rgb = RGBColor(96, 165, 250)
-    btf = badge.text_frame
-    btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    bp = btf.paragraphs[0]
-    bp.alignment = PP_ALIGN.CENTER
-    br = bp.add_run()
-    br.text = "CSC14120 — LẬP TRÌNH SONG SONG (VNU-HCM US)"
-    br.font.name = FONT_MAIN
-    br.font.size = Pt(13)
-    br.font.bold = True
-    br.font.color.rgb = RGBColor(191, 219, 254)
+    # Course label
+    cb = s.shapes.add_textbox(Inches(0.8), Inches(0.75), Inches(11.7), Inches(0.40))
+    cp = cb.text_frame.paragraphs[0]
+    cr = cp.add_run()
+    cr.text = "CSC14120 — LẬP TRÌNH SONG SONG (TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN, ĐHQG-HCM)"
+    cr.font.name = FONT_MAIN
+    cr.font.size = Pt(13)
+    cr.font.bold = True
+    cr.font.color.rgb = C_NAVY
 
-    tb = s.shapes.add_textbox(Inches(0.8), Inches(1.45), Inches(11.7), Inches(1.5))
+    # Main Title
+    tb = s.shapes.add_textbox(Inches(0.8), Inches(1.30), Inches(11.7), Inches(1.55))
     tf = tb.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
@@ -244,229 +237,199 @@ def slide_title(prs):
     r = p.add_run()
     r.text = "Ghép ảnh Panorama trên CPU và GPU CUDA"
     r.font.name = FONT_MAIN
-    r.font.size = Pt(40)
+    r.font.size = Pt(38)
     r.font.bold = True
-    r.font.color.rgb = C_WHITE
+    r.font.color.rgb = C_INK
 
     p2 = tf.add_paragraph()
     r2 = p2.add_run()
-    r2.text = "Kiến trúc Pipeline 6 Stage, Quản lý Bộ nhớ RAII & Tối ưu Hóa Dựa trên Profiling (V0 → V3)"
+    r2.text = "Kiến trúc pipeline 6 giai đoạn, quản lý bộ nhớ RAII và tối ưu hóa dựa trên profiling (V0 → V3)"
     r2.font.name = FONT_MAIN
     r2.font.size = Pt(18)
-    r2.font.color.rgb = RGBColor(148, 163, 184)
+    r2.font.color.rgb = C_MUTED
 
-    g_lbl = s.shapes.add_textbox(Inches(0.8), Inches(3.25), Inches(11.7), Inches(0.4))
-    gp = g_lbl.text_frame.paragraphs[0]
+    # Horizontal divider
+    div = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.8), Inches(2.98), Inches(11.73), Inches(0.02))
+    div.fill.solid()
+    div.fill.fore_color.rgb = C_NAVY
+    div.line.fill.background()
+
+    # Group 19 table instead of colorful floating cards
+    gl = s.shapes.add_textbox(Inches(0.8), Inches(3.22), Inches(11.7), Inches(0.40))
+    gp = gl.text_frame.paragraphs[0]
     gr = gp.add_run()
     gr.text = "NHÓM 19"
     gr.font.name = FONT_MAIN
     gr.font.size = Pt(15)
     gr.font.bold = True
-    gr.font.color.rgb = RGBColor(134, 239, 172)
+    gr.font.color.rgb = C_NAVY
 
-    members = [
-        ("Phạm Minh Thông", "23120364", "Stage 1, Stage 5, CudaWorkspace\nTối ưu V2 & V3, Tích hợp hệ thống"),
-        ("Nguyễn Lê Tấn Tiến", "23120369", "Stage 2, Stage 3, Dataset\nUnit test CUDA, Phân tích ncu & Visual"),
-        ("Đào Quốc Tuấn", "23120392", "Stage 4, Stage 6, Harness V0..V3\nSanitizer, nsys & Báo cáo phân tích"),
-    ]
-    for i, (name, mssv, scope) in enumerate(members):
-        mx = 0.8 + i * 3.98
-        card = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(mx), Inches(3.75), Inches(3.72), Inches(1.85))
-        card.adjustments[0] = 0.06
-        card.fill.solid()
-        card.fill.fore_color.rgb = RGBColor(30, 41, 59)
-        card.line.color.rgb = RGBColor(71, 85, 105)
-        ctf = card.text_frame
-        ctf.word_wrap = True
-        ctf.margin_left = Inches(0.2)
-        ctf.margin_top = Inches(0.18)
+    add_table(
+        s, 0.8, 3.68, 11.73, 2.25,
+        ["Họ và tên", "MSSV", "Nhiệm vụ phụ trách"],
+        [
+            ["Phạm Minh Thông", "23120364", "Stage 1, Stage 5, thiết kế CudaWorkspace, tối ưu V2 & V3, tích hợp hệ thống"],
+            ["Nguyễn Lê Tấn Tiến", "23120369", "Stage 2, Stage 3, tiền xử lý bộ dữ liệu, kiểm thử CUDA và phân tích Nsight Compute"],
+            ["Đào Quốc Tuấn", "23120392", "Stage 4, Stage 6, hệ thống benchmark V0..V3, Compute Sanitizer và Nsight Systems"],
+        ],
+        col_widths=[2.6, 1.5, 7.63], font_size=13,
+    )
 
-        cp0 = ctf.paragraphs[0]
-        cp0.space_after = Pt(4)
-        cr0 = cp0.add_run()
-        cr0.text = name
-        cr0.font.name = FONT_MAIN
-        cr0.font.size = Pt(17)
-        cr0.font.bold = True
-        cr0.font.color.rgb = C_WHITE
-
-        cp1 = ctf.add_paragraph()
-        cp1.space_after = Pt(8)
-        cr1 = cp1.add_run()
-        cr1.text = mssv
-        cr1.font.name = FONT_MAIN
-        cr1.font.size = Pt(12.5)
-        cr1.font.bold = True
-        cr1.font.color.rgb = RGBColor(96, 165, 250)
-
-        cp2 = ctf.add_paragraph()
-        cr2 = cp2.add_run()
-        cr2.text = scope
-        cr2.font.name = FONT_MAIN
-        cr2.font.size = Pt(12)
-        cr2.font.color.rgb = RGBColor(203, 213, 225)
-
-    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.8), Inches(6.05), Inches(11.7), Inches(0.72))
-    strip.fill.solid()
-    strip.fill.fore_color.rgb = RGBColor(20, 83, 45)
-    strip.line.color.rgb = C_GREEN
-    stf = strip.text_frame
-    stf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    sp = stf.paragraphs[0]
-    sp.alignment = PP_ALIGN.CENTER
+    # Plain summary line at bottom
+    sb = s.shapes.add_textbox(Inches(0.8), Inches(6.35), Inches(11.73), Inches(0.45))
+    sp = sb.text_frame.paragraphs[0]
     sr = sp.add_run()
-    sr.text = "Môi trường thực nghiệm: NVIDIA Tesla T4 (16 GB)  •  CUDA 13.0 (sm_75)  •  60 cấu hình (4 Version × 5 Scene × 3 Size)  •  Speedup 4K: 35.26x"
+    sr.text = "Môi trường thực nghiệm: NVIDIA Tesla T4 (16 GB)  |  CUDA 13.0 (sm_75)  |  60 cấu hình (4 phiên bản × 5 bộ ảnh × 3 kích thước)"
     sr.font.name = FONT_MAIN
-    sr.font.size = Pt(13)
-    sr.font.bold = True
-    sr.font.color.rgb = RGBColor(220, 252, 231)
+    sr.font.size = Pt(12.5)
+    sr.font.color.rgb = C_MUTED
 
 
 def slide_problem(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "1. BÀI TOÁN GHÉP ẢNH PANORAMA & ĐỘNG LỰC SONG SONG HÓA", num, total)
-    add_picture_fit(s, ASSETS / "problem_stitch_visual.png", 0.55, 0.94, 12.23, 4.30)
+    add_header(s, "1. BÀI TOÁN GHÉP ẢNH PANORAMA VÀ ĐỘNG LỰC SONG SONG HÓA", num, total)
+    add_picture_fit(s, ASSETS / "problem_stitch_visual.png", 0.55, 0.96, 12.23, 4.30)
 
-    cards = [
-        ("Tại sao CPU Tuần tự Chậm?", ["• Mỗi khung 4K có 8.294.400 pixels.", "• V0 CPU tuần tự mất ~1.27 giây / cặp ảnh 4K.", "• Không đáp ứng xử lý tốc độ cao."], C_RED_LT, RGBColor(252, 165, 165), C_RED),
-        ("Tính Song song Tự nhiên", ["• Pixel độc lập ở Stage 1, 2, 6 (Data-parallel).", "• 2.000 Keypoint / Match độc lập ở Stage 3, 4.", "• 2.000 giả thuyết RANSAC độc lập ở Stage 5."], C_BLUE_LT, RGBColor(147, 197, 253), C_BLUE),
-        ("Mục tiêu Đồ án (V0 → V3)", ["• Giữ nguyên 100% thuật toán & tham số giữa CPU/GPU.", "• Tăng tốc End-to-End bằng CUDA trên Tesla T4.", "• Kiểm chứng kết quả khớp V0: RMSE = 0.000 px."], C_GREEN_LT, RGBColor(134, 239, 172), C_GREEN),
+    panels = [
+        ("Tại sao CPU tuần tự chậm?", ["• Mỗi khung ảnh 4K gồm 8.294.400 điểm ảnh.", "• Phiên bản CPU tuần tự (V0) mất ~1.27 giây cho một cặp ảnh 4K.", "• Thời gian xử lý lớn khi tăng độ phân giải."], C_RED),
+        ("Tính song song tự nhiên của bài toán", ["• Các điểm ảnh độc lập ở Stage 1, 2, 6 (song song dữ liệu).", "• 2.000 đặc trưng và cặp khớp xử lý độc lập ở Stage 3, 4.", "• 2.000 giả thuyết RANSAC đánh giá độc lập ở Stage 5."], C_NAVY),
+        ("Mục tiêu đồ án (V0 → V3)", ["• Giữ nguyên 100% logic thuật toán giữa CPU và GPU.", "• Song song hóa bằng CUDA và đo trên Tesla T4.", "• Kết quả GPU phải khớp đầu ra CPU (sai số lưới 0.000 px)."], C_NAVY),
     ]
-    for i, (t, b, f, bd, tc) in enumerate(cards):
-        add_card(s, 0.55 + i * 4.15, 5.40, 3.93, 1.56, t, b, fill=f, border=bd, title_color=tc, font_size=12)
+    for i, (t, b, tc) in enumerate(panels):
+        add_panel(s, 0.55 + i * 4.15, 5.42, 3.93, 1.56, t, b, fill=C_TINT, border=C_BORDER, title_color=tc, font_size=11.5, left_accent=True)
 
 
 def slide_architecture(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "2. KIẾN TRÚC PIPELINE 6-STAGE & LUỒNG DỮ LIỆU HOST ↔ DEVICE", num, total)
-    add_picture_fit(s, ASSETS / "arch_6stage_pipeline.png", 0.50, 0.94, 12.33, 5.25)
-    add_card(
-        s, 0.55, 6.30, 12.23, 0.68,
-        "Luồng thực thi VRAM:   S1–S3 chạy độc lập trên Ảnh A & B  →  S4–S5 tìm Homography 3×3  →  S6 Warp Canvas (≤ 16× pixel); chỉ copy H2D/D2H 1 lần",
-        [], fill=C_LIGHT, border=C_BLUE, title_color=C_NAVY, font_size=12,
+    add_header(s, "2. KIẾN TRÚC PIPELINE 6 GIAI ĐOẠN VÀ LUỒNG DỮ LIỆU HOST ↔ DEVICE", num, total)
+    add_picture_fit(s, ASSETS / "arch_6stage_pipeline.png", 0.50, 0.94, 12.33, 5.30)
+    add_panel(
+        s, 0.55, 6.32, 12.23, 0.65,
+        "Luồng thực thi trên VRAM:  Stage 1–3 xử lý độc lập ảnh A và ảnh B  →  Stage 4–5 đối chiếu và tìm ma trận biến đổi 3×3  →  Stage 6 warp toàn bộ canvas",
+        [], fill=C_TINT, border=C_BORDER, title_color=C_INK, font_size=11.5, left_accent=True,
     )
 
 
 def slide_scope_matrix(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "2. PHÂN CÔNG KỸ THUẬT & MA TRẬN THỰC NGHIỆM CÔNG BẰNG", num, total)
+    add_header(s, "2. PHÂN CÔNG KỸ THUẬT VÀ MA TRẬN THỰC NGHIỆM", num, total)
     add_table(
-        s, 0.55, 1.02, 7.35, 3.85,
-        ["Phiên bản", "Cơ sở & Tối ưu chính", "Phụ trách kỹ thuật"],
+        s, 0.55, 1.04, 7.35, 3.85,
+        ["Phiên bản", "Cơ sở và kỹ thuật tối ưu", "Phụ trách thực hiện"],
         [
-            ["V0 (Baseline)", "C++17 tuần tự 1 luồng trên Host CPU (chuẩn đối chiếu)", "Thông (S1/S5), Tiến (S2/S3), Tuấn (S4/S6)"],
-            ["V1 (CUDA Base)", "Port cả 6 Stage lên GPU + CudaWorkspace RAII zero-malloc", "Thông (tích hợp, S1/S5), Tiến (S2/S3), Tuấn (S4/S6)"],
-            ["V2 (Stage 5 Opt)", "Warp-per-Hypothesis (__shfl_down_sync) + 256-th Refit", "Phạm Minh Thông (tối ưu), Tuấn & Tiến (profile/audit)"],
-            ["V3 (Stage 1 Opt)", "Gaussian 5×5 Shared-Memory Tiling (tile 20×20) + V2 S5", "Phạm Minh Thông (kernel), Tiến (ncu), Tuấn (bench)"],
+            ["V0 (Tuần tự)", "C++17 đơn luồng trên CPU (làm chuẩn đối chiếu đúng đắn)", "Thông (S1/S5), Tiến (S2/S3), Tuấn (S4/S6)"],
+            ["V1 (CUDA cơ bản)", "Đưa cả 6 stage lên GPU và thiết kế CudaWorkspace RAII", "Thông (tích hợp, S1/S5), Tiến (S2/S3), Tuấn (S4/S6)"],
+            ["V2 (Tối ưu Stage 5)", "Warp-per-hypothesis (__shfl_down_sync) và refit 256 thread", "Phạm Minh Thông (tối ưu), Tuấn và Tiến (đo/kiểm chứng)"],
+            ["V3 (Tối ưu Stage 1)", "Gaussian 5×5 shared-memory tiling (tile 20×20) + V2 Stage 5", "Phạm Minh Thông (kernel), Tiến (ncu), Tuấn (benchmark)"],
         ],
-        col_widths=[1.45, 3.45, 2.45], font_size=11.5,
+        col_widths=[1.55, 3.35, 2.45], font_size=11.5,
     )
-    add_card(
-        s, 8.15, 1.02, 4.63, 3.85,
-        "Ma trận Dataset & Quy tắc Đo chuẩn",
+    add_panel(
+        s, 8.15, 1.04, 4.63, 3.85,
+        "Bộ dữ liệu và quy tắc đo chuẩn",
         [
-            ("• 3 Độ phân giải (16:9):", "Small 1280×720 (0.92 MP) | Med 1920×1080 (2.07 MP) | Large 3840×2160 (8.29 MP)."),
-            ("• 5 Bộ ảnh đa dạng:", "site2_outdoor (chính), site1_indoor, site3_custom, challenging, synthetic (có Ground Truth)."),
-            ("• Tổng cộng:", "4 Versions × 5 Scenes × 3 Sizes = 60 cấu hình."),
-            ("• Tham số khóa & Đo chuẩn:", "Top-K=2000, RANSAC=2000; 1 warm-up + 5 timed runs; Load/Save đĩa ngoài E2E."),
+            ("• Ba độ phân giải 16:9:", "Small 1280×720, Medium 1920×1080, Large 3840×2160."),
+            ("• Năm cảnh thử nghiệm:", "site2_outdoor (chính), site1_indoor, site3_custom, challenging và synthetic (có nghiệm chuẩn)."),
+            ("• Tổng ma trận đánh giá:", "4 phiên bản × 5 bộ ảnh × 3 kích thước = 60 cấu hình."),
+            ("• Điều kiện đo công bằng:", "1 lần warm-up + 5 lần chạy tính giờ; đọc/ghi đĩa ngoài E2E."),
         ],
-        fill=C_BLUE_LT, border=RGBColor(147, 197, 253), title_color=C_BLUE, font_size=12,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=11.5, left_accent=True,
     )
-    add_card(
-        s, 0.55, 5.08, 12.23, 1.88,
-        "Nguyên tắc Kỹ thuật xuyên suốt:  Kiểm chứng Đúng đắn TRƯỚC khi so Tốc độ",
+    add_panel(
+        s, 0.55, 5.10, 12.23, 1.86,
+        "Nguyên tắc thực nghiệm: kiểm chứng đúng đắn trước khi so sánh tốc độ",
         [
-            ("• Khớp CPU V0 15/15:", "Mọi version GPU (V1, V2, V3) phải đạt grid RMSE ≤ 1.0 px, SSIM ≥ 0.98, Coverage IoU ≥ 0.99 mới được tính điểm tăng tốc."),
-            ("• Kiểm soát biến thiên (CV) & Bộ nhớ:", "Đo lại 10 runs nếu CV > 10%; mọi kernel V1–V3 đều vượt qua Compute Sanitizer (memcheck, racecheck, synccheck)."),
+            ("• Đối chiếu CPU V0 trên 15 cấu hình:", "Các bản GPU V1, V2, V3 phải đạt sai số lưới ≤ 1.0 px, chỉ số tương đồng cấu trúc SSIM ≥ 0.98 và độ phủ khung hình IoU ≥ 0.99."),
+            ("• Kiểm soát độ ổn định và bộ nhớ:", "Tự động đo lại 10 lần nếu độ biến thiên CV > 10%; kiểm tra không có lỗi truy cập bộ nhớ hay xung đột đồng bộ bằng Compute Sanitizer."),
         ],
-        fill=C_GREEN_LT, border=RGBColor(134, 239, 172), title_color=C_GREEN, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12.5, left_accent=True,
     )
 
 
 def slide_v1_mapping(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "3. V1 BASELINE: CHIẾN LƯỢC SONG SONG HÓA 6 STAGE TRÊN GPU CUDA", num, total)
+    add_header(s, "3. PHIÊN BẢN V1: CHIẾN LƯỢC SONG SONG HÓA 6 GIAI ĐOẠN TRÊN CUDA", num, total)
     add_table(
-        s, 0.55, 1.00, 12.23, 4.55,
-        ["Stage", "Nhiệm vụ xử lý", "Chiến lược Song song trên GPU (V1)", "Kernel / Thư viện tiêu biểu"],
+        s, 0.55, 1.02, 12.23, 4.55,
+        ["Giai đoạn", "Nhiệm vụ xử lý", "Cách ánh xạ song song trên GPU (V1)", "Kernel / công cụ chính"],
         [
-            ["Stage 1", "RGB → Gray & Gaussian 5×5", "Data-parallel 2D: 1 thread / 1 pixel ảnh (block 16×16)", "kernel_rgb_to_gray, kernel_gaussian_blur"],
-            ["Stage 2", "FAST-9, 3×3 NMS & Top-2000", "2D Grid tính góc + Atomic compaction + CUB RadixSort tất định", "kernel_fast_response, nms_compact, CUB"],
-            ["Stage 3", "Tính góc & Mô tả ORB 256-bit", "1 Block (256 threads) xử lý 1 keypoint để tính bit pattern song song", "kernel_orb_descriptors<<<nKp, 256>>>"],
-            ["Stage 4", "So khớp Hamming + Lowe 0.75", "1 thread / 1 descriptor A duyệt toàn bộ B dùng lệnh phần cứng __popc()", "kernel_stage4_matching"],
-            ["Stage 5", "RANSAC 2000 vòng & Refit FP64", "2000 blocks đếm inlier; hạn chế: GenSamples & Refit chạy <<<1,1>>>", "kernel_ransac_hypotheses_and_inliers"],
-            ["Stage 6", "Inverse Bilinear Warp & Blend", "Data-parallel 2D trên toàn bộ kích thước Canvas đầu ra", "kernel_stage6_warp_blend<<<grid, 16x16>>>"],
+            ["Stage 1", "Chuyển xám và làm mờ Gaussian 5×5", "Song song dữ liệu 2D: 1 thread xử lý 1 pixel (block 16×16)", "kernel_rgb_to_gray, kernel_gaussian_blur"],
+            ["Stage 2", "Góc FAST-9, 3×3 NMS và chọn Top-2000", "Lưới 2D + nén bằng atomic + sắp xếp tất định CUB RadixSort", "kernel_fast_response, nms_compact, CUB"],
+            ["Stage 3", "Tính hướng và bộ mô tả ORB 256-bit", "1 block (256 threads) tính song song 256 bit cho 1 keypoint", "kernel_orb_descriptors<<<nKp, 256>>>"],
+            ["Stage 4", "So khớp Hamming và kiểm tra Lowe 0.75", "1 thread / descriptor A duyệt mảng B dùng lệnh __popc()", "kernel_stage4_matching"],
+            ["Stage 5", "RANSAC 2000 vòng và tinh chỉnh FP64", "2000 blocks đếm inlier; bước sinh mẫu và refit vẫn chạy <<<1,1>>>", "kernel_ransac_hypotheses_and_inliers"],
+            ["Stage 6", "Warp phối cảnh ngược và hòa trộn biên", "Song song dữ liệu 2D trên toàn bộ lưới pixel của canvas", "kernel_stage6_warp_blend<<<grid, 16x16>>>"],
         ],
-        col_widths=[1.1, 2.65, 5.15, 3.33], font_size=12,
+        col_widths=[1.1, 2.75, 5.05, 3.33], font_size=11.5,
     )
-    add_card(
-        s, 0.55, 5.73, 12.23, 1.24,
-        "Tại sao dùng CUB RadixSort với khóa 64-bit ở Stage 2?",
-        ["• Nếu chỉ sort theo score, các keypoint bằng điểm sẽ đổi thứ tự không xác định trên GPU → dùng khóa ghép (score, -y, -x) giúp Top-2000 khớp 100% V0."],
-        fill=C_ORANGE_LT, border=RGBColor(253, 186, 116), title_color=C_ORANGE, font_size=12.5,
+    add_panel(
+        s, 0.55, 5.75, 12.23, 1.22,
+        "Tại sao cần khóa sắp xếp 64-bit trong CUB RadixSort ở Stage 2?",
+        ["• Nếu chỉ sắp xếp theo điểm số, các keypoint đồng điểm có thể đảo thứ tự trên GPU. Ghép thêm tọa độ (-y, -x) vào khóa 64-bit giúp Top-2000 khớp tuyệt đối với CPU V0."],
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
     )
 
 
 def slide_workspace(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "3. QUẢN LÝ BỘ NHỚ: CUDAWORKSPACE RAII & ZERO-MALLOC TRONG VÒNG ĐO", num, total)
-    add_picture_fit(s, ASSETS / "diag_cuda_workspace.png", 0.55, 0.94, 12.23, 6.04)
+    add_header(s, "3. QUẢN LÝ BỘ NHỚ: CUDAWORKSPACE RAII VÀ ZERO-MALLOC TRONG VÒNG ĐO", num, total)
+    add_picture_fit(s, ASSETS / "diag_cuda_workspace.png", 0.55, 0.96, 12.23, 6.02)
 
 
 def slide_v1_bottleneck(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "3. ĐÁNH GIÁ V0 → V1 & PHÁT HIỆN NÚT THẮT STAGE 5 (38.09%)", num, total)
-    add_picture_fit(s, FIGS / "2_stage_breakdown_v0_vs_best.png", 0.55, 1.08, 7.55, 4.30)
-    add_card(
-        s, 8.28, 1.00, 4.50, 5.96,
-        "Profiling V1 (T4, nsys + CUDA events)",
+    add_header(s, "3. ĐÁNH GIÁ V0 → V1 VÀ PHÁT HIỆN NÚT THẮT STAGE 5 (38.09%)", num, total)
+    add_picture_fit(s, FIGS / "2_stage_breakdown_v0_vs_best.png", 0.55, 1.10, 7.55, 4.30)
+    add_panel(
+        s, 8.28, 1.02, 4.50, 5.95,
+        "Phân tích hiệu năng V1 (Nsight Systems)",
         [
-            ("• Tỷ trọng Stage trên V1 kernel_total:", "Stage 5 chiếm 49.58% (1080p) và 26.60% (4K), trung bình Med+Large = 38.09% (#1)."),
-            ("• Kernel gây nghẽn chính (nsys):", "kernel_ransac_refit_and_finalize<<<1,1>>> chiếm 57.8% GPU time ở 1080p (chỉ 1/2560 CUDA core chạy!)."),
-            ("• Gánh nặng FP64 trên T4:", "Nhân tốc độ FP64 trên Tesla T4 chỉ bằng 1/32 FP32; 1 thread tự cộng ma trận 8×9 lặp 3 lần."),
-            ("• Giao thức đồng bộ thô:", "2000 blocks đếm inlier dùng shared memory + __syncthreads() gây lãng phí đồng bộ."),
-            ("→ Quyết định V2:", "Tập trung song song hóa triệt để Stage 5!"),
+            ("• Tỷ trọng thời gian Stage 5:", "Chiếm 49.58% ở 1080p và 26.60% ở 4K, trung bình hai cỡ là 38.09% tổng thời gian kernel."),
+            ("• Kernel gây nghẽn chính (nsys):", "kernel_ransac_refit_and_finalize<<<1,1>>> chiếm 57.8% thời gian GPU ở 1080p do chỉ 1/2560 nhân CUDA hoạt động."),
+            ("• Giới hạn phần cứng FP64 trên T4:", "Năng lực tính FP64 của Tesla T4 chỉ bằng 1/32 FP32; 1 thread tích lũy ma trận 8×9 lặp 3 lần gây nghẽn nặng."),
+            ("• Chi phí đồng bộ:", "2000 blocks đếm inlier phải dùng __syncthreads() liên tục trong vòng đếm."),
+            ("→ Hướng tối ưu cho V2:", "Song song hóa toàn bộ bước đánh giá và refit Stage 5."),
         ],
-        fill=C_RED_LT, border=RGBColor(252, 165, 165), title_color=C_RED, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_RED, font_size=12, left_accent=True,
     )
-    add_card(
-        s, 0.55, 5.73, 7.55, 1.24,
-        "Bước nhảy V0 → V1 (Trung bình 5 bộ ảnh):",
+    add_panel(
+        s, 0.55, 5.75, 7.55, 1.22,
+        "Kết quả tăng tốc End-to-End từ V0 lên V1 (trung bình 5 bộ ảnh):",
         ["• Small: 217.4 ms → 8.06 ms (27.0x)   |   Medium: 381.0 ms → 13.70 ms (27.8x)   |   4K Large: 1268.3 ms → 37.49 ms (33.8x)"],
-        fill=C_LIGHT, border=C_BLUE, title_color=C_BLUE, font_size=12,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=11.5, left_accent=True,
     )
 
 
 def slide_v2_design(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "4. TỐI ƯU V2 (STAGE 5): WARP-PER-HYPOTHESIS & BLOCK REFIT 256-THREAD", num, total)
-    add_picture_fit(s, ASSETS / "diag_v2_warp_ransac.png", 0.55, 0.94, 12.23, 6.04)
+    add_header(s, "4. TỐI ƯU V2 (STAGE 5): SONG SONG MỨC WARP VÀ REFIT 256 THREAD", num, total)
+    add_picture_fit(s, ASSETS / "diag_v2_warp_ransac.png", 0.55, 0.96, 12.23, 6.02)
 
 
 def slide_v2_result(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "4. KẾT QUẢ V2 (2.0X–2.8X) & PROFILING NSYS CHỈ RA STAGE 1 Ở 4K", num, total)
-    add_picture_fit(s, FIGS / "4_speedup_vs_parent.png", 0.55, 1.00, 7.70, 4.15)
+    add_header(s, "4. KẾT QUẢ V2 VÀ PROFILING XÁC ĐỊNH MỤC TIÊU V3 Ở 4K", num, total)
+    add_picture_fit(s, FIGS / "4_speedup_vs_parent.png", 0.55, 1.02, 7.70, 4.15)
     add_table(
-        s, 0.55, 5.36, 7.70, 1.60,
-        ["Tỷ trọng Kernel V2 (5 cases)", "Small", "Med 1080p", "Large 4K", "TB Med+4K"],
+        s, 0.55, 5.38, 7.70, 1.58,
+        ["Tỷ trọng kernel V2 (5 bộ ảnh)", "Small", "Med 1080p", "Large 4K", "TB Med+4K"],
         [
-            ["S1 Gray + Gaussian Blur", "8.6%", "14.6%", "28.7%", "24.35% (#1)"],
-            ["S2 FAST + NMS + Top-K", "12.8%", "17.2%", "27.0%", "24.01% (#2)"],
-            ["S5 RANSAC (sau khi tối ưu)", "39.8%", "31.2%", "15.4%", "20.28% (#3)"],
+            ["Stage 1 (Xám + Gaussian blur)", "8.6%", "14.6%", "28.7%", "24.35% (#1)"],
+            ["Stage 2 (FAST + NMS + Top-K)", "12.8%", "17.2%", "27.0%", "24.01% (#2)"],
+            ["Stage 5 (RANSAC sau tối ưu)", "39.8%", "31.2%", "15.4%", "20.28% (#3)"],
         ],
-        col_widths=[2.7, 1.15, 1.25, 1.25, 1.35], font_size=11,
+        col_widths=[2.75, 1.10, 1.25, 1.25, 1.35], font_size=11,
     )
-    add_card(
-        s, 8.42, 1.00, 4.36, 5.96,
-        "Phân tích Bước chuyển V2 → V3",
+    add_panel(
+        s, 8.42, 1.02, 4.36, 5.95,
+        "Phân tích bước chuyển V2 → V3",
         [
-            ("• Thành quả V2 (Stage 5):", "Small 2.04x | Medium 2.76x | Large 1.97x. E2E đạt 32.6x–34.7x so với CPU."),
-            ("• Xác định Target cho V3 (nsys):", "Ở 4K, kernel_gaussian_blur đứng #1 toàn pipeline (22.0% GPU time, 889.9 µs/call)."),
-            ("• Bằng chứng Nsight Compute (ncu):", "Blur V2 bị nghẽn hàng đợi tải/lưu (LG Throttle = 15.75 cyc/inst) do mỗi pixel đọc lặp 25 lần từ Global Memory."),
-            ("→ Giả thuyết cho V3:", "Dùng Shared-Memory Tiling để nạp mỗi pixel 1 lần, cắt giảm Global Loads!"),
+            ("• Mức tăng tốc Stage 5 của V2:", "Small 2.04x, Medium 2.76x, Large 1.97x. Tốc độ E2E đạt 32.6x–34.7x so với V0."),
+            ("• Điểm nghẽn kế tiếp (nsys ở 4K):", "kernel_gaussian_blur vươn lên đứng #1 toàn pipeline (22.0% thời gian GPU)."),
+            ("• Nguyên nhân phần cứng (ncu):", "Nghẽn hàng đợi tải dữ liệu (LG Throttle = 15.75 chu kỳ/lệnh) do mỗi pixel đọc lặp 25 lần từ Global Memory."),
+            ("→ Giả thuyết cho V3:", "Áp dụng shared-memory tiling để giảm số lần đọc từ Global Memory."),
         ],
-        fill=C_BLUE_LT, border=RGBColor(147, 197, 253), title_color=C_BLUE, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
     )
 
 
@@ -474,49 +437,49 @@ def slide_v3_design(prs, num, total):
     s = blank_slide(prs)
     add_header(s, "5. TỐI ƯU V3 (STAGE 1): SHARED-MEMORY TILING 20×20 CHO GAUSSIAN 5×5", num, total)
     add_table(
-        s, 0.55, 1.02, 7.65, 4.45,
-        ["Thành phần Kiến trúc", "V2 (kernel_gaussian_blur)", "V3 (kernel_gaussian_blur_v3)"],
+        s, 0.55, 1.04, 7.65, 4.45,
+        ["Thành phần thiết kế", "V2 (kernel_gaussian_blur)", "V3 (kernel_gaussian_blur_v3)"],
         [
-            ["Grid / Block", "ceil(W/16) × ceil(H/16), block 16×16", "Giữ nguyên (256 threads / block)"],
-            ["Đọc Global / pixel", "25 lần đọc từ Global (clamp từng điểm)", "400 / 256 = 1.5625 lần/pixel (giảm ~16×)"],
-            ["Shared Memory / block", "0 bytes", "__shared__ float s_tile[20][20] = 1.6 KB"],
-            ["Cơ chế nạp Tile", "Đọc trực tiếp khi tích chập", "2 vòng nạp (256 + 144 thread), chia idx/20"],
-            ["Đồng bộ trong Block", "Không cần (__syncthreads = 0)", "Đúng 1 __syncthreads() sau khi nạp tile"],
-            ["Tính toàn vẹn dữ liệu", "Clamp biên + hệ số __constant__", "Giữ 100% thứ tự cộng ky→kx (bit-exact)"],
+            ["Kích thước lưới và block", "ceil(W/16) × ceil(H/16), block 16×16", "Giữ nguyên (256 threads / block)"],
+            ["Số lượt đọc Global / pixel", "25 lần đọc trực tiếp từ Global Memory", "400 / 256 = 1.5625 lần/pixel (giảm ~16×)"],
+            ["Shared memory / block", "0 bytes", "__shared__ float s_tile[20][20] = 1.6 KB"],
+            ["Cơ chế nạp dữ liệu", "Đọc trực tiếp khi tính tích chập", "2 vòng nạp (256 + 144 thread), chia idx/20"],
+            ["Đồng bộ trong block", "Không dùng __syncthreads()", "Đúng 1 __syncthreads() sau khi nạp tile"],
+            ["Tính toàn vẹn thuật toán", "Clamp biên + trọng số __constant__", "Giữ nguyên thứ tự cộng ky→kx (khớp bit)"],
         ],
-        col_widths=[2.1, 2.75, 2.8], font_size=12,
+        col_widths=[2.15, 2.70, 2.80], font_size=11.5,
     )
-    add_card(
-        s, 8.40, 1.02, 4.38, 4.45,
-        "Kỷ luật Thực nghiệm (Cô lập Biến)",
+    add_panel(
+        s, 8.40, 1.04, 4.38, 4.45,
+        "Kỷ luật thực nghiệm (cô lập biến)",
         [
-            ("• Chỉ 1 thay đổi duy nhất:", "V3 giữ nguyên Stage 2–6 của V2 và chỉ bật cờ use_v3_tiling ở Stage 1."),
-            ("• Không trộn tối ưu khác:", "Cố ý chưa làm Separable 1D blur hay CUDA Streams để quy kết chính xác hiệu quả của Shared Memory Tiling."),
-            ("• Occupancy trên Tesla T4:", "1.6 KB shared/block không giới hạn số block chạy đồng thời (T4 có 64 KB SM; đạt 94.7% occupancy)."),
+            ("• Chỉ thay đổi một kỹ thuật:", "V3 giữ nguyên Stage 2–6 của V2 và chỉ kích hoạt tile shared memory ở Stage 1."),
+            ("• Tách biệt các tối ưu khác:", "Chưa gộp separable 1D blur hay CUDA streams để đo chính xác tác động riêng của tiling."),
+            ("• Mức chiếm dụng trên Tesla T4:", "1.6 KB shared memory rất nhỏ so với 64 KB/SM của T4 nên đạt occupancy 94.7%."),
         ],
-        fill=C_PURPLE_LT, border=RGBColor(196, 181, 253), title_color=C_PURPLE, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
     )
-    add_card(
-        s, 0.55, 5.70, 12.23, 1.26,
-        "Kỳ vọng lý thuyết trước khi đo:",
-        ["• Nếu kernel bị nghẽn băng thông Global/DRAM → giảm 16× lượt đọc từ Global vào Shared Memory (~30 cycles) sẽ rút ngắn rõ rệt thời gian Stage 1."],
-        fill=C_LIGHT, border=C_BLUE, title_color=C_INK, font_size=12.5,
+    add_panel(
+        s, 0.55, 5.72, 12.23, 1.25,
+        "Kỳ vọng lý thuyết trước khi đo kiểm:",
+        ["• Nếu kernel bị giới hạn bởi băng thông Global/DRAM, việc giảm 16× số lần đọc từ Global xuống thay bằng Shared Memory (~30 chu kỳ) sẽ rút ngắn rõ rệt Stage 1."],
+        fill=C_TINT, border=C_BORDER, title_color=C_INK, font_size=12, left_accent=True,
     )
 
 
 def slide_v3_ncu(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "5. KẾT QUẢ V3 & GIẢI MÃ PHẦN CỨNG BẰNG NSIGHT COMPUTE (NCU)", num, total)
-    add_picture_fit(s, ASSETS / "diag_v3_shared_tiling.png", 0.50, 0.94, 12.33, 6.04)
+    add_header(s, "5. KẾT QUẢ V3 VÀ PHÂN TÍCH PHẦN CỨNG BẰNG NSIGHT COMPUTE", num, total)
+    add_picture_fit(s, ASSETS / "diag_v3_shared_tiling.png", 0.50, 0.96, 12.33, 6.02)
 
 
 def slide_overall_speedup(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "6. TỔNG HỢP HIỆU NĂNG V0 → V3 TRÊN TESLA T4 (5 BỘ ẢNH)", num, total)
-    add_picture_fit(s, FIGS / "1_speedup_vs_v0.png", 0.55, 1.02, 6.20, 4.25)
+    add_header(s, "6. TỔNG HỢP HIỆU NĂNG V0 → V3 TRÊN TESLA T4 (TRUNG BÌNH 5 BỘ ẢNH)", num, total)
+    add_picture_fit(s, FIGS / "1_speedup_vs_v0.png", 0.55, 1.04, 6.20, 4.25)
     add_table(
-        s, 6.95, 1.02, 5.83, 4.25,
-        ["Size", "Ver", "E2E (ms)", "Kernel (ms)", "vs V0 (E2E)"],
+        s, 6.95, 1.04, 5.83, 4.25,
+        ["Kích thước", "Bản", "E2E (ms)", "Kernel (ms)", "vs V0 (E2E)"],
         [
             ["Small (720p)", "V0", "217.415", "217.406", "1.00x"],
             ["Small (720p)", "V1", "8.062", "4.692", "26.97x"],
@@ -531,137 +494,133 @@ def slide_overall_speedup(prs, num, total):
         ],
         col_widths=[1.3, 0.72, 1.25, 1.28, 1.28], font_size=11,
     )
-    add_card(
-        s, 0.55, 5.48, 12.23, 1.50,
-        "Nhận xét Cốt lõi về Tăng tốc (Tesla T4, session v3p3-20261201T073733Z):",
+    add_panel(
+        s, 0.55, 5.50, 12.23, 1.48,
+        "Nhận xét về mức tăng tốc (NVIDIA Tesla T4, 1 warm-up + 5 lần đo tính giờ):",
         [
-            ("• Thời gian Kernel 4K giảm 161.13×:", "1265.942 ms (CPU V0) → 7.857 ms (GPU V3). Scene chính site2_outdoor 4K đạt 36.25× E2E."),
-            ("• Tại sao E2E dừng ở ~35.26× dù Kernel nhanh 161×?", "Do chi phí truyền dữ liệu PCIe (H2D + D2H = 27.86 ms ở 4K) chi phối hoàn toàn thời gian tổng!"),
+            ("• Riêng thời gian GPU kernel ở 4K giảm 161.13×:", "Từ 1265.942 ms (CPU V0) xuống còn 7.857 ms (GPU V3). Riêng cảnh chính site2_outdoor 4K đạt 36.25× E2E."),
+            ("• Vì sao tổng E2E dừng ở ~35.26× dù kernel nhanh 161×?", "Do thời gian chép dữ liệu qua PCIe (H2D + D2H = 27.86 ms ở 4K) chi phối phần lớn thời gian thực thi."),
         ],
-        fill=C_GREEN_LT, border=RGBColor(134, 239, 172), title_color=C_GREEN, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
     )
 
 
 def slide_pcie_amdahl(prs, num, total, compact=False):
     s = blank_slide(prs)
     title_txt = (
-        "6. ĐỊNH LUẬT AMDAHL Ở 4K: TRUYỀN TẢI PCIE CHIẾM 77.5% END-TO-END"
+        "6. ĐỊNH LUẬT AMDAHL Ở 4K: TRUYỀN TẢI PCIE CHIẾM 77.5% THỜI GIAN END-TO-END"
         if not compact
-        else "6. TỔNG HỢP SPEEDUP (35.3×) & NÚT THẮT PCIE Ở 4K (77.5%)"
+        else "6. TỔNG HỢP HIỆU NĂNG (35.3×) VÀ NÚT THẮT PCIE Ở 4K (77.5%)"
     )
     add_header(s, title_txt, num, total)
     if not compact:
-        add_picture_fit(s, FIGS / "3_transfer_breakdown.png", 0.55, 0.94, 12.23, 3.00)
-        add_picture_fit(s, ASSETS / "diag_amdahl_4k.png", 0.55, 4.03, 12.23, 2.95)
+        add_picture_fit(s, FIGS / "3_transfer_breakdown.png", 0.55, 0.96, 12.23, 3.00)
+        add_picture_fit(s, ASSETS / "diag_amdahl_4k.png", 0.55, 4.05, 12.23, 2.95)
     else:
-        add_picture_fit(s, FIGS / "1_speedup_vs_v0.png", 0.55, 0.98, 5.85, 3.65)
-        add_picture_fit(s, FIGS / "3_transfer_breakdown.png", 6.60, 0.98, 6.18, 3.65)
-        add_card(
-            s, 0.55, 4.80, 6.0, 2.16,
-            "Tổng hợp Speedup (Trung bình 5 bộ ảnh)",
+        add_picture_fit(s, FIGS / "1_speedup_vs_v0.png", 0.55, 1.00, 5.85, 3.65)
+        add_picture_fit(s, FIGS / "3_transfer_breakdown.png", 6.60, 1.00, 6.18, 3.65)
+        add_panel(
+            s, 0.55, 4.82, 6.0, 2.15,
+            "Tổng hợp tốc độ tăng tốc (trung bình 5 bộ ảnh)",
             [
-                ("• Small (720p):", "217.4 → 6.59 ms (33.01× E2E | 67.5× Kernel)."),
-                ("• Medium (1080p):", "381.0 → 11.12 ms (34.27× E2E | 94.9× Kernel)."),
-                ("• Large (4K):", "1268.3 → 35.97 ms (35.26× E2E | 161.1× Kernel)."),
+                ("• Small (720p):", "217.4 → 6.59 ms (33.01× E2E | 67.5× kernel)."),
+                ("• Medium (1080p):", "381.0 → 11.12 ms (34.27× E2E | 94.9× kernel)."),
+                ("• Large (4K):", "1268.3 → 35.97 ms (35.26× E2E | 161.1× kernel)."),
             ],
-            fill=C_GREEN_LT, border=RGBColor(134, 239, 172), title_color=C_GREEN, font_size=12.5,
+            fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
         )
-        add_card(
-            s, 6.75, 4.80, 6.03, 2.16,
-            "Định luật Amdahl ở 4K (V3 = 35.97 ms)",
+        add_panel(
+            s, 6.75, 4.82, 6.03, 2.15,
+            "Giới hạn định luật Amdahl ở 4K (V3 = 35.97 ms)",
             [
-                ("• H2D + D2H = 27.86 ms (77.5%):", "GPU tính chỉ mất 7.86 ms (21.8%)."),
-                ("• Trần tối ưu hóa kernel:", "Nếu 6 kernel về 0 ms → Speedup E2E tối đa 1.28×."),
-                ("• Hướng giải quyết V4+:", "Pinned Memory + CUDA Streams chồng lấp copy/compute."),
+                ("• H2D + D2H = 27.86 ms (77.5%):", "Cả 6 GPU kernel chỉ tốn 7.86 ms (21.8%)."),
+                ("• Trần tăng tốc tối đa:", "Nếu toàn bộ kernel về 0 ms → E2E chỉ nhanh thêm tối đa 1.28×."),
+                ("• Hướng giải quyết V4+:", "Dùng pinned memory và CUDA streams chồng lấp copy/tính toán."),
             ],
-            fill=C_RED_LT, border=RGBColor(252, 165, 165), title_color=C_RED, font_size=12.5,
+            fill=C_TINT, border=C_BORDER, title_color=C_RED, font_size=12, left_accent=True,
         )
 
 
 def slide_correctness_visual(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "6. KIỂM CHỨNG TÍNH ĐÚNG ĐẮN CPU ≡ GPU & VISUAL AUDIT", num, total)
-    add_picture_fit(s, AUDIT / "contact_sheet.jpg", 0.55, 0.98, 6.75, 4.85)
-    add_picture_fit(s, AUDIT / "crops/synthetic-large_overlap.jpg", 7.48, 0.98, 2.55, 2.35)
-    add_picture_fit(s, AUDIT / "crops/site3_custom-large_overlap.jpg", 10.20, 0.98, 2.55, 2.35)
+    add_header(s, "6. KIỂM CHỨNG TÍNH ĐÚNG ĐẮN CPU ≡ GPU VÀ KẾT QUẢ HÌNH ẢNH", num, total)
+    add_picture_fit(s, AUDIT / "contact_sheet.jpg", 0.55, 1.00, 6.75, 4.85)
+    add_picture_fit(s, AUDIT / "crops/synthetic-large_overlap.jpg", 7.48, 1.00, 2.55, 2.35)
+    add_picture_fit(s, AUDIT / "crops/site3_custom-large_overlap.jpg", 10.20, 1.00, 2.55, 2.35)
 
-    add_card(s, 7.48, 3.43, 2.55, 0.78, "synthetic/large (Chuẩn)", ["Lệch dư 0.17 px | |A-B| đen tuyệt đối"], fill=C_GREEN_LT, border=RGBColor(134, 239, 172), title_color=C_GREEN, font_size=10.5)
-    add_card(s, 10.20, 3.43, 2.55, 0.78, "site3_custom/large (Edge)", ["LOW_CONFIDENCE: 8/15 inliers < 12"], fill=C_ORANGE_LT, border=RGBColor(253, 186, 116), title_color=C_ORANGE, font_size=10.5)
+    add_panel(s, 7.48, 3.45, 2.55, 0.78, "Cảnh synthetic (4K)", ["Lệch dư 0.17 px | |A-B| khớp khít"], fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=10)
+    add_panel(s, 10.20, 3.45, 2.55, 0.78, "Cảnh site3_custom (4K)", ["Ít đặc trưng: 8/15 cặp khớp (< 12)"], fill=C_TINT, border=C_BORDER, title_color=C_RED, font_size=10)
 
-    add_card(
-        s, 7.48, 4.36, 5.27, 2.60,
-        "Chỉ số Kiểm chứng V1, V2, V3 vs V0",
+    add_panel(
+        s, 7.48, 4.38, 5.27, 2.58,
+        "Chỉ số kiểm chứng đối chiếu CPU V0 và GPU (V1, V2, V3)",
         [
-            ("• Correctness 15/15 PASS:", "Trạng thái, số keypoints/inliers khớp 100% V0."),
-            ("• Hình học & Pixel:", "grid RMSE = 0.000000 px | SSIM ≥ 0.999959 | IoU = 1.000."),
-            ("• Synthetic Ground Truth:", "GT RMSE 0.496 / 0.319 / 0.238 px (≤ 0.1% đường chéo)."),
-            ("• An toàn bộ nhớ:", "Compute Sanitizer 7/7 PASS (0 errors, 0 bytes leaked)."),
+            ("• Tái lập đúng đầu ra CPU:", "Khớp trạng thái, số điểm đặc trưng và phép biến đổi trên cả 15/15 cặp ảnh thử nghiệm."),
+            ("• Sai số hình học và pixel:", "grid RMSE = 0.000000 px | SSIM ≥ 0.999959 | IoU = 1.000."),
+            ("• Đối chiếu nghiệm chuẩn synthetic:", "Sai số 0.496 / 0.319 / 0.238 px (nhỏ hơn ngưỡng 0.1% đường chéo)."),
+            ("• Kiểm tra an toàn bộ nhớ (Compute Sanitizer):", "Không có lỗi truy cập bộ nhớ, rò rỉ VRAM hay xung đột đồng bộ trên 7 kịch bản kiểm tra."),
         ],
-        fill=C_BLUE_LT, border=RGBColor(147, 197, 253), title_color=C_BLUE, font_size=12,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=11, left_accent=True,
     )
-    add_card(
-        s, 0.55, 6.00, 6.75, 0.96,
-        "Contact Sheet 15 cấu hình (3 ảnh synthetic homography chuẩn; 12 ảnh thật kích hoạt translation_fallback theo bộ lọc hình học bảo thủ của V0, tái lập đồng nhất trên V1–V3)",
-        [], fill=C_LIGHT, border=C_BORDER, title_color=C_MUTED, font_size=11,
+    add_panel(
+        s, 0.55, 6.02, 6.75, 0.94,
+        "Tổng hợp 15 cặp ảnh (3 ảnh synthetic dùng ma trận phối cảnh chuẩn; 12 ảnh chụp thực tế dùng phương án dự phòng tịnh tiến do bộ lọc hình học bảo thủ ở V0, tái lập đồng nhất trên V1–V3)",
+        [], fill=C_TINT, border=C_BORDER, title_color=C_MUTED, font_size=10.5,
     )
 
 
 def slide_demo_repro(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "6. DEMO THỰC THI & QUY TRÌNH TÁI LẬP TRÊN GOOGLE COLAB", num, total)
-    add_picture_fit(s, ASSETS / "cli_demo_card.png", 0.55, 0.98, 8.20, 5.95)
-    add_card(
-        s, 8.95, 1.02, 3.83, 5.90,
-        "Quy trình Demo Thực tế",
+    add_header(s, "6. DEMO THỰC THI VÀ QUY TRÌNH TÁI LẬP TRÊN GOOGLE COLAB", num, total)
+    add_picture_fit(s, ASSETS / "cli_demo_card.png", 0.55, 1.00, 8.20, 5.95)
+    add_panel(
+        s, 8.95, 1.04, 3.83, 5.88,
+        "Các bước tái lập thực nghiệm",
         [
-            ("1. Build sạch (0 warnings):", "nvcc -O3 -arch=sm_75 -std=c++17."),
-            ("2. Unit Test & Sanitizer:", "make test & ./test_cuda (Test 1–13) + 7/7 memcheck/racecheck/synccheck."),
-            ("3. Benchmark 60 cấu hình:", "benchmark_final.py chạy đơn phiên để tránh nhiễu chuyển môi trường."),
-            ("4. Kiểm định & Notebook:", "validate_cpu_gpu.py + Group19_Final.ipynb xuất biểu đồ và ảnh trực quan."),
+            ("1. Biên dịch sạch (0 cảnh báo):", "nvcc -O3 -arch=sm_75 -std=c++17."),
+            ("2. Kiểm thử đơn vị và Sanitizer:", "Chạy bộ kiểm thử C++/CUDA và kiểm tra bộ nhớ với memcheck, racecheck, synccheck."),
+            ("3. Đo hiệu năng 60 cấu hình:", "Chạy liên tục trên một phiên GPU duy nhất để tránh nhiễu thay đổi máy ảo."),
+            ("4. Đối chiếu và xuất báo cáo:", "Kiểm tra ảnh lossless trước khi vẽ biểu đồ trên Group19_Final.ipynb."),
         ],
-        fill=C_LIGHT, border=C_BLUE, title_color=C_BLUE, font_size=12.5,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
     )
 
 
 def slide_conclusion(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "7. KẾT LUẬN & HƯỚNG PHÁT TRIỂN TIẾP THEO", num, total)
-    add_card(
-        s, 0.55, 1.12, 6.0, 5.70,
-        "Bài học Cốt lõi về Lập trình Song song",
+    add_header(s, "7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN TIẾP THEO", num, total)
+    add_panel(
+        s, 0.55, 1.15, 6.0, 5.65,
+        "Bài học cốt lõi về lập trình song song",
         [
-            ("1. Profiling dẫn dắt tối ưu:", "Đừng đoán mò bottlenecks — V2 tăng tốc Stage 5 2.76× nhờ nsys chỉ ra kernel <<<1,1>>>."),
-            ("2. Quản lý bộ nhớ quyết định độ sạch:", "CudaWorkspace RAII loại bỏ nhiễu cudaMalloc và đạt 0 bytes leaked."),
-            ("3. Hiểu vi kiến trúc GPU (ncu):", "Shared memory không mặc định thắng L1/TEX cache nếu dính bank conflict & chi phí chia chỉ số."),
-            ("4. Định luật Amdahl luôn đúng:", "Ở 4K, PCIe H2D+D2H chiếm 77.5% → trần speedup compute là 1.28×."),
+            ("1. Profiling dẫn dắt quá trình tối ưu:", "Nhờ Nsight Systems phát hiện kernel <<<1,1>>> ở Stage 5, V2 tăng tốc Stage 5 tới 2.76×."),
+            ("2. Quản lý bộ nhớ giúp phép đo chính xác:", "CudaWorkspace RAII loại bỏ nhiễu cấp phát động và ngăn rò rỉ VRAM."),
+            ("3. Hiểu đặc thù phần cứng vi kiến trúc:", "Shared memory không luôn nhanh hơn L1/TEX cache nếu phát sinh xung đột bank 2-way và barrier."),
+            ("4. Giới hạn của định luật Amdahl ở 4K:", "Chi phí truyền PCIe chiếm 77.5% tổng thời gian nên tối ưu riêng kernel bị khóa trần ở 1.28×."),
         ],
-        fill=C_BLUE_LT, border=RGBColor(147, 197, 253), title_color=C_BLUE, font_size=14,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=13.5, left_accent=True,
     )
-    add_card(
-        s, 6.78, 1.12, 6.0, 5.70,
-        "Hướng Phát triển Tiếp theo (V4+)",
+    add_panel(
+        s, 6.78, 1.15, 6.0, 5.65,
+        "Hướng phát triển tiếp theo (V4+)",
         [
-            ("1. Phá vỡ nút thắt PCIe (Ưu tiên #1):", "Dùng Pinned Host Memory (cudaMallocHost) + CUDA Streams để chồng lấp copy H2D/D2H với tính toán."),
-            ("2. Sửa triệt để Shared Tiling (Stage 1):", "Thêm padding s_tile[20][21] hoặc block 32×8 để xóa 2-way bank conflict, kết hợp Separable 1D Gaussian."),
-            ("3. Nâng cấp thuật toán Stage 5:", "Mở rộng ngưỡng area_scale cho ảnh thật góc rộng để giảm phụ thuộc vào translation_fallback."),
+            ("1. Giảm nút thắt truyền tải PCIe (ưu tiên #1):", "Dùng Pinned Host Memory (cudaMallocHost) kết hợp CUDA Streams để chồng lấp sao chép và tính toán."),
+            ("2. Khắc phục bank conflict ở Stage 1:", "Thêm cột đệm s_tile[20][21] hoặc đổi block 32×8 để xóa xung đột 2-way, kết hợp bộ lọc tách 1D."),
+            ("3. Cải thiện bộ lọc hình học Stage 5:", "Mở rộng ngưỡng diện tích hợp lệ cho ảnh góc rộng thực tế để giảm phụ thuộc vào fallback tịnh tiến."),
         ],
-        fill=C_GREEN_LT, border=RGBColor(134, 239, 172), title_color=C_GREEN, font_size=14,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=13.5, left_accent=True,
     )
 
 
 def slide_thank_you(prs):
     s = blank_slide(prs)
-    bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(7.5))
-    bg.fill.solid()
-    bg.fill.fore_color.rgb = C_NAVY
-    bg.line.fill.background()
-
-    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.12))
+    # Basic clean white Thank You slide containing ONLY Thank You
+    bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.05))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = C_GREEN
+    bar.fill.fore_color.rgb = C_NAVY
     bar.line.fill.background()
 
-    tb = s.shapes.add_textbox(Inches(0.55), Inches(2.25), Inches(12.23), Inches(3.0))
+    tb = s.shapes.add_textbox(Inches(0.55), Inches(2.5), Inches(12.23), Inches(2.5))
     tf = tb.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     p = tf.paragraphs[0]
@@ -669,9 +628,9 @@ def slide_thank_you(prs):
     r = p.add_run()
     r.text = "Thank You"
     r.font.name = FONT_MAIN
-    r.font.size = Pt(72)
+    r.font.size = Pt(60)
     r.font.bold = True
-    r.font.color.rgb = C_WHITE
+    r.font.color.rgb = C_NAVY
 
 
 def build_deck_25m():

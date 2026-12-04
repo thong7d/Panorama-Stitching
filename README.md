@@ -2,9 +2,9 @@
 
 **Course:** Parallel Programming (`CSC14120`, VNU-HCM University of Science)  
 **Group 19:**
-- Pham Minh Thong — `23120364` (Team Lead: Stage 1, Stage 5, `CudaWorkspace`, V2 & V3 optimizations, integration)
-- Nguyen Le Tan Tien — `23120369` (Stage 2, Stage 3, dataset preprocessing, isolated stage tests, Nsight Compute & visual audits)
-- Dao Quoc Tuan — `23120392` (Stage 4, Stage 6, benchmark & correctness harness, Compute Sanitizer / Nsight Systems profiling, report)
+- Pham Minh Thong — `23120364` (Stage 1, Stage 5, `CudaWorkspace`, V2 & V3 optimizations, system integration)
+- Nguyen Le Tan Tien — `23120369` (Stage 2, Stage 3, dataset preprocessing, CUDA unit tests, Nsight Compute & visual audits)
+- Dao Quoc Tuan — `23120392` (Stage 4, Stage 6, benchmark & correctness verification tools, Compute Sanitizer / Nsight Systems profiling, report)
 
 ---
 
@@ -23,7 +23,7 @@ To ensure fair accuracy and speedup comparisons, a single executable (`./stitch`
 
 ---
 
-## 2. Six-Stage Pipeline and Locked Parameters
+## 2. Six-stage pipeline and locked parameters
 
 1. **Stage 1 — Preprocessing:** Luminance grayscale conversion (`Y = 0.299R + 0.587G + 0.114B`) followed by `5x5` Gaussian smoothing (`sigma = 1.0`, clamped borders).
 2. **Stage 2 — Keypoint Detection:** FAST-9 corner detection (`FAST_THRESH = 20.0`, `BORDER_MARGIN = 20` px), strict `3x3` Non-Maximum Suppression (NMS), and deterministic Top-`K` selection (`DEFAULT_TOP_K = 2000`) sorted by `(response DESC, linear_index ASC)` via `cub::DeviceRadixSort` on GPU.
@@ -51,13 +51,13 @@ Included benchmark scenes (`dataset/manifest.json`):
 
 ---
 
-## 4. Hardware and Software Requirements
+## 4. Hardware and software requirements
 
-### Hardware Requirements
-- **Recommended GPU (Benchmark Standard):** NVIDIA Tesla T4 (`16 GB` GDDR6 VRAM, Turing architecture `sm_75`, Google Colab GPU runtime) or any CUDA-capable NVIDIA GPU with Compute Capability `>= 7.5` and at least `4 GB` free VRAM (for 4K preallocated workspace).
-- **CPU-Only Mode (`V0`):** Any modern x86-64 or ARM64 host with `>= 4 GB` RAM.
+### Hardware requirements
+- **Recommended GPU (benchmark standard):** NVIDIA Tesla T4 (`16 GB` GDDR6 VRAM, Turing architecture `sm_75`, Google Colab GPU runtime) or any CUDA-capable NVIDIA GPU with Compute Capability `>= 7.5` and at least `4 GB` free VRAM (for 4K preallocated workspace).
+- **CPU-only mode (`V0`):** Any modern x86-64 or ARM64 host with `>= 4 GB` RAM.
 
-### Software Dependencies
+### Software dependencies
 - **CUDA Toolkit:** `>= 12.0` (`nvcc`, `cudart`, `cub`, plus optional `compute-sanitizer`, `nsys`, `ncu`; verified on Colab CUDA `12.x / 13.0`, driver `580.82.07`).
 - **C++ Compiler:** `g++` or `clang++` with **C++17** support (`GCC >= 11` recommended).
 - **Image I/O Libraries:** Vendored single-header `src/stb_image.h` and `src/stb_image_write.h` (no external C++ libraries required).
@@ -65,25 +65,25 @@ Included benchmark scenes (`dataset/manifest.json`):
 
 ---
 
-## 5. Setup and Compilation Instructions
+## 5. Setup and compilation instructions
 
-### 1. Install Python Dependencies
+### 1. Install Python dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Build Targets (`Makefile`)
+### 2. Build targets (`Makefile`)
 ```bash
 # Build full CPU + CUDA binary (./stitch) for NVIDIA Tesla T4 (sm_75)
 make cuda
 
-# Build CUDA unit & stage verification suite (./test_cuda, Test Suites 1..13)
+# Build CUDA unit and stage verification suite (./test_cuda)
 make test_cuda
 
 # Build CPU-only binary (./stitch supporting --version 0) when NVCC is unavailable
 make cpu
 
-# Build and run CPU unit tests (./test_cpu, Test Suites 1..7)
+# Build and run CPU unit tests (./test_cpu)
 make test
 
 # Remove compiled binaries and object files
@@ -93,19 +93,19 @@ make clean
 
 ---
 
-## 6. Execution Instructions and Example Commands
+## 6. Execution instructions and example commands
 
-### Command-Line Interface
+### Command-line interface
 ```bash
 ./stitch <left_image> <right_image> <output_image> --version <0|1|2|3> [--runs N] [--metrics-json <path>]
 ```
 - `<left_image>`, `<right_image>`: Input RGB JPEG/PNG images (`Image B` is warped into `Image A`'s frame).
 - `<output_image>`: Output panorama path (`.png` for lossless RGBA with validity mask, or `.jpg`).
-- `--version <0|1|2|3>`: Selects `V0` (Sequential), `V1` (Basic CUDA), `V2` (Stage 5 Opt), or `V3` (Stage 1 + Stage 5 Opt).
+- `--version <0|1|2|3>`: Selects `V0` (sequential CPU), `V1` (basic CUDA), `V2` (Stage 5 warp/block optimization), or `V3` (Stage 1 shared-memory tiling + Stage 5 optimization).
 - `--runs N`: Number of timed runs after `1` untimed warm-up run (default: `5`). Disk load/save is excluded from timing.
 - `--metrics-json <path>`: Optional path to export structured JSON timing and diagnostic metrics.
 
-### Example Single-Pair Runs
+### Example single-pair runs
 ```bash
 # V0 Sequential C++ baseline (1 warm-up + 5 timed runs)
 ./stitch dataset/site2_outdoor/left_medium.jpg \
@@ -128,7 +128,7 @@ make clean
          output/site2_v3_4k.png --version 3 --runs 5 --metrics-json output/site2_v3_4k.json
 ```
 
-### Automated Verification and Full Single-Session Benchmark
+### Automated verification and full single-session benchmark
 ```bash
 # Run C++, Python, and CUDA test suites
 make test
@@ -141,27 +141,27 @@ python3 scripts/benchmark_final.py --versions 0 1 2 3 --runs 5 \
         --session-id final-bench --parent-reports
 ```
 
-### Running the Report Notebook on Google Colab
+### Running the report notebook on Google Colab
 1. Open `notebooks/Group19_Final.ipynb` in Google Colab.
 2. Select `Runtime -> Change runtime type -> T4 GPU`.
 3. Click `Runtime -> Run all`. The notebook automatically locates or fetches the project workspace, compiles `./stitch` and `./test_cuda`, executes all unit tests, runs the `V0..V3` benchmark and correctness checks, generates all comparison tables and charts, renders the panorama gallery (including the `site3_custom/large` failure case), and verifies all outputs in the final preflight cell.
 
 ---
 
-## 7. Expected Outputs and Reference Performance
+## 7. Expected outputs and reference performance
 
-### Expected CLI Output
+### Expected CLI output
 Each invocation prints:
 1. Active device name (e.g. `Tesla T4` or `Host CPU`), selected version, image dimensions, and output paths.
 2. Per-run `[RAW_RUN]` JSON telemetry lines.
-3. Summary timing table (`Avg`, `Median`, `Min` in milliseconds after `1` warm-up run) covering **Stage 1..6**, **Total Stage/Kernel Time**, **Host-to-Device (`H2D`)**, **Internal Control**, **Device-to-Host (`D2H`)**, and **End-to-End Time**.
+3. Summary timing table (`Avg`, `Median`, `Min` in milliseconds after `1` warm-up run) covering **Stage 1..6**, **Total stage/kernel time**, **Host-to-Device (`H2D`)**, **Internal control**, **Device-to-Host (`D2H`)**, and **End-to-End time**.
 4. Alignment diagnostics (`Keypoints A/B`, `Matches`, `Inliers`, `Status` in `{SUCCESS, LOW_CONFIDENCE, FAILURE}`, and normalized `3x3` `H_A_to_B`).
 5. Saved stitched panorama image (`.png` / `.jpg`) and optional `--metrics-json` file.
 
-**Process Exit Codes:** `0` = success (`SUCCESS` or `LOW_CONFIDENCE`), `2` = invalid CLI argument / input path, `3` = pipeline alignment failure (`inliers < 4` or invalid canvas), `4` = output write error, `5` = CUDA runtime error.
+**Process exit codes:** `0` = success (`SUCCESS` or `LOW_CONFIDENCE`), `2` = invalid CLI argument / input path, `3` = pipeline alignment failure (`inliers < 4` or invalid canvas), `4` = output write error, `5` = CUDA runtime error.
 
-### Reference Performance Summary (Google Colab NVIDIA Tesla T4, Mean Over 5 Scenes)
-Measured in single-session clean run `v3p3-20261201T073733Z` (`1` warm-up + `5` timed runs, `15/15` correctness `PASS` for `V1`, `V2`, `V3` vs `V0` with `grid_rmse = 0.000000 px`, `SSIM >= 0.999959`, `coverage IoU = 1.000000`):
+### Reference performance summary (Google Colab NVIDIA Tesla T4, mean over 5 scenes)
+Measured in a single continuous GPU session (`1` warm-up + `5` timed runs per configuration; across all `15` image-pair test cases, `V1`, `V2`, and `V3` reproduce the `V0` CPU alignment and pixel output within tolerance: `grid_rmse = 0.000000 px`, `SSIM >= 0.999959`, `coverage IoU = 1.000000`):
 
 | Resolution | Version | Stage 1 (ms) | Stage 5 (ms) | Kernel Total (ms) | H2D + D2H (ms) | End-to-End Avg (ms) | E2E Speedup vs V0 | E2E Speedup vs Prev |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -182,7 +182,7 @@ Measured in single-session clean run `v3p3-20261201T073733Z` (`1` warm-up + `5` 
 
 ---
 
-## 8. Repository Structure
+## 8. Repository structure
 
 ```text
 .
@@ -218,8 +218,9 @@ Measured in single-session clean run `v3p3-20261201T073733Z` (`1` warm-up + `5` 
 │   └── test_v2_review.py            # Fail-closed validator and telemetry regression tests
 ├── dataset/                         # 16:9 multi-resolution image pairs, manifest.json, synthetic ground truth
 ├── notebooks/
-│   └── Group19_Final.ipynb          # Colab-executable Final Report Notebook covering V0, V1, V2, and V3
-├── evidence/                        # Recorded Tesla T4 benchmark summaries, nsys/ncu logs, 5-part notes, reviews
+│   └── Group19_Final.ipynb          # Colab-executable final report notebook covering V0, V1, V2, and V3
+├── presentation/                    # 25-minute and 10-minute PowerPoint slide decks, diagrams, and speaker scripts
+├── evidence/                        # Recorded Tesla T4 benchmark logs, nsys/ncu profiles, optimization analyses, and visual audits
 ├── Makefile                         # Build rules for CUDA (sm_75) and CPU host targets
 ├── requirements.txt                 # Python dependencies
 ├── version_manifest.json            # Official locked version lineage (V0 -> V1 -> V2 -> V3)
@@ -228,8 +229,8 @@ Measured in single-session clean run `v3p3-20261201T073733Z` (`1` warm-up + `5` 
 
 ---
 
-## 9. Presentation Video and Academic Integrity
+## 9. Presentation video and academic integrity
 
-- **Presentation Video (YouTube Unlisted, 20–30 minutes):** *(To be added here and in `notebooks/Group19_Final.ipynb` Section 10.4 before final submission; not uploaded directly to Moodle).*
-- **Third-Party Code & Citations:** Documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`OpenCV bit_pattern_31_` under BSD-3-Clause and `stb_image` / `stb_image_write` under Public Domain / MIT).
-- **AI Tool Usage Declaration:** Documented in `notebooks/Group19_Final.ipynb` (Section 10.3). All submitted source code, CUDA kernels, and measured results originate from this repository and are verified by all team members.
+- **Presentation video (YouTube Unlisted, 20–30 minutes):** *(To be added here and in `notebooks/Group19_Final.ipynb` Section 10.4 before final submission; not uploaded directly to Moodle).*
+- **Third-party code & citations:** Documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`OpenCV bit_pattern_31_` under BSD-3-Clause and `stb_image` / `stb_image_write` under Public Domain / MIT).
+- **AI tool usage declaration:** Documented in `notebooks/Group19_Final.ipynb` (Section 10.3). All submitted source code, CUDA kernels, and measured results originate from this repository and are verified by all team members.
