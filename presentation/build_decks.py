@@ -379,7 +379,7 @@ def slide_workspace(prs, num, total):
 def slide_v1_bottleneck(prs, num, total):
     s = blank_slide(prs)
     add_header(s, "3. ĐÁNH GIÁ V0 → V1 VÀ PHÁT HIỆN NÚT THẮT STAGE 5 (38.09%)", num, total)
-    add_picture_fit(s, FIGS / "2_stage_breakdown_v0_vs_best.png", 0.55, 1.10, 7.55, 4.30)
+    add_picture_fit(s, ASSETS / "fig_v0_vs_v1_breakdown.png", 0.55, 1.04, 7.55, 4.55)
     add_panel(
         s, 8.28, 1.02, 4.50, 5.95,
         "Phân tích hiệu năng V1 (Nsight Systems)",

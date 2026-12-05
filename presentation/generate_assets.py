@@ -480,6 +480,78 @@ def build_cli_demo_card():
     im.save(ASSETS / "cli_demo_card.png", quality=95)
 
 
+def build_v0_vs_v1_breakdown():
+    """Draw a clean V0 (CPU) vs V1 (Basic CUDA) stacked per-stage bar chart from aggregate.json."""
+    import json
+    agg = json.loads((ROOT / "evidence/optimizations/v3p3-20261201T073733Z/aggregate.json").read_text(encoding="utf-8"))
+    by_size = agg["by_size_mean_over_cases"]
+    sizes = ["small", "medium", "large"]
+    stage_keys = [
+        ("stage1_preprocess_avg_mean", "S1 Gray+Blur", (30, 58, 95)),
+        ("stage2_fast_nms_topk_avg_mean", "S2 FAST+NMS+TopK", (71, 85, 105)),
+        ("stage3_orb_descriptor_avg_mean", "S3 ORB", (100, 116, 139)),
+        ("stage4_matching_avg_mean", "S4 Matching", (148, 163, 184)),
+        ("stage5_ransac_avg_mean", "S5 RANSAC (Bottleneck V1)", (153, 27, 27)),
+        ("stage6_warping_blending_avg_mean", "S6 Warp+Blend", (203, 213, 225)),
+    ]
+
+    W, H = 2200, 960
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+
+    def draw_subplot(x0, y0, pw, ph, ver, title, y_max, y_ticks):
+        d.text((x0, y0 - 48), title, font=font(27, bold=True), fill=INK)
+        # Axes
+        ax_x0, ax_y0, ax_x1, ax_y1 = x0 + 95, y0 + 20, x0 + pw - 20, y0 + ph - 75
+        d.line([(ax_x0, ax_y0), (ax_x0, ax_y1)], fill=INK, width=3)
+        d.line([(ax_x0, ax_y1), (ax_x1, ax_y1)], fill=INK, width=3)
+        # Grid & Y labels
+        for yt in y_ticks:
+            yy = ax_y1 - int((yt / y_max) * (ax_y1 - ax_y0))
+            d.line([(ax_x0, yy), (ax_x1, yy)], fill=(226, 232, 240), width=1)
+            lbl = f"{yt:g}"
+            bb = d.textbbox((0, 0), lbl, font=font(20))
+            d.text((ax_x0 - (bb[2] - bb[0]) - 14, yy - 12), lbl, font=font(20), fill=MUTED)
+        d.text((x0, ax_y0 - 28), "Time (ms)", font=font(20, bold=True), fill=MUTED)
+
+        # Bars
+        bar_w = 155
+        slot = (ax_x1 - ax_x0) / len(sizes)
+        for idx, sz in enumerate(sizes):
+            cx = int(ax_x0 + slot * (idx + 0.5))
+            bx0, bx1 = cx - bar_w // 2, cx + bar_w // 2
+            cur_y = ax_y1
+            total_ms = 0.0
+            for k, _, col in stage_keys:
+                val = by_size[sz][ver][k]
+                total_ms += val
+                h_px = int(round((val / y_max) * (ax_y1 - ax_y0)))
+                if h_px > 0:
+                    d.rectangle([bx0, cur_y - h_px, bx1, cur_y], fill=col, outline=BG, width=2)
+                    cur_y -= h_px
+            # Total label above bar
+            t_lbl = f"{total_ms:.1f}" if total_ms >= 20 else f"{total_ms:.2f}"
+            bb = d.textbbox((0, 0), t_lbl, font=font(21, bold=True))
+            d.text((cx - (bb[2] - bb[0]) // 2, cur_y - 30), t_lbl, font=font(21, bold=True), fill=INK)
+            # X label
+            bbx = d.textbbox((0, 0), sz, font=font(23, bold=True))
+            d.text((cx - (bbx[2] - bbx[0]) // 2, ax_y1 + 14), sz, font=font(23, bold=True), fill=INK)
+
+    draw_subplot(40, 80, 1020, 760, "V0", "Phân rã thời gian 6 stage — V0 (CPU tuần tự)", 1400.0, [0, 200, 400, 600, 800, 1000, 1200, 1400])
+    draw_subplot(1130, 80, 1020, 760, "V1", "Phân rã thời gian 6 stage — V1 (CUDA cơ bản)", 10.5, [0, 2, 4, 6, 8, 10])
+
+    # Shared Legend at bottom
+    lx = 75
+    ly = 885
+    for _, lbl, col in stage_keys:
+        d.rectangle([lx, ly + 4, lx + 26, ly + 26], fill=col, outline=DARK_LINE, width=1)
+        d.text((lx + 34, ly), lbl, font=font(21, bold=("S5" in lbl)), fill=ACCENT_RED if "S5" in lbl else INK)
+        bb = d.textbbox((0, 0), lbl, font=font(21, bold=("S5" in lbl)))
+        lx += (bb[2] - bb[0]) + 72
+
+    im.save(ASSETS / "fig_v0_vs_v1_breakdown.png", quality=95)
+
+
 if __name__ == "__main__":
     build_problem_visual()
     build_arch_6stage()
@@ -488,4 +560,5 @@ if __name__ == "__main__":
     build_v3_shared_tiling()
     build_amdahl_4k()
     build_cli_demo_card()
-    print("Generated 7 clean basic diagrams in", ASSETS)
+    build_v0_vs_v1_breakdown()
+    print("Generated 8 clean basic diagrams in", ASSETS)
