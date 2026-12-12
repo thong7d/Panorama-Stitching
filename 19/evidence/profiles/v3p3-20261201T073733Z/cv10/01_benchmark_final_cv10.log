@@ -1,0 +1,41 @@
+$ /usr/bin/python3 scripts/benchmark_final.py --versions 0 1 2 3 --runs 10 --session-id v3p3-20261201T073733Z-cv10 --output-root /content/group19_v3p3/output/final --parent-reports --pairs site1_indoor:medium
+# exit=0
+--- stdout ---
+=========================================================
+Session v3p3-20261201T073733Z-cv10 | GPU: Tesla T4, 580.82.07, 15360 MiB
+Source SHA: e9cc8069cf599affbde0061b5ec033b2ce965012 (dirty=False)
+Ma trận: 4 version × 1 cặp ['site1_indoor:medium'], runs=10
+=========================================================
+  site1_indoor   medium V0 | PASS    | exit=0 | SUCCESS        | S1=87.842 | S5=3.362 | E2E=342.357 ms
+  site1_indoor   medium V1 | PASS    | exit=0 | SUCCESS        | S1=0.560 | S5=2.880 | E2E=12.286 ms
+  site1_indoor   medium V2 | PASS    | exit=0 | SUCCESS        | S1=0.531 | S5=1.252 | E2E=10.788 ms
+  site1_indoor   medium V3 | PASS    | exit=0 | SUCCESS        | S1=0.505 | S5=1.076 | E2E=10.647 ms
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V1 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V0 ===
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V2 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V0 ===
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V1=0.000000 px
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V3 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V0 ===
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V2 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V1 ===
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Đối chiếu /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V3 với baseline /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10/V2 ===
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+Kết luận: PASS
+
+=== Speedup trung bình trên các case (E2E avg) ===
+  medium | V0=342.36ms(vsV0=1.00x, vsParent=N/Ax) | V1=12.29ms(vsV0=27.87x, vsParent=27.87x) | V2=10.79ms(vsV0=31.73x, vsParent=1.14x) | V3=10.65ms(vsV0=32.16x, vsParent=1.01x)
+
+[OK] Kết quả lưu tại /content/group19_v3p3/output/final/v3p3-20261201T073733Z-cv10
+  raw_runs.jsonl, aggregate.json, aggregate.csv, summary.md, correctness/, logs/
+
+--- stderr ---
+

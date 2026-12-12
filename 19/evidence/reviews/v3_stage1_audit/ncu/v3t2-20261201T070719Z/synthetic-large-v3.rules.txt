@@ -1,0 +1,300 @@
+[3731] stitch@127.0.0.1
+  kernel_gaussian_blur_v3(const float *, float *, int, int) (240, 135, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         4.99
+    SM Frequency                    Mhz       584.98
+    Elapsed Cycles                cycle      809,460
+    Memory Throughput                 %        50.10
+    DRAM Throughput                   %        20.40
+    Duration                         ms         1.38
+    L1/TEX Cache Throughput           %        96.41
+    L2 Cache Throughput               %         9.54
+    SM Active Cycles              cycle   806,644.12
+    Compute (SM) Throughput           %        50.10
+    ----------------------- ----------- ------------
+
+    OPT   This workload exhibits low compute throughput and memory bandwidth utilization relative to the peak           
+          performance of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak           
+          typically indicate latency issues. Look at Scheduler Statistics and Warp State Statistics for potential       
+          reasons.                                                                                                      
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          sm__throughput.avg.pct_of_peak_sus 50.103919               50.104 < 80.000                                          
+          tained_elapsed                                                                                                      
+          gpu__compute_memory_throughput.avg 50.103919               50.104 < 80.000                                          
+          .pct_of_peak_sustained_elapsed                                                                                      
+
+    Section: Memory Workload Analysis
+    -------------------------------------- ----------- ------------
+    Metric Name                            Metric Unit Metric Value
+    -------------------------------------- ----------- ------------
+    Local Memory Spilling Requests                                0
+    Local Memory Spilling Request Overhead           %      no data
+    Memory Throughput                          Gbyte/s        65.15
+    Mem Busy                                         %        48.21
+    Max Bandwidth                                    %        50.10
+    L1/TEX Hit Rate                                  %         9.11
+    L2 Hit Rate                                      %        81.13
+    Mem Pipes Busy                                   %        50.10
+    -------------------------------------- ----------- ------------
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle        30.58
+    Warp Cycles Per Executed Instruction           cycle        30.58
+    Avg. Active Threads Per Warp                                31.64
+    Avg. Not Predicated Off Threads Per Warp                    30.60
+    ---------------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 51.9%                                                                                     
+          On average, each warp of this workload spends 15.9 cycles being stalled waiting for the MIO (memory           
+          input/output) instruction queue to be not full. This stall reason is high in cases of extreme utilization of  
+          the MIO pipelines, which include special math instructions, dynamic branches, as well as shared memory        
+          instructions. When caused by shared memory accesses, trying to use fewer but wider loads can reduce pipeline  
+          pressure. This stall type represents about 51.9% of the total average of 30.6 cycles between issuing two      
+          instructions.                                                                                                 
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          smsp__issue_active.avg.per_cycle_a 0.246373                Increase the average number of instructions issued per   
+          ctive                                                      cycle                                                    
+          smsp_average_mio_throttle          15.869011               Decrease the number of cycles spent in mio throttle      
+                                                                     stalls                                                   
+    ----- --------------------------------------------------------------------------------------------------------------
+    INF   Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on         
+          sampling data. The Profiling Guide                                                                            
+          (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#metrics-reference) provides more details    
+          on each stall reason.                                                                                         
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   256
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                 32,400
+    Registers Per Thread             register/thread              31
+    Shared Memory Configuration Size           Kbyte           32.77
+    Driver Shared Memory Per Block        byte/block               0
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block       Kbyte/block            1.60
+    # SMs                                         SM              40
+    Stack Size                                                 1,024
+    Threads                                   thread       8,294,400
+    # TPCs                                                        20
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                              202.50
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            8
+    Block Limit Shared Mem                block           18
+    Block Limit Warps                     block            4
+    Theoretical Active Warps per SM        warp           32
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        94.64
+    Achieved Active Warps Per SM           warp        30.28
+    ------------------------------- ----------- ------------
+
+    Section: Source Counters
+    ------------------------- ----------- ------------
+    Metric Name               Metric Unit Metric Value
+    ------------------------- ----------- ------------
+    Branch Instructions Ratio           %         0.07
+    Branch Instructions              inst    2,268,000
+    Branch Efficiency                   %        97.30
+    Avg. Divergent Branches      branches       202.50
+    ------------------------- ----------- ------------
+
+    OPT   Est. Speedup: 27.2%                                                                                           
+          This kernel has uncoalesced global accesses resulting in a total of 1288448 excessive sectors (33% of the     
+          total 3945244 sectors). Check the L2 Theoretical Sectors Global Excessive table for the primary source        
+          locations. The CUDA Programming Guide                                                                         
+          (https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#device-memory-accesses) has additional      
+          information on reducing uncoalesced device memory accesses.                                                   
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          derived__memory_l2_theoretical_sec 1288448.000000          Reduce the number of excessive wavefronts in L2          
+          tors_global_excessive                                                                                               
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Speedup: 48.33%                                                                                          
+          This kernel has uncoalesced shared accesses resulting in a total of 6480000 excessive wavefronts (48% of the  
+          total 13381200 wavefronts). Check the L1 Wavefronts Shared Excessive table for the primary source locations.  
+          The CUDA Best Practices Guide                                                                                 
+           (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory-in-matrix-multiplication-c
+          -ab) has an example on optimizing shared memory accesses.                                                     
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          derived__memory_l1_wavefronts_shar 6480000.000000          Reduce the number of excessive wavefronts in L1TEX       
+          ed_excessive                                                                                                        
+
+  kernel_gaussian_blur_v3(const float *, float *, int, int) (240, 135, 1)x(16, 16, 1), Context 1, Stream 7, Device 0, CC 7.5
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    DRAM Frequency                  Ghz         4.99
+    SM Frequency                    Mhz       584.98
+    Elapsed Cycles                cycle      809,656
+    Memory Throughput                 %        50.08
+    DRAM Throughput                   %        20.43
+    Duration                         ms         1.38
+    L1/TEX Cache Throughput           %        96.36
+    L2 Cache Throughput               %         9.53
+    SM Active Cycles              cycle   806,658.50
+    Compute (SM) Throughput           %        50.08
+    ----------------------- ----------- ------------
+
+    OPT   This workload exhibits low compute throughput and memory bandwidth utilization relative to the peak           
+          performance of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak           
+          typically indicate latency issues. Look at Scheduler Statistics and Warp State Statistics for potential       
+          reasons.                                                                                                      
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          sm__throughput.avg.pct_of_peak_sus 50.078184               50.078 < 80.000                                          
+          tained_elapsed                                                                                                      
+          gpu__compute_memory_throughput.avg 50.078184               50.078 < 80.000                                          
+          .pct_of_peak_sustained_elapsed                                                                                      
+
+    Section: Memory Workload Analysis
+    -------------------------------------- ----------- ------------
+    Metric Name                            Metric Unit Metric Value
+    -------------------------------------- ----------- ------------
+    Local Memory Spilling Requests                                0
+    Local Memory Spilling Request Overhead           %      no data
+    Memory Throughput                          Gbyte/s        65.24
+    Mem Busy                                         %        48.18
+    Max Bandwidth                                    %        50.08
+    L1/TEX Hit Rate                                  %         9.10
+    L2 Hit Rate                                      %        81.14
+    Mem Pipes Busy                                   %        50.08
+    -------------------------------------- ----------- ------------
+
+    Section: Warp State Statistics
+    ---------------------------------------- ----------- ------------
+    Metric Name                              Metric Unit Metric Value
+    ---------------------------------------- ----------- ------------
+    Warp Cycles Per Issued Instruction             cycle        30.59
+    Warp Cycles Per Executed Instruction           cycle        30.60
+    Avg. Active Threads Per Warp                                31.64
+    Avg. Not Predicated Off Threads Per Warp                    30.60
+    ---------------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 51.75%                                                                                    
+          On average, each warp of this workload spends 15.8 cycles being stalled waiting for the MIO (memory           
+          input/output) instruction queue to be not full. This stall reason is high in cases of extreme utilization of  
+          the MIO pipelines, which include special math instructions, dynamic branches, as well as shared memory        
+          instructions. When caused by shared memory accesses, trying to use fewer but wider loads can reduce pipeline  
+          pressure. This stall type represents about 51.7% of the total average of 30.6 cycles between issuing two      
+          instructions.                                                                                                 
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          smsp__issue_active.avg.per_cycle_a 0.246180                Increase the average number of instructions issued per   
+          ctive                                                      cycle                                                    
+          smsp_average_mio_throttle          15.831782               Decrease the number of cycles spent in mio throttle      
+                                                                     stalls                                                   
+    ----- --------------------------------------------------------------------------------------------------------------
+    INF   Check the Warp Stall Sampling (All Samples) table for the top stall locations in your source based on         
+          sampling data. The Profiling Guide                                                                            
+          (https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#metrics-reference) provides more details    
+          on each stall reason.                                                                                         
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   256
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                 32,400
+    Registers Per Thread             register/thread              31
+    Shared Memory Configuration Size           Kbyte           32.77
+    Driver Shared Memory Per Block        byte/block               0
+    Dynamic Shared Memory Per Block       byte/block               0
+    Static Shared Memory Per Block       Kbyte/block            1.60
+    # SMs                                         SM              40
+    Stack Size                                                 1,024
+    Threads                                   thread       8,294,400
+    # TPCs                                                        20
+    Enabled TPC IDs                                              all
+    Uses Green Context                                             0
+    Waves Per SM                                              202.50
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            8
+    Block Limit Shared Mem                block           18
+    Block Limit Warps                     block            4
+    Theoretical Active Warps per SM        warp           32
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        94.65
+    Achieved Active Warps Per SM           warp        30.29
+    ------------------------------- ----------- ------------
+
+    Section: Source Counters
+    ------------------------- ----------- ------------
+    Metric Name               Metric Unit Metric Value
+    ------------------------- ----------- ------------
+    Branch Instructions Ratio           %         0.07
+    Branch Instructions              inst    2,268,000
+    Branch Efficiency                   %        97.30
+    Avg. Divergent Branches      branches       202.50
+    ------------------------- ----------- ------------
+
+    OPT   Est. Speedup: 27.08%                                                                                          
+          This kernel has uncoalesced global accesses resulting in a total of 1288448 excessive sectors (33% of the     
+          total 3945244 sectors). Check the L2 Theoretical Sectors Global Excessive table for the primary source        
+          locations. The CUDA Programming Guide                                                                         
+          (https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#device-memory-accesses) has additional      
+          information on reducing uncoalesced device memory accesses.                                                   
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          derived__memory_l2_theoretical_sec 1288448.000000          Reduce the number of excessive wavefronts in L2          
+          tors_global_excessive                                                                                               
+    ----- --------------------------------------------------------------------------------------------------------------
+    OPT   Est. Speedup: 48.3%                                                                                           
+          This kernel has uncoalesced shared accesses resulting in a total of 6480000 excessive wavefronts (48% of the  
+          total 13381200 wavefronts). Check the L1 Wavefronts Shared Excessive table for the primary source locations.  
+          The CUDA Best Practices Guide                                                                                 
+           (https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory-in-matrix-multiplication-c
+          -ab) has an example on optimizing shared memory accesses.                                                     
+
+          > Key Performance Indicators: Use the guidance related to these metrics to increase performance.
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          Metric Name                        Value                   Guidance                                                 
+          ---------------------------------- ----------------------- ---------------------------------------------------------
+          derived__memory_l1_wavefronts_shar 6480000.000000          Reduce the number of excessive wavefronts in L1TEX       
+          ed_excessive

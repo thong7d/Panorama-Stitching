@@ -61,7 +61,7 @@
 > 3. **Hiểu rõ vi kiến trúc phần cứng:** Thực nghiệm V3 cho thấy Shared Memory không phải lúc nào cũng thắng L1/TEX Cache 90% của Turing nếu phát sinh xung đột bank 2-way và chi phí đồng bộ.
 > 4. **Giới hạn của định luật Amdahl:** Ở 4K, băng thông PCIe chiếm 77,5% thời gian, khóa trần tăng tốc phần tính toán ở mức 1,28×.
 >
-> Trong tương lai (bản V4+), nhóm đề xuất ba hướng mở rộng trực tiếp: sử dụng **Pinned Host Memory + CUDA Streams** để gối đầu truyền H2D/D2H với tính toán; thêm **padding `s_tile[20][21]`** (hoặc bộ lọc tách 1D) để xóa triệt để xung đột bank ở Stage 1; và nới lỏng tiêu chí kiểm tra hình học homography ở Stage 5 cho các cặp ảnh thật góc rộng."
+> Trong tương lai (bản V4+), nhóm đề xuất ba hướng mở rộng trực tiếp: sử dụng **Pinned Host Memory + CUDA Streams** để gối đầu truyền H2D/D2H với tính toán; thêm **padding `s_tile[20][48]` (`stride ≡ 16 mod 32`)** hoặc đổi block `32×8` để xóa triệt để xung đột bank ở Stage 1; và nới lỏng tiêu chí kiểm tra hình học homography ở Stage 5 cho các cặp ảnh thật góc rộng."
 
 ---
 

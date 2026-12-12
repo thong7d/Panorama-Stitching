@@ -1,0 +1,39 @@
+{
+  "session": "v3t1-20261201T070053Z",
+  "commit": "89fdc316d07fee8a49d43165887b2c74c201ae39",
+  "gpu": "Tesla T4",
+  "warnings": {
+    "02_make_cpu": 0,
+    "04_make_cuda": 0,
+    "05_make_test_cuda": 0
+  },
+  "test_cuda": {
+    "tests": "Test 1..13",
+    "skip": 0,
+    "verdict": "PASS"
+  },
+  "sanitizer": {
+    "memcheck": {
+      "exit": 0,
+      "errors": 0,
+      "hazards": null,
+      "test13_pass": true,
+      "race_warnings": null
+    },
+    "racecheck": {
+      "exit": 0,
+      "errors": 0,
+      "hazards": 0,
+      "test13_pass": true,
+      "race_warnings": 0
+    },
+    "synccheck": {
+      "exit": 0,
+      "test13_pass": true,
+      "errors": 0,
+      "hazards": null,
+      "race_warnings": null
+    }
+  },
+  "verdict": "PASS"
+}

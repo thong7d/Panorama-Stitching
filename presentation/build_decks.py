@@ -1,5 +1,6 @@
 """Build 16:9 PowerPoint decks for Group 19 in a clean, basic academic style."""
 from pathlib import Path
+import json
 from PIL import Image as PILImage
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -12,6 +13,14 @@ PRES_DIR = Path(__file__).resolve().parent
 ASSETS = PRES_DIR / "assets"
 FIGS = ROOT / "evidence/optimizations/v3p3-20261201T073733Z/figures"
 AUDIT = ROOT / "evidence/reviews/g1_g2_visual_audit"
+MEANS = json.loads((ROOT / 'evidence/optimizations/v3p3-20261201T073733Z/aggregate.json').read_text(encoding='utf8'))['by_size_mean_over_cases']
+
+def stage_share(version, size, key):
+    row = MEANS[size][version]
+    return 100.0 * row[key + '_avg_mean'] / row['kernel_total_avg_mean']
+
+def combined_share(version, key):
+    return 100.0 * sum(MEANS[s][version][key + '_avg_mean'] for s in ('medium','large')) / sum(MEANS[s][version]['kernel_total_avg_mean'] for s in ('medium','large'))
 
 # Minimalist Classic Academic Palette
 C_NAVY = RGBColor(30, 58, 95)       # #1E3A5F Primary dark navy accent
@@ -70,7 +79,7 @@ def add_header(slide, title_upper, slide_num=1, total_slides=17):
     ftf.margin_left = ftf.margin_top = 0
     fp = ftf.paragraphs[0]
     fr = fp.add_run()
-    fr.text = "CSC14120 — Lập trình song song  |  Nhóm 19: Ghép ảnh Panorama trên CPU và GPU CUDA"
+    fr.text = "CSC14120 — Nhóm 19 | Benchmark: v3p3-20261201T073733Z (Tesla T4); không trộn phiên notebook 02/12"
     fr.font.name = FONT_MAIN
     fr.font.size = Pt(10)
     fr.font.color.rgb = C_MUTED
@@ -378,13 +387,13 @@ def slide_workspace(prs, num, total):
 
 def slide_v1_bottleneck(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "3. ĐÁNH GIÁ V0 → V1 VÀ PHÁT HIỆN NÚT THẮT STAGE 5 (38.09%)", num, total)
+    add_header(s, f"3. ĐÁNH GIÁ V0 → V1: STAGE 5 ({combined_share('V1', 'stage5_ransac'):.2f}% GỘP MED+4K)", num, total)
     add_picture_fit(s, ASSETS / "fig_v0_vs_v1_breakdown.png", 0.55, 1.04, 7.55, 4.55)
     add_panel(
         s, 8.28, 1.02, 4.50, 5.95,
         "Phân tích hiệu năng V1 (Nsight Systems)",
         [
-            ("• Tỷ trọng thời gian Stage 5:", "Chiếm 49.58% ở 1080p và 26.60% ở 4K, trung bình hai cỡ là 38.09% tổng thời gian kernel."),
+            ("• Tỷ trọng thời gian Stage 5:", f"Chiếm {stage_share('V1','medium','stage5_ransac'):.2f}% ở 1080p và {stage_share('V1','large','stage5_ransac'):.2f}% ở 4K; gộp theo thời gian kernel: {combined_share('V1','stage5_ransac'):.2f}%."),
             ("• Kernel gây nghẽn chính (nsys):", "kernel_ransac_refit_and_finalize<<<1,1>>> chiếm 57.8% thời gian GPU ở 1080p do chỉ 1/2560 nhân CUDA hoạt động."),
             ("• Giới hạn phần cứng FP64 trên T4:", "Năng lực tính FP64 của Tesla T4 chỉ bằng 1/32 FP32; 1 thread tích lũy ma trận 8×9 lặp 3 lần gây nghẽn nặng."),
             ("• Chi phí đồng bộ:", "2000 blocks đếm inlier phải dùng __syncthreads() liên tục trong vòng đếm."),
@@ -412,11 +421,11 @@ def slide_v2_result(prs, num, total):
     add_picture_fit(s, FIGS / "4_speedup_vs_parent.png", 0.55, 1.02, 7.70, 4.15)
     add_table(
         s, 0.55, 5.38, 7.70, 1.58,
-        ["Tỷ trọng kernel V2 (5 bộ ảnh)", "Small", "Med 1080p", "Large 4K", "TB Med+4K"],
+        ["Tỷ trọng kernel V2 (5 bộ ảnh)", "Small", "Med 1080p", "Large 4K", "Gộp Med+4K"],
         [
-            ["Stage 1 (Xám + Gaussian blur)", "8.6%", "14.6%", "28.7%", "24.35% (#1)"],
-            ["Stage 2 (FAST + NMS + Top-K)", "12.8%", "17.2%", "27.0%", "24.01% (#2)"],
-            ["Stage 5 (RANSAC sau tối ưu)", "39.8%", "31.2%", "15.4%", "20.28% (#3)"],
+            ["Stage 1 (Xám + Gaussian blur)", *[f"{stage_share('V2', s, 'stage1_preprocess'):.1f}%" for s in ('small','medium','large')], f"{combined_share('V2','stage1_preprocess'):.2f}%"],
+            ["Stage 2 (FAST + NMS + Top-K)", *[f"{stage_share('V2', s, 'stage2_fast_nms_topk'):.1f}%" for s in ('small','medium','large')], f"{combined_share('V2','stage2_fast_nms_topk'):.2f}%"],
+            ["Stage 5 (RANSAC sau tối ưu)", *[f"{stage_share('V2', s, 'stage5_ransac'):.1f}%" for s in ('small','medium','large')], f"{combined_share('V2','stage5_ransac'):.2f}%"],
         ],
         col_widths=[2.75, 1.10, 1.25, 1.25, 1.35], font_size=11,
     )
@@ -467,10 +476,19 @@ def slide_v3_design(prs, num, total):
     )
 
 
-def slide_v3_ncu(prs, num, total):
+def slide_v3_ncu(prs, num, total, compact=False):
     s = blank_slide(prs)
-    add_header(s, "5. KẾT QUẢ V3 VÀ PHÂN TÍCH PHẦN CỨNG BẰNG NSIGHT COMPUTE", num, total)
-    add_picture_fit(s, ASSETS / "diag_v3_shared_tiling.png", 0.50, 0.96, 12.33, 6.02)
+    if compact:
+        add_header(s, "5. TỐI ƯU V3 (STAGE 1): SHARED-MEMORY TILING 20×20 VÀ NSIGHT COMPUTE", num, total)
+        add_panel(
+            s, 0.55, 0.90, 12.23, 0.44,
+            "Chuyển từ V2 sang V3:  Sau khi V2 tối ưu Stage 5, Stage 1 (Gaussian blur 5×5) là điểm nghẽn chính ở 4K (LG Throttle = 15.75) → V3 thử dùng shared-memory tiling 20×20",
+            [], fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=10.5, left_accent=True,
+        )
+        add_picture_fit(s, ASSETS / "diag_v3_shared_tiling.png", 0.50, 1.40, 12.33, 5.62)
+    else:
+        add_header(s, "5. KẾT QUẢ V3 VÀ PHÂN TÍCH PHẦN CỨNG BẰNG NSIGHT COMPUTE", num, total)
+        add_picture_fit(s, ASSETS / "diag_v3_shared_tiling.png", 0.50, 0.96, 12.33, 6.02)
 
 
 def slide_overall_speedup(prs, num, total):
@@ -548,17 +566,17 @@ def slide_correctness_visual(prs, num, total):
     add_picture_fit(s, AUDIT / "crops/synthetic-large_overlap.jpg", 7.48, 1.00, 2.55, 2.35)
     add_picture_fit(s, AUDIT / "crops/site3_custom-large_overlap.jpg", 10.20, 1.00, 2.55, 2.35)
 
-    add_panel(s, 7.48, 3.45, 2.55, 0.78, "Cảnh synthetic (4K)", ["Lệch dư 0.17 px | |A-B| khớp khít"], fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=10)
-    add_panel(s, 10.20, 3.45, 2.55, 0.78, "Cảnh site3_custom (4K)", ["Ít đặc trưng: 8/15 cặp khớp (< 12)"], fill=C_TINT, border=C_BORDER, title_color=C_RED, font_size=10)
+    add_panel(s, 7.48, 3.45, 2.55, 0.78, "Ảnh giả lập (synthetic 4K)", ["Lệch vùng nối 0.17 px (rất khít)"], fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=10)
+    add_panel(s, 10.20, 3.45, 2.55, 0.78, "Ảnh lưới lặp (site3_custom 4K)", ["Ít đặc trưng: chỉ 8/15 inlier (< 12)"], fill=C_TINT, border=C_BORDER, title_color=C_RED, font_size=10)
 
     add_panel(
         s, 7.48, 4.38, 5.27, 2.58,
         "Chỉ số kiểm chứng đối chiếu CPU V0 và GPU (V1, V2, V3)",
         [
-            ("• Tái lập đúng đầu ra CPU:", "Khớp trạng thái, số điểm đặc trưng và phép biến đổi trên cả 15/15 cặp ảnh thử nghiệm."),
-            ("• Sai số hình học và pixel:", "grid RMSE = 0.000000 px | SSIM ≥ 0.999959 | IoU = 1.000."),
-            ("• Đối chiếu nghiệm chuẩn synthetic:", "Sai số 0.496 / 0.319 / 0.238 px (nhỏ hơn ngưỡng 0.1% đường chéo)."),
-            ("• Kiểm tra an toàn bộ nhớ (Compute Sanitizer):", "Không có lỗi truy cập bộ nhớ, rò rỉ VRAM hay xung đột đồng bộ trên 7 kịch bản kiểm tra."),
+            ("• Tái lập đúng đầu ra CPU:", "Khớp trạng thái, số điểm đặc trưng và phép biến đổi trên cả 15/15 cặp ảnh (5 cảnh × 3 cỡ)."),
+            ("• Sai số hình học và pixel:", "Sai số lưới tọa độ = 0.000 px | SSIM ≥ 0.999959 | Độ phủ IoU = 1.000."),
+            ("• Đối chiếu nghiệm chuẩn (synthetic):", "Sai số 0.496 / 0.319 / 0.238 px (nhỏ hơn ngưỡng 0.1% đường chéo)."),
+            ("• Kiểm tra an toàn bộ nhớ (Compute Sanitizer):", "memcheck, racecheck, synccheck: 0 lỗi truy cập, 0 rò rỉ VRAM, 0 xung đột đồng bộ."),
         ],
         fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=11, left_accent=True,
     )
@@ -605,7 +623,7 @@ def slide_conclusion(prs, num, total):
         "Hướng phát triển tiếp theo (V4+)",
         [
             ("1. Giảm nút thắt truyền tải PCIe (ưu tiên #1):", "Dùng Pinned Host Memory (cudaMallocHost) kết hợp CUDA Streams để chồng lấp sao chép và tính toán."),
-            ("2. Khắc phục bank conflict ở Stage 1:", "Thêm cột đệm s_tile[20][21] hoặc đổi block 32×8 để xóa xung đột 2-way, kết hợp bộ lọc tách 1D."),
+            ("2. Khắc phục bank conflict ở Stage 1:", "Thêm cột đệm s_tile[20][48] (stride ≡ 16 mod 32) hoặc đổi block 32×8 để xóa xung đột 2-way, kết hợp bộ lọc tách 1D."),
             ("3. Cải thiện bộ lọc hình học Stage 5:", "Mở rộng ngưỡng diện tích hợp lệ cho ảnh góc rộng thực tế để giảm phụ thuộc vào fallback tịnh tiến."),
         ],
         fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=13.5, left_accent=True,
@@ -666,7 +684,7 @@ def build_deck_10m():
     slide_workspace(prs, 3, T)               # S3
     slide_v1_bottleneck(prs, 4, T)           # S4
     slide_v2_design(prs, 5, T)               # S5
-    slide_v3_ncu(prs, 6, T)                  # S6
+    slide_v3_ncu(prs, 6, T, compact=True)    # S6
     slide_pcie_amdahl(prs, 7, T, compact=True) # S7
     slide_correctness_visual(prs, 8, T)      # S8
     slide_conclusion(prs, 9, T)              # S9

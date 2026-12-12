@@ -8,12 +8,12 @@
 
 ## Phần 1: Lời thoại chi tiết theo từng slide
 
-### [Slide 7 | 08:30 – 10:00] Hiệu năng V0 → V1 và phát hiện nút thắt Stage 5 (`38.09%`)
+### [Slide 7 | 08:30 – 10:00] Hiệu năng V0 → V1 và phát hiện nút thắt Stage 5 (`36.49%` gộp Medium+Large)
 > "Cảm ơn phần giới thiệu của Thông. Tiếp theo, mình xin trình bày kết quả của bản GPU cơ bản V1 và cách nhóm dùng công cụ profiling để tìm ra hai vòng tối ưu V2 và V3.
 >
 > Nhìn vào biểu đồ phân rã thời gian tính toán ở bên trái: từ **V0 trên CPU** sang **V1 trên GPU**, tổng thời gian End-to-End đã giảm mạnh — cụ thể ở ảnh 4K giảm từ **1268 ms xuống còn 37,5 ms**, tương đương tăng tốc **33,8 lần**.
 >
-> Tuy nhiên, khi đo thời gian từng stage trên **kernel_total** của V1 bằng CUDA events, nhóm phát hiện **Stage 5 (RANSAC + Refit)** lại là stage chậm nhất, chiếm tới **49,58%** ở ảnh 1080p và trung bình **38,09%** trên Medium và Large.
+> Trong phiên `v3p3-20261201T073733Z`, Stage 5 chiếm **52,12%** kernel ở 1080p và **26,64%** ở 4K. Gộp theo tổng thời gian kernel của hai cỡ được **36,49%**, không phải trung bình cộng hai tỷ lệ.
 >
 > Nhóm tiếp tục dùng **NVIDIA Nsight Systems (`nsys`)** soi xuống mức kernel thì thấy kernel gây nghẽn chính là `kernel_ransac_refit_and_finalize` chạy với cấu hình **`<<<1, 1>>>`**, chiếm tới **57,8%** tổng thời gian GPU ở 1080p! Trên Tesla T4 có 2.560 nhân CUDA nhưng lúc đó chỉ có **1 nhân duy nhất** chạy lặp qua toàn bộ tập match, cộng thêm phép tích lũy số thực chính xác kép FP64 mà phần cứng T4 chỉ đạt tốc độ bằng 1/32 so với FP32. Đồng thời, kernel đếm inlier dùng 2.000 block nhỏ và phải gọi `__syncthreads()` liên tục. Đây chính là lý do nhóm chọn Stage 5 làm mục tiêu tối ưu cho **V2**."
 

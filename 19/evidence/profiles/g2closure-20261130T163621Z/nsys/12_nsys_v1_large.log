@@ -1,0 +1,65 @@
+$ nsys profile --trace=cuda --force-overwrite=true -o /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1 ./stitch dataset/synthetic/left_large.jpg dataset/synthetic/right_large.jpg /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_v1.png --version 1 --runs 1
+# exit=0
+--- stdout ---
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V1 | Số lần chạy: 1
+Ảnh trái:    dataset/synthetic/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/synthetic/right_large.jpg (3840x2160)
+Đầu ra:      /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_v1.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14779 MB
+[V1 CUDA] Warm-up run...
+[V1 CUDA] Bắt đầu 1 benchmark run(s) (Basic CUDA (All 6 Stages on GPU - Preallocated Workspace))...
+[V1 Run 1/1] S1: 2.40 | S2: 2.04 | S3: 0.66 | S4: 0.73 | S5: 5.42 | S6: 1.03 | D2H: 13.40 ms | SUCCESS
+[RAW_RUN] {"version":"V1","run_index":1,"runs":1,"warmup":false,"timing_ms":{"stage1_preprocess":2.400736094,"stage2_fast_nms_topk":2.035871983,"stage3_orb_descriptor":0.663488030,"stage4_matching":0.726624012,"stage5_ransac":5.419360161,"stage6_warping_blending":1.027199984,"kernel_total":12.273280144,"h2d":14.584159851,"control":0.109270997,"d2h":13.400128365,"end_to_end":40.560119629,"residual_host_overhead":0.193279266},"transfer_bytes":{"h2d":66355200,"control":76,"d2h":56899692},"cuda_errors":0,"status":"SUCCESS","keypoints_a":2000,"keypoints_b":2000,"matches":612,"inliers":606,"transform_model":"homography","homography_a_to_b":[1.016096830,-0.021063132,-2318.072753906,0.021374444,1.016039729,-57.562397003,0.000006854,0.000003484,1.000000000]}
+[V1 GPU Kernels S1..S6] TB: 12.273 ms | Trung vị: 12.273 ms | Min: 12.273 ms
+[V1 Transfers] H2D: 14.584 ms | Control: 0.109 ms | D2H: 13.400 ms
+[V1 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=612 Inliers=606 Status=SUCCESS
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    2.401 ms | Trung vị:    2.401 ms | Tối thiểu:    2.401 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    2.036 ms | Trung vị:    2.036 ms | Tối thiểu:    2.036 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    0.663 ms | Trung vị:    0.663 ms | Tối thiểu:    0.663 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    0.727 ms | Trung vị:    0.727 ms | Tối thiểu:    0.727 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    5.419 ms | Trung vị:    5.419 ms | Tối thiểu:    5.419 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    1.027 ms | Trung vị:    1.027 ms | Tối thiểu:    1.027 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   12.273 ms | Trung vị:   12.273 ms | Tối thiểu:   12.273 ms
+  Toàn quy trình End-to-End:     TB:   40.560 ms | Trung vị:   40.560 ms | Tối thiểu:   40.560 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      612 | Số inliers: 606 (99.02%)
+  Trạng thái:       SUCCESS
+  Cảnh báo:         None
+  Ma trận Homography H_A_to_B:
+    [    1.01610,    -0.02106, -2318.07275]
+    [    0.02137,     1.01604,   -57.56240]
+    [    0.00001,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_v1.png (6297x2259)
+Collecting data...
+Generating '/tmp/nsys-report-fe0e.qdstrm'
+
+[1/1] [0%                          ] nsys_synth_large_v1.nsys-rep
+[1/1] [0%                          ] nsys_synth_large_v1.nsys-rep
+[1/1] [======33%                   ] nsys_synth_large_v1.nsys-rep
+[1/1] [============56%             ] nsys_synth_large_v1.nsys-rep
+[1/1] [============57%             ] nsys_synth_large_v1.nsys-rep
+[1/1] [=============59%            ] nsys_synth_large_v1.nsys-rep
+[1/1] [=============60%            ] nsys_synth_large_v1.nsys-rep
+[1/1] [==============61%           ] nsys_synth_large_v1.nsys-rep
+[1/1] [==============63%           ] nsys_synth_large_v1.nsys-rep
+[1/1] [===============66%          ] nsys_synth_large_v1.nsys-rep
+[1/1] [=======================94%  ] nsys_synth_large_v1.nsys-rep
+[1/1] [========================100%] nsys_synth_large_v1.nsys-rep
+[1/1] [========================100%] nsys_synth_large_v1.nsys-rep
+Generated:
+	/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.nsys-rep
+
+--- stderr ---
+

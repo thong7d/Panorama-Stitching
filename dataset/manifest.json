@@ -8,6 +8,13 @@
   },
   "drive_url": "https://drive.google.com/drive/folders/1vnD51fqHjY-HGqp365dTa1SX_0femIwG?usp=drive_link",
   "capture_location_note": "Exact GPS coordinates were not recorded; locations are documented by the visible scene context in the original captures.",
+  "site_registration_confirmation": {
+    "confirmed_on": "2026-12-06",
+    "confirmed_by": "Repository owner/team representative",
+    "three_distinct_standard_sites": true,
+    "registered_without_overlap_with_other_teams": true,
+    "evidence_type": "Explicit team confirmation; not an independent audit of the course registration system"
+  },
   "pairs": [
     {
       "id": "site1_indoor",
@@ -58,8 +65,9 @@
       "id": "provided",
       "kind": "provided",
       "directory": "dataset/provided",
-      "status": "external_blocker",
-      "description": "Instructor-provided benchmark dataset from course LMS. Marked as external blocker for Final Gallery."
+      "status": "waived",
+      "description": "Provided-pair requirement is exempt, as confirmed by the team representative on 2026-12-06; not counted as a tested pair.",
+      "waiver_confirmation": {"date": "2026-12-06", "source": "Explicit confirmation by the repository owner/team representative in review follow-up"}
     }
   ],
   "failure_cases": [

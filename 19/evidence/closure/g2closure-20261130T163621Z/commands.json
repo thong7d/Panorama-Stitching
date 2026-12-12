@@ -1,0 +1,340 @@
+[
+  {
+    "label": "00_nvidia_smi",
+    "command": [
+      "nvidia-smi"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/00_nvidia_smi.log",
+    "sha256": "b8f3df2cb26d59672a5e3fc591cd6bdde043258002684e2fa792d4418f8fd21e"
+  },
+  {
+    "label": "01_make_clean",
+    "command": [
+      "make",
+      "clean"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/01_make_clean.log",
+    "sha256": "8231bd86a8c2e8b803f1fc35899e92ffa17dda083183dae16a0627c8a89d9583"
+  },
+  {
+    "label": "02_make_cpu",
+    "command": [
+      "make",
+      "cpu"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/02_make_cpu.log",
+    "sha256": "e0d69a9f14842d471eca5189a002cf78202ebe644842cf183b7ebf456c795aef"
+  },
+  {
+    "label": "03_make_cuda",
+    "command": [
+      "make",
+      "cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/03_make_cuda.log",
+    "sha256": "adfe74762f25ddbfebf450e9bfae9bfcfc232ac29eb275147f664d735f5af83c"
+  },
+  {
+    "label": "04_make_test_cuda",
+    "command": [
+      "make",
+      "test_cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/04_make_test_cuda.log",
+    "sha256": "92f477a049ca87f476617862c68b0164bb8d061871e7b40a2030ca0b25d9794f"
+  },
+  {
+    "label": "05_make_test",
+    "command": [
+      "make",
+      "test"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/05_make_test.log",
+    "sha256": "c7715debbc2b3af783d24c71d38a208f44996142426aaea437743b368146f87c"
+  },
+  {
+    "label": "06_test_scripts",
+    "command": [
+      "/usr/bin/python3",
+      "tests/test_scripts.py"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/06_test_scripts.log",
+    "sha256": "9e65f7e8979f10f98f4c8f80d32840727580783c9c777f63a5b4c09bd67a0db0"
+  },
+  {
+    "label": "07_test_v2_review",
+    "command": [
+      "/usr/bin/python3",
+      "tests/test_v2_review.py"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/07_test_v2_review.log",
+    "sha256": "d09fab8e7cb7fc35c241ddebc707871280bb061170f7385fa8a404eefcca27c4"
+  },
+  {
+    "label": "08_cuda_tests",
+    "command": [
+      "./test_cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/08_cuda_tests.log",
+    "sha256": "4c882cf806baa6e0808ab6ff4a3f1cfb889ed06c8f5bcbafa99d87e7b3cbe36d"
+  },
+  {
+    "label": "09_matrix_45_runs5",
+    "command": [
+      "/usr/bin/python3",
+      "scripts/benchmark_final.py",
+      "--versions",
+      "0",
+      "1",
+      "2",
+      "--runs",
+      "5",
+      "--session-id",
+      "g2closure-20261130T163621Z",
+      "--output-root",
+      "output/final"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/09_matrix_45_runs5.log",
+    "sha256": "755650c25150460cf3d28dde0cb4e05ccab25e40b9a94aef4afb319710798e4a"
+  },
+  {
+    "label": "10_challenging_small_10runs",
+    "command": [
+      "/usr/bin/python3",
+      "scripts/benchmark_final.py",
+      "--versions",
+      "0",
+      "1",
+      "2",
+      "--cases",
+      "challenging",
+      "--sizes",
+      "small",
+      "--runs",
+      "10",
+      "--session-id",
+      "g2closure-20261130T163621Z-small-cv10",
+      "--output-root",
+      "output/final"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/10_challenging_small_10runs.log",
+    "sha256": "1a9a5a604e38f367c091a39cf88cfe3414c0c2d97a14bb2ce7218cf172d786a2"
+  },
+  {
+    "label": "11_san_suite_memcheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "memcheck",
+      "--error-exitcode",
+      "99",
+      "--leak-check",
+      "full",
+      "./test_cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_suite_memcheck.log",
+    "sha256": "6f9aa3922e2587980fe4ec72b326630edd73f2ed55994f28e16f7ed9d9093ce9"
+  },
+  {
+    "label": "11_san_suite_racecheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "racecheck",
+      "--error-exitcode",
+      "99",
+      "./test_cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_suite_racecheck.log",
+    "sha256": "0e9ed4fe9ed813f5768d32421b8572588fb74a12421960e714a47b7a63e93311"
+  },
+  {
+    "label": "11_san_suite_synccheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "synccheck",
+      "--error-exitcode",
+      "99",
+      "./test_cuda"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_suite_synccheck.log",
+    "sha256": "865f799cff3fe70800e548188b49bc35b100781d111d0a2d5d660185554d0da3"
+  },
+  {
+    "label": "11_san_small_memcheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "memcheck",
+      "--error-exitcode",
+      "99",
+      "--leak-check",
+      "full",
+      "./stitch",
+      "dataset/synthetic/left_small.jpg",
+      "dataset/synthetic/right_small.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png",
+      "--version",
+      "2",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_small_memcheck.log",
+    "sha256": "5bc71b1ff10785bd9decb863f41ca82d7672afae52cf4148ccb6f55cf2b3248b"
+  },
+  {
+    "label": "11_san_small_racecheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "racecheck",
+      "--error-exitcode",
+      "99",
+      "./stitch",
+      "dataset/synthetic/left_small.jpg",
+      "dataset/synthetic/right_small.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png",
+      "--version",
+      "2",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_small_racecheck.log",
+    "sha256": "491895ffcaf58c78b4e834ced9260ae1a0d45b74c134ea52a103cde65a340f49"
+  },
+  {
+    "label": "11_san_small_synccheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "synccheck",
+      "--error-exitcode",
+      "99",
+      "./stitch",
+      "dataset/synthetic/left_small.jpg",
+      "dataset/synthetic/right_small.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_small.png",
+      "--version",
+      "2",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_small_synccheck.log",
+    "sha256": "fe306093ed36670e3bb3808cb72ec903905eef7f7d5f23afa13c57ff5229eb48"
+  },
+  {
+    "label": "11_san_large_memcheck",
+    "command": [
+      "compute-sanitizer",
+      "--tool",
+      "memcheck",
+      "--error-exitcode",
+      "99",
+      "--leak-check",
+      "full",
+      "./stitch",
+      "dataset/synthetic/left_large.jpg",
+      "dataset/synthetic/right_large.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/san_large.png",
+      "--version",
+      "2",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/11_san_large_memcheck.log",
+    "sha256": "5badd4e9600effbbd86f6cf951df1b74f89b9470ea3beab629dc895b464fc847"
+  },
+  {
+    "label": "12_nsys_v1_large",
+    "command": [
+      "nsys",
+      "profile",
+      "--trace=cuda",
+      "--force-overwrite=true",
+      "-o",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1",
+      "./stitch",
+      "dataset/synthetic/left_large.jpg",
+      "dataset/synthetic/right_large.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_v1.png",
+      "--version",
+      "1",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/12_nsys_v1_large.log",
+    "sha256": "989de4fe1ed2e9ecbaa0ecefe2f0f704bebdd9e246df306ef7dea944caf765b4"
+  },
+  {
+    "label": "13_nsys_v1_kern_sum",
+    "command": [
+      "nsys",
+      "stats",
+      "--report",
+      "cuda_gpu_kern_sum",
+      "--format",
+      "csv",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.nsys-rep"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/13_nsys_v1_kern_sum.log",
+    "sha256": "e6dd2905773390fe8518f4ee2010fa757992954285a92cbbfaf065d81b7af8cf"
+  },
+  {
+    "label": "12_nsys_v2_large",
+    "command": [
+      "nsys",
+      "profile",
+      "--trace=cuda",
+      "--force-overwrite=true",
+      "-o",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v2",
+      "./stitch",
+      "dataset/synthetic/left_large.jpg",
+      "dataset/synthetic/right_large.jpg",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_v2.png",
+      "--version",
+      "2",
+      "--runs",
+      "1"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/12_nsys_v2_large.log",
+    "sha256": "f9ef69179f3c39f8f2ffb0e4435409120ca0256a4f206a393fd7e78bb909eff5"
+  },
+  {
+    "label": "13_nsys_v2_kern_sum",
+    "command": [
+      "nsys",
+      "stats",
+      "--report",
+      "cuda_gpu_kern_sum",
+      "--format",
+      "csv",
+      "/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v2.nsys-rep"
+    ],
+    "exit_code": 0,
+    "log": "evidence/closure/g2closure-20261130T163621Z/13_nsys_v2_kern_sum.log",
+    "sha256": "1281f1aae65f5a0e45c3df3166e69b60076dedaf5e00cc75059a93a419fa0671"
+  }
+]

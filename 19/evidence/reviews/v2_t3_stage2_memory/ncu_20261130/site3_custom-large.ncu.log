@@ -1,0 +1,49 @@
+==PROF== Connected to process 1484 (/content/Panorama-Stitching/stitch)
+==PROF== Profiling "kernel_gaussian_blur": 0%....50%....100% - 3 passes
+==PROF== Profiling "kernel_gaussian_blur": 0%....50%....100% - 3 passes
+==PROF== Profiling "kernel_fast_response": 0%....50%....100% - 3 passes
+==PROF== Profiling "kernel_nms_compact": 0%....50%....100% - 3 passes
+==PROF== Profiling "kernel_fast_response": 0%....50%....100% - 3 passes
+==PROF== Profiling "kernel_nms_compact": 0%....50%....100% - 3 passes
+=========================================================
+CSC14120 Ghép ảnh Panorama | Quy trình Plan v4
+Thiết bị:    Tesla T4
+Phiên bản:   V2 | Số lần chạy: 1
+Ảnh trái:    dataset/site3_custom/left_large.jpg (3840x2160)
+Ảnh phải:    dataset/site3_custom/right_large.jpg (3840x2160)
+Đầu ra:      /tmp/site3_custom.png
+=========================================================
+[CudaWorkspace] Đã cấp phát tĩnh GPU memory: 3840x2160 px | Pano capacity: 66355200 px | VRAM còn trống: 14785 MB
+[V2 CUDA] Warm-up run...
+[V2 CUDA] Bắt đầu 1 benchmark run(s) (Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5))...
+[V2 Run 1/1] S1: 2.92 | S2: 9.05 | S3: 1.05 | S4: 1.10 | S5: 1.40 | S6: 1.09 | D2H: 14.10 ms | LOW_CONFIDENCE
+[V2 GPU Kernels S1..S6] TB: 16.605 ms | Trung vị: 16.605 ms | Min: 16.605 ms
+[V2 Transfers] H2D: 15.596 ms | Control: 0.055 ms | D2H: 14.104 ms
+[V2 CUDA] Hoàn thành. Keypoints A=2000 B=2000 Matches=15 Inliers=8 Status=LOW_CONFIDENCE
+
+---------------------------------------------------------
+Phân rã thời gian từng giai đoạn (ms) [Số lần: 1, sau 1 lần warm-up]:
+  Giai đoạn 1 (Tiền xử lý):      TB:    2.918 ms | Trung vị:    2.918 ms | Tối thiểu:    2.918 ms
+  Giai đoạn 2 (FAST+NMS+TopK):   TB:    9.049 ms | Trung vị:    9.049 ms | Tối thiểu:    9.049 ms
+  Giai đoạn 3 (Mô tả ORB):       TB:    1.047 ms | Trung vị:    1.047 ms | Tối thiểu:    1.047 ms
+  Giai đoạn 4 (Khớp Hamming):    TB:    1.103 ms | Trung vị:    1.103 ms | Tối thiểu:    1.103 ms
+  Giai đoạn 5 (RANSAC DLT):      TB:    1.398 ms | Trung vị:    1.398 ms | Tối thiểu:    1.398 ms
+  Giai đoạn 6 (Chiếu & Trộn):    TB:    1.092 ms | Trung vị:    1.092 ms | Tối thiểu:    1.092 ms
+---------------------------------------------------------
+  Tổng thời gian các Stage:      TB:   16.605 ms | Trung vị:   16.605 ms | Tối thiểu:   16.605 ms
+  Toàn quy trình End-to-End:     TB:   46.856 ms | Trung vị:   46.856 ms | Tối thiểu:   46.856 ms
+---------------------------------------------------------
+
+Thông số chẩn đoán (Diagnostics):
+  Điểm đặc trưng A: 2000 | Điểm đặc trưng B: 2000
+  Số cặp khớp:      15 | Số inliers: 8 (53.33%)
+  Trạng thái:       LOW_CONFIDENCE
+  Cảnh báo:         Unstable homography rejected; translation fallback has low consensus
+  Ma trận Homography H_A_to_B:
+    [    1.00000,     0.00000, -2820.00000]
+    [    0.00000,     1.00000,  -198.00000]
+    [    0.00000,     0.00000,     1.00000]
+=========================================================
+[OK] Đã lưu ảnh panorama thành công tại: /tmp/site3_custom.png (6660x2358)
+==PROF== Disconnected from process 1484
+==PROF== Report: /content/v2t3_ncu/site3_custom-large.ncu-rep

@@ -1,0 +1,822 @@
+{
+  "session_id": "g2closure-20261130T163621Z-small-cv10",
+  "overall": "PASS",
+  "exec_ok": true,
+  "correctness_ok": true,
+  "speedup_formula": {
+    "speedup_vs_v0": "avg_E2E(V0)/avg_E2E(v)",
+    "speedup_vs_parent": "avg_E2E(parent(v))/avg_E2E(v)",
+    "kernel_*": "cùng công thức trên kernel_total.avg (nhãn riêng, không thay E2E)"
+  },
+  "rows": [
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V0",
+      "exec_verdict": "PASS",
+      "exit_code": 0,
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "low_confidence": false,
+      "parent_version": "None",
+      "timing_ms": {
+        "stage1_preprocess": {
+          "avg": 41.307,
+          "median": 40.052,
+          "min": 35.86
+        },
+        "stage2_fast_nms_topk": {
+          "avg": 35.776,
+          "median": 36.139,
+          "min": 33.862
+        },
+        "stage3_orb_descriptor": {
+          "avg": 22.03,
+          "median": 22.374,
+          "min": 20.582
+        },
+        "stage4_matching": {
+          "avg": 22.353,
+          "median": 21.97,
+          "min": 21.168
+        },
+        "stage5_ransac": {
+          "avg": 2.789,
+          "median": 2.73,
+          "min": 2.384
+        },
+        "stage6_warping_blending": {
+          "avg": 35.078,
+          "median": 34.488,
+          "min": 33.118
+        },
+        "kernel_total": {
+          "avg": 159.333,
+          "median": 157.056,
+          "min": 149.131
+        },
+        "h2d": {
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "control": {
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "d2h": {
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        },
+        "end_to_end": {
+          "avg": 159.343,
+          "median": 157.066,
+          "min": 149.14
+        },
+        "setup": {
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0
+        }
+      },
+      "raw_run_stats": {
+        "control": {
+          "n": 10,
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "std": 0.0,
+          "cv": null
+        },
+        "d2h": {
+          "n": 10,
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "std": 0.0,
+          "cv": null
+        },
+        "end_to_end": {
+          "n": 10,
+          "avg": 159.3432327269,
+          "median": 157.0663986205,
+          "min": 149.139511108,
+          "max": 173.442611694,
+          "std": 8.125072430743478,
+          "cv": 0.05099101035981316
+        },
+        "h2d": {
+          "n": 10,
+          "avg": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "std": 0.0,
+          "cv": null
+        },
+        "kernel_total": {
+          "n": 10,
+          "avg": 159.33339233409998,
+          "median": 157.0563964845,
+          "min": 149.131225586,
+          "max": 173.42855835,
+          "std": 8.123375080418949,
+          "cv": 0.050983506730248734
+        },
+        "residual_host_overhead": {
+          "n": 10,
+          "avg": 0.009840393,
+          "median": 0.009376526,
+          "min": 0.007492065,
+          "max": 0.014053345,
+          "std": 0.001987674411734086,
+          "cv": 0.20199136474875407
+        },
+        "stage1_preprocess": {
+          "n": 10,
+          "avg": 41.3072776795,
+          "median": 40.0520210265,
+          "min": 35.859741211,
+          "max": 51.15555954,
+          "std": 4.16075571696992,
+          "cv": 0.10072694088564502
+        },
+        "stage2_fast_nms_topk": {
+          "n": 10,
+          "avg": 35.776333236599996,
+          "median": 36.1388835905,
+          "min": 33.861869812,
+          "max": 37.028877258,
+          "std": 1.166682884868375,
+          "cv": 0.03261046561571134
+        },
+        "stage3_orb_descriptor": {
+          "n": 10,
+          "avg": 22.030168724,
+          "median": 22.3735427855,
+          "min": 20.581817627,
+          "max": 23.803779602,
+          "std": 1.2406355900989687,
+          "cv": 0.056315301332549556
+        },
+        "stage4_matching": {
+          "n": 10,
+          "avg": 22.3529649735,
+          "median": 21.969696998499998,
+          "min": 21.167972565,
+          "max": 23.951200485,
+          "std": 1.087724890775603,
+          "cv": 0.0486613248875542
+        },
+        "stage5_ransac": {
+          "n": 10,
+          "avg": 2.7891023874000003,
+          "median": 2.7302064895,
+          "min": 2.383893967,
+          "max": 3.164154053,
+          "std": 0.250389654354595,
+          "cv": 0.08977427845092775
+        },
+        "stage6_warping_blending": {
+          "n": 10,
+          "avg": 35.0775444031,
+          "median": 34.487909317,
+          "min": 33.11756134,
+          "max": 38.487346649,
+          "std": 1.812920250464344,
+          "cv": 0.051683214469942375
+        },
+        "kernel_sum_s1_s6": {
+          "n": 10,
+          "avg": 159.3333914041,
+          "median": 157.056392431,
+          "min": 149.131226302,
+          "max": 173.428552628,
+          "std": 8.123372604762752,
+          "cv": 0.05098349149024464
+        }
+      },
+      "per_run_available": true,
+      "counts": {
+        "keypoints_a": 1319,
+        "keypoints_b": 767,
+        "matches": 140,
+        "inliers": 120
+      },
+      "cv_end_to_end": 0.05099101035981316,
+      "cv_kernel_sum": 0.05098349149024464,
+      "cv_note": null,
+      "cv_over_threshold": false,
+      "speedup_vs_v0": 1.0,
+      "speedup_vs_parent": null,
+      "parent_measured": null,
+      "kernel_speedup_vs_v0": 1.0,
+      "kernel_speedup_vs_parent": null,
+      "stage_speedup_vs_parent": null,
+      "correctness": null
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V1",
+      "exec_verdict": "PASS",
+      "exit_code": 0,
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "low_confidence": false,
+      "parent_version": "V0",
+      "timing_ms": {
+        "stage1_preprocess": {
+          "avg": 0.261,
+          "median": 0.26,
+          "min": 0.258
+        },
+        "stage2_fast_nms_topk": {
+          "avg": 0.34,
+          "median": 0.339,
+          "min": 0.335
+        },
+        "stage3_orb_descriptor": {
+          "avg": 0.607,
+          "median": 0.606,
+          "min": 0.604
+        },
+        "stage4_matching": {
+          "avg": 0.342,
+          "median": 0.342,
+          "min": 0.342
+        },
+        "stage5_ransac": {
+          "avg": 2.336,
+          "median": 2.334,
+          "min": 2.33
+        },
+        "stage6_warping_blending": {
+          "avg": 0.112,
+          "median": 0.112,
+          "min": 0.111
+        },
+        "kernel_total": {
+          "avg": 3.999,
+          "median": 3.998,
+          "min": 3.987
+        },
+        "h2d": {
+          "avg": 1.621,
+          "median": 1.608,
+          "min": 1.554
+        },
+        "control": {
+          "avg": 0.076,
+          "median": 0.073,
+          "min": 0.068
+        },
+        "d2h": {
+          "avg": 1.537,
+          "median": 1.544,
+          "min": 1.477
+        },
+        "end_to_end": {
+          "avg": 7.38,
+          "median": 7.34,
+          "min": 7.273
+        },
+        "setup": {
+          "avg": 172.367,
+          "median": 172.367,
+          "min": 172.367
+        }
+      },
+      "raw_run_stats": {
+        "control": {
+          "n": 10,
+          "avg": 0.0762531988,
+          "median": 0.0725195,
+          "min": 0.067985997,
+          "max": 0.11555399,
+          "std": 0.014195983938482794,
+          "cv": 0.18616902847205924
+        },
+        "d2h": {
+          "n": 10,
+          "avg": 1.5371840119,
+          "median": 1.544496,
+          "min": 1.476992011,
+          "max": 1.592640042,
+          "std": 0.042682048913276795,
+          "cv": 0.027766388788106545
+        },
+        "end_to_end": {
+          "n": 10,
+          "avg": 7.3803823471,
+          "median": 7.3399944305,
+          "min": 7.273059845,
+          "max": 7.61967802,
+          "std": 0.11357136167980011,
+          "cv": 0.015388276154070272
+        },
+        "h2d": {
+          "n": 10,
+          "avg": 1.6206239938,
+          "median": 1.6082719564999999,
+          "min": 1.55420804,
+          "max": 1.79519999,
+          "std": 0.06910116044209243,
+          "cv": 0.04263861371080018
+        },
+        "kernel_total": {
+          "n": 10,
+          "avg": 3.9985792398999997,
+          "median": 3.9975038764999997,
+          "min": 3.986943722,
+          "max": 4.017248154,
+          "std": 0.009487022810638368,
+          "cv": 0.0023725984259538218
+        },
+        "residual_host_overhead": {
+          "n": 10,
+          "avg": 0.1477419018,
+          "median": 0.139579177,
+          "min": 0.131365776,
+          "max": 0.198444843,
+          "std": 0.019926448566622387,
+          "cv": 0.13487337257643442
+        },
+        "stage1_preprocess": {
+          "n": 10,
+          "avg": 0.26132799090000003,
+          "median": 0.259792,
+          "min": 0.258463979,
+          "max": 0.273119986,
+          "std": 0.004316119725256788,
+          "cv": 0.01651610189322734
+        },
+        "stage2_fast_nms_topk": {
+          "n": 10,
+          "avg": 0.34037120330000004,
+          "median": 0.33867201199999997,
+          "min": 0.334656,
+          "max": 0.353408009,
+          "std": 0.005646493070742706,
+          "cv": 0.01658922087414645
+        },
+        "stage3_orb_descriptor": {
+          "n": 10,
+          "avg": 0.6068767964,
+          "median": 0.6063199935,
+          "min": 0.603872001,
+          "max": 0.614495993,
+          "std": 0.002897662214740718,
+          "cv": 0.004774712481890365
+        },
+        "stage4_matching": {
+          "n": 10,
+          "avg": 0.3423840015,
+          "median": 0.3421439975,
+          "min": 0.342016011,
+          "max": 0.343872011,
+          "std": 0.0005943286184932079,
+          "cv": 0.0017358539414500298
+        },
+        "stage5_ransac": {
+          "n": 10,
+          "avg": 2.3357471943,
+          "median": 2.3337761165,
+          "min": 2.330463886,
+          "max": 2.34700799,
+          "std": 0.0053437449582857165,
+          "cv": 0.0022878096445224172
+        },
+        "stage6_warping_blending": {
+          "n": 10,
+          "avg": 0.1118720003,
+          "median": 0.11171200149999999,
+          "min": 0.110528,
+          "max": 0.114271998,
+          "std": 0.0010946721493997943,
+          "cv": 0.009785041354979637
+        },
+        "kernel_sum_s1_s6": {
+          "n": 10,
+          "avg": 3.9985791867000002,
+          "median": 3.9975038915,
+          "min": 3.986943952,
+          "max": 4.017248102,
+          "std": 0.009486960231893181,
+          "cv": 0.0023725828072752773
+        }
+      },
+      "per_run_available": true,
+      "counts": {
+        "keypoints_a": 1319,
+        "keypoints_b": 767,
+        "matches": 140,
+        "inliers": 120
+      },
+      "cv_end_to_end": 0.015388276154070272,
+      "cv_kernel_sum": 0.0023725828072752773,
+      "cv_note": null,
+      "cv_over_threshold": false,
+      "speedup_vs_v0": 21.59119241192412,
+      "speedup_vs_parent": 21.59119241192412,
+      "parent_measured": "V0",
+      "kernel_speedup_vs_v0": 39.843210802700675,
+      "kernel_speedup_vs_parent": 39.843210802700675,
+      "stage_speedup_vs_parent": {
+        "stage1_preprocess": 158.26436781609195,
+        "stage2_fast_nms_topk": 105.2235294117647,
+        "stage3_orb_descriptor": 36.29324546952224,
+        "stage4_matching": 65.35964912280701,
+        "stage5_ransac": 1.1939212328767124,
+        "stage6_warping_blending": 313.1964285714286
+      },
+      "correctness": "PASS"
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V2",
+      "exec_verdict": "PASS",
+      "exit_code": 0,
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "low_confidence": false,
+      "parent_version": "V1",
+      "timing_ms": {
+        "stage1_preprocess": {
+          "avg": 0.243,
+          "median": 0.242,
+          "min": 0.24
+        },
+        "stage2_fast_nms_topk": {
+          "avg": 0.313,
+          "median": 0.311,
+          "min": 0.31
+        },
+        "stage3_orb_descriptor": {
+          "avg": 0.554,
+          "median": 0.554,
+          "min": 0.552
+        },
+        "stage4_matching": {
+          "avg": 0.31,
+          "median": 0.309,
+          "min": 0.308
+        },
+        "stage5_ransac": {
+          "avg": 1.149,
+          "median": 1.149,
+          "min": 1.147
+        },
+        "stage6_warping_blending": {
+          "avg": 0.107,
+          "median": 0.105,
+          "min": 0.104
+        },
+        "kernel_total": {
+          "avg": 2.676,
+          "median": 2.675,
+          "min": 2.665
+        },
+        "h2d": {
+          "avg": 1.607,
+          "median": 1.621,
+          "min": 1.54
+        },
+        "control": {
+          "avg": 0.075,
+          "median": 0.071,
+          "min": 0.066
+        },
+        "d2h": {
+          "avg": 1.553,
+          "median": 1.527,
+          "min": 1.489
+        },
+        "end_to_end": {
+          "avg": 6.058,
+          "median": 6.075,
+          "min": 5.937
+        },
+        "setup": {
+          "avg": 145.192,
+          "median": 145.192,
+          "min": 145.192
+        }
+      },
+      "raw_run_stats": {
+        "control": {
+          "n": 10,
+          "avg": 0.0753081,
+          "median": 0.071357999,
+          "min": 0.066232003,
+          "max": 0.096127003,
+          "std": 0.010513701334481382,
+          "cv": 0.13960916998943515
+        },
+        "d2h": {
+          "n": 10,
+          "avg": 1.5532096147999999,
+          "median": 1.527296007,
+          "min": 1.488543987,
+          "max": 1.673344016,
+          "std": 0.05434369042401436,
+          "cv": 0.03498799512067916
+        },
+        "end_to_end": {
+          "n": 10,
+          "avg": 6.0579573633,
+          "median": 6.074664593,
+          "min": 5.936757088,
+          "max": 6.234446049,
+          "std": 0.10953772134619279,
+          "cv": 0.018081626326687025
+        },
+        "h2d": {
+          "n": 10,
+          "avg": 1.6071232079000002,
+          "median": 1.620591998,
+          "min": 1.53987205,
+          "max": 1.702080011,
+          "std": 0.05085372735087886,
+          "cv": 0.031642706110459655
+        },
+        "kernel_total": {
+          "n": 10,
+          "avg": 2.6763359786,
+          "median": 2.675103903,
+          "min": 2.665440083,
+          "max": 2.691648006,
+          "std": 0.00987338010864471,
+          "cv": 0.0036891407460021173
+        },
+        "residual_host_overhead": {
+          "n": 10,
+          "avg": 0.1459804653,
+          "median": 0.1378079055,
+          "min": 0.127900958,
+          "max": 0.175040007,
+          "std": 0.01851713355385105,
+          "cv": 0.1268466538710988
+        },
+        "stage1_preprocess": {
+          "n": 10,
+          "avg": 0.2426528023,
+          "median": 0.2416319995,
+          "min": 0.239519998,
+          "max": 0.250752002,
+          "std": 0.003746002187627548,
+          "cv": 0.015437704209969259
+        },
+        "stage2_fast_nms_topk": {
+          "n": 10,
+          "avg": 0.3128512025,
+          "median": 0.311136007,
+          "min": 0.309504002,
+          "max": 0.325471997,
+          "std": 0.004745914605592182,
+          "cv": 0.015169878100731232
+        },
+        "stage3_orb_descriptor": {
+          "n": 10,
+          "avg": 0.5543200075,
+          "median": 0.5541920065,
+          "min": 0.551967978,
+          "max": 0.557919979,
+          "std": 0.001774270548537072,
+          "cv": 0.0032008055356671787
+        },
+        "stage4_matching": {
+          "n": 10,
+          "avg": 0.31013120120000004,
+          "median": 0.3092160075,
+          "min": 0.307583988,
+          "max": 0.317440003,
+          "std": 0.002744349593300959,
+          "cv": 0.008848995466054894
+        },
+        "stage5_ransac": {
+          "n": 10,
+          "avg": 1.1492160082,
+          "median": 1.14894402,
+          "min": 1.147232056,
+          "max": 1.151679993,
+          "std": 0.0013449976196525262,
+          "cv": 0.001170361020082879
+        },
+        "stage6_warping_blending": {
+          "n": 10,
+          "avg": 0.1071647988,
+          "median": 0.10532799749999999,
+          "min": 0.103936002,
+          "max": 0.121087998,
+          "std": 0.005103605464932802,
+          "cv": 0.04762389816508294
+        },
+        "kernel_sum_s1_s6": {
+          "n": 10,
+          "avg": 2.6763360205,
+          "median": 2.675104033,
+          "min": 2.665440054,
+          "max": 2.691648095,
+          "std": 0.009873427232681156,
+          "cv": 0.0036891582959140447
+        }
+      },
+      "per_run_available": true,
+      "counts": {
+        "keypoints_a": 1319,
+        "keypoints_b": 767,
+        "matches": 140,
+        "inliers": 120
+      },
+      "cv_end_to_end": 0.018081626326687025,
+      "cv_kernel_sum": 0.0036891582959140447,
+      "cv_note": null,
+      "cv_over_threshold": false,
+      "speedup_vs_v0": 26.30290524925718,
+      "speedup_vs_parent": 1.2182238362495874,
+      "parent_measured": "V1",
+      "kernel_speedup_vs_v0": 59.5414798206278,
+      "kernel_speedup_vs_parent": 1.4943946188340806,
+      "stage_speedup_vs_parent": {
+        "stage1_preprocess": 1.0740740740740742,
+        "stage2_fast_nms_topk": 1.086261980830671,
+        "stage3_orb_descriptor": 1.0956678700361009,
+        "stage4_matching": 1.103225806451613,
+        "stage5_ransac": 2.033072236727589,
+        "stage6_warping_blending": 1.046728971962617
+      },
+      "correctness": "PASS"
+    }
+  ],
+  "by_size_mean_over_cases": {
+    "small": {
+      "V0": {
+        "n_cases": 1,
+        "complete": true,
+        "stage1_preprocess_avg_mean": 41.307,
+        "stage2_fast_nms_topk_avg_mean": 35.776,
+        "stage3_orb_descriptor_avg_mean": 22.03,
+        "stage4_matching_avg_mean": 22.353,
+        "stage5_ransac_avg_mean": 2.789,
+        "stage6_warping_blending_avg_mean": 35.078,
+        "kernel_total_avg_mean": 159.333,
+        "h2d_avg_mean": 0.0,
+        "control_avg_mean": 0.0,
+        "d2h_avg_mean": 0.0,
+        "end_to_end_avg_mean": 159.343,
+        "setup_avg_mean": 0.0,
+        "speedup_vs_v0_from_means": 1.0,
+        "speedup_vs_parent_from_means": null,
+        "kernel_speedup_vs_parent_from_means": null,
+        "s5_speedup_vs_parent_from_means": null
+      },
+      "V1": {
+        "n_cases": 1,
+        "complete": true,
+        "stage1_preprocess_avg_mean": 0.261,
+        "stage2_fast_nms_topk_avg_mean": 0.34,
+        "stage3_orb_descriptor_avg_mean": 0.607,
+        "stage4_matching_avg_mean": 0.342,
+        "stage5_ransac_avg_mean": 2.336,
+        "stage6_warping_blending_avg_mean": 0.112,
+        "kernel_total_avg_mean": 3.999,
+        "h2d_avg_mean": 1.621,
+        "control_avg_mean": 0.076,
+        "d2h_avg_mean": 1.537,
+        "end_to_end_avg_mean": 7.38,
+        "setup_avg_mean": 172.367,
+        "speedup_vs_v0_from_means": 21.59119241192412,
+        "speedup_vs_parent_from_means": 21.59119241192412,
+        "kernel_speedup_vs_parent_from_means": 39.843210802700675,
+        "s5_speedup_vs_parent_from_means": 1.1939212328767124
+      },
+      "V2": {
+        "n_cases": 1,
+        "complete": true,
+        "stage1_preprocess_avg_mean": 0.243,
+        "stage2_fast_nms_topk_avg_mean": 0.313,
+        "stage3_orb_descriptor_avg_mean": 0.554,
+        "stage4_matching_avg_mean": 0.31,
+        "stage5_ransac_avg_mean": 1.149,
+        "stage6_warping_blending_avg_mean": 0.107,
+        "kernel_total_avg_mean": 2.676,
+        "h2d_avg_mean": 1.607,
+        "control_avg_mean": 0.075,
+        "d2h_avg_mean": 1.553,
+        "end_to_end_avg_mean": 6.058,
+        "setup_avg_mean": 145.192,
+        "speedup_vs_v0_from_means": 26.30290524925718,
+        "speedup_vs_parent_from_means": 1.2182238362495874,
+        "kernel_speedup_vs_parent_from_means": 1.4943946188340806,
+        "s5_speedup_vs_parent_from_means": 2.033072236727589
+      }
+    }
+  },
+  "runs": [
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V0",
+      "cli_version": 0,
+      "command": [
+        "/content/group19_g2/stitch",
+        "/content/group19_g2/dataset/challenging/left_small.jpg",
+        "/content/group19_g2/dataset/challenging/right_small.jpg",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V0/challenging-small.png",
+        "--version",
+        "0",
+        "--runs",
+        "10",
+        "--metrics-json",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V0/challenging-small.json"
+      ],
+      "checks": [],
+      "ok": true,
+      "exit_code": 0,
+      "stdout_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v0.stdout.txt",
+      "stderr_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v0.stderr.txt",
+      "schema_log": "[OK] Số liệu JSON hợp lệ: /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V0/challenging-small.json",
+      "png_size": [
+        2065,
+        755
+      ],
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "device_name": "Tesla T4",
+      "per_run_available": true,
+      "verdict": "PASS"
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V1",
+      "cli_version": 1,
+      "command": [
+        "/content/group19_g2/stitch",
+        "/content/group19_g2/dataset/challenging/left_small.jpg",
+        "/content/group19_g2/dataset/challenging/right_small.jpg",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V1/challenging-small.png",
+        "--version",
+        "1",
+        "--runs",
+        "10",
+        "--metrics-json",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V1/challenging-small.json"
+      ],
+      "checks": [],
+      "ok": true,
+      "exit_code": 0,
+      "stdout_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v1.stdout.txt",
+      "stderr_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v1.stderr.txt",
+      "schema_log": "[OK] Số liệu JSON hợp lệ: /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V1/challenging-small.json",
+      "png_size": [
+        2065,
+        755
+      ],
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "device_name": "Tesla T4",
+      "per_run_available": true,
+      "verdict": "PASS"
+    },
+    {
+      "case": "challenging",
+      "size": "small",
+      "version": "V2",
+      "cli_version": 2,
+      "command": [
+        "/content/group19_g2/stitch",
+        "/content/group19_g2/dataset/challenging/left_small.jpg",
+        "/content/group19_g2/dataset/challenging/right_small.jpg",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V2/challenging-small.png",
+        "--version",
+        "2",
+        "--runs",
+        "10",
+        "--metrics-json",
+        "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V2/challenging-small.json"
+      ],
+      "checks": [],
+      "ok": true,
+      "exit_code": 0,
+      "stdout_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v2.stdout.txt",
+      "stderr_log": "/content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/logs/challenging-small-v2.stderr.txt",
+      "schema_log": "[OK] Số liệu JSON hợp lệ: /content/group19_g2/output/final/g2closure-20261130T163621Z-small-cv10/V2/challenging-small.json",
+      "png_size": [
+        2065,
+        755
+      ],
+      "status": "SUCCESS",
+      "transform_model": "translation_fallback",
+      "device_name": "Tesla T4",
+      "per_run_available": true,
+      "verdict": "PASS"
+    }
+  ]
+}

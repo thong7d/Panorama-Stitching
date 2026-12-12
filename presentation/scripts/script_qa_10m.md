@@ -17,7 +17,7 @@
 
 ### [Slide 2 | 00:50 – 01:55] Kiến trúc pipeline 6 giai đoạn và luồng dữ liệu Host ↔ Device
 > "Trên slide là luồng dữ liệu tổng quan từ Host (CPU) đến Device (GPU). Dữ liệu ảnh A và ảnh B (từ `1280×720` lên tới `4K`) chỉ truyền **H2D một lần** vào vùng nhớ GPU `CudaWorkspace`, thực thi liên tiếp cả 6 giai đoạn trên VRAM rồi mới truyền ảnh Panorama **D2H một lần** về Host:
-> - **Stage 1 đến Stage 3** chạy song song độc lập cho từng ảnh: chuyển xám + làm mượt Gaussian 5×5 (lưới 2D `16×16`), phát hiện góc FAST-9 + NMS + chọn Top-2000 tất định bằng `CUB RadixSort`, và tạo bộ mô tả nhị phân ORB 256-bit (1 block 256 thread cho mỗi keypoint).
+> - **Stage 1 đến Stage 3** có thể xử lý độc lập trên từng ảnh; bản hiện tại gọi tuần tự trên cùng stream: chuyển xám + Gaussian 5×5 (block `16×16`), FAST-9 + NMS + Top-2000 bằng CUB, rồi ORB 256-bit (**1 thread/keypoint, block 128 threads**).
 > - **Stage 4 đến Stage 6** gộp hai nhánh: so khớp Hamming 256-bit bằng lệnh `__popc()` với ngưỡng Lowe `0.75`, chạy RANSAC `2.000` giả thuyết (`seed = 42`) và tinh chỉnh ma trận biến đổi `3×3`, kiểm tra kích thước canvas an toàn (`<= 16×`), rồi warp song tuyến tính và hòa trộn biên trên toàn bộ canvas."
 
 ---
@@ -31,10 +31,10 @@
 
 ---
 
-### [Slide 4 | 02:55 – 04:00] Đánh giá V0 → V1 và phát hiện nút thắt Stage 5 (`38.09%`)
+### [Slide 4 | 02:55 – 04:00] Đánh giá V0 → V1 và phát hiện nút thắt Stage 5 (`36.49%` gộp Medium+Large)
 > "Khi chuyển toàn bộ 6 giai đoạn từ CPU tuần tự V0 sang bản CUDA cơ bản V1, tốc độ End-to-End trung bình trên 5 bộ ảnh tăng mạnh: ở Small giảm từ `217,4` xuống `8,06 ms` (**27,0×**), ở Medium từ `381,0` xuống `13,70 ms` (**27,8×**), và ở 4K Large giảm từ `1268,3 ms` (~1,27 giây) xuống còn `37,49 ms` (**33,8×**).
 >
-> Tuy nhiên, quan sát biểu đồ phân rã thời gian của **V1** bên trái, cột màu đỏ của **Stage 5 (RANSAC)** nổi bật rõ ràng: chiếm **49,58%** thời gian kernel ở 1080p, **26,60%** ở 4K và trung bình **38,09%** (#1 toàn pipeline).
+> Trong phiên `v3p3-20261201T073733Z`, Stage 5 chiếm **52,12%** kernel ở 1080p và **26,64%** ở 4K. Tỷ trọng gộp theo tổng thời gian hai cỡ là **36,49%**; đây không phải trung bình cộng hai tỷ lệ.
 >
 > Dùng **Nsight Systems (`nsys`)**, nhóm xác định kernel gây nghẽn chính là `kernel_ransac_refit_and_finalize` chạy với cấu hình **`<<<1, 1>>>`**, chiếm tới **57,8%** thời gian GPU ở 1080p — tức chỉ **1 trên 2.560 nhân CUDA** làm việc tuần tự trên ma trận `8×9` kiểu **FP64** (vốn chỉ đạt tốc độ bằng 1/32 FP32 trên T4), cộng thêm `2.000` block đếm inlier phải gọi `__syncthreads()` liên tục. Do đó nhóm chọn Stage 5 làm mục tiêu tối ưu cho **V2**."
 
@@ -51,11 +51,11 @@
 ---
 
 ### [Slide 6 | 05:05 – 06:20] Tối ưu V3 (Stage 1): shared-memory tiling `20×20` và phân tích `ncu`
-> "Sau V2, profiling trên ảnh 4K chỉ ra **Stage 1 (`kernel_gaussian_blur`)** trở thành kernel chậm nhất do mỗi pixel đọc lặp `25` lần từ Global Memory (nghẽn `LG Throttle = 15,75` chu kỳ/lệnh ở cột V2).
+> "Như dòng dẫn ở đầu slide, sau khi V2 giải quyết xong Stage 5, **Stage 1 (`Gaussian blur 5×5`)** trở thành điểm nghẽn chính ở ảnh 4K với nghẽn nạp dữ liệu `LG Throttle = 15,75` chu kỳ/lệnh (như cột V2 trong bảng bên phải).
 >
-> Ở **V3**, nhóm cô lập đúng 1 ý tưởng tối ưu: mỗi block `16×16` nạp hợp tác khối tile **`20×20`** (kèm viền halo 2 pixel = `400` phần tử `float`, tốn `1,6 KB` shared memory/block) qua 2 vòng nạp vào `s_tile[20][20]`, giảm số lần đọc Global từ `25` xuống `1,56` lần/pixel.
+> Vì vậy ở **V3**, nhóm thử áp dụng kỹ thuật **shared-memory tiling `20×20`** (khung trên bên trái): mỗi block `16×16` (`256` thread) nạp hợp tác khối `20×20` gồm viền halo 2 pixel (`400` phần tử `float`, tốn `1,6 KB` shared memory/block) qua 2 vòng nạp vào `s_tile[20][20]`, giảm số lần đọc Global từ `25` xuống `1,56` lần/pixel.
 >
-> Bảng **Nsight Compute (`ncu`)** bên phải giải thích trọn vẹn kết quả thực tế:
+> Bảng **Nsight Compute (`ncu`)** bên phải cho thấy kết quả thực tế rất đáng chú ý:
 > - Số yêu cầu đọc Global giảm đúng **93,5%** (`6,48 triệu → 421.200`) và nghẽn `LG Throttle` giảm về gần `0`.
 > - Tuy nhiên, thời gian kernel blur 4K lại chậm nhẹ (**`1,363 → 1,383 ms`**, `+1,5%`) vì hai lý do phần cứng trên Tesla T4: thứ nhất, V2 vốn đã đạt **tỷ lệ trúng cache L1/TEX tới `90,3%`**; thứ hai, độ rộng hàng `stride = 20` khiến 1 warp phủ 2 hàng đụng độ trên 4 bank `0..3` (`6,48 triệu` **xung đột bank 2-way**), làm nghẽn chuyển sang **`MIO Throttle` (`15,87`) + `Barrier` (`3,73`)**, kéo số chu kỳ/lệnh tăng từ `22,5` lên `30,6`."
 
@@ -71,16 +71,16 @@
 ---
 
 ### [Slide 8 | 07:35 – 08:35] Kiểm chứng tính đúng đắn CPU ≡ GPU và kết quả hình ảnh
-> "Về kiểm chứng tính đúng đắn, cả 3 bản GPU V1, V2, V3 đều **tái lập chính xác đầu ra của CPU V0 trên cả 15/15 cặp ảnh thử nghiệm**: sai số hình học `grid RMSE = 0.000000 px`, `SSIM >= 0.999959`, độ phủ khung hình `IoU = 1.000`. Trên bộ `synthetic` có nghiệm chuẩn, sai số đạt `0,496 / 0,319 / 0,238 px` (nhỏ hơn ngưỡng `0,1%` đường chéo ảnh). Đồng thời **Compute Sanitizer** trên 7 kịch bản kiểm tra không phát hiện lỗi truy cập bộ nhớ, rò rỉ VRAM hay xung đột đồng bộ nào.
+> "Về kiểm chứng tính đúng đắn, cả 3 bản GPU V1, V2, V3 đều **tái lập chính xác đầu ra của CPU V0 trên cả 15/15 cặp ảnh (5 cảnh × 3 kích thước)**: sai số lưới tọa độ bằng `0.000 px`, chỉ số tương đồng cấu trúc `SSIM >= 0.999959`, độ phủ khung hình `IoU = 1.000`. Trên bộ ảnh giả lập `synthetic` có nghiệm chuẩn, sai số đạt `0,496 / 0,319 / 0,238 px` (nhỏ hơn ngưỡng `0,1%` đường chéo ảnh). Đồng thời **Compute Sanitizer** (`memcheck`, `racecheck`, `synccheck`) xác nhận 0 lỗi truy cập bộ nhớ, 0 rò rỉ VRAM và 0 xung đột đồng bộ.
 >
-> Về mặt hình ảnh: bộ `synthetic` (4K) ghép rất khít với độ lệch dư chỉ `0,17 px`; còn trường hợp ít đặc trưng `site3_custom` (4K) chỉ có `8/15` cặp khớp hợp lệ (`< 12`) nên bị bóng đôi và được gắn nhãn độ tin cậy thấp. Ở 12 cấu hình ảnh chụp thật, do bộ lọc hình học bảo thủ của baseline V0 nên hệ thống dùng phương án dự phòng tịnh tiến — và V1, V2, V3 đều tái lập đồng nhất hành vi này."
+> Về mặt hình ảnh: bộ ảnh giả lập `synthetic` (4K) ghép rất khít với độ lệch vùng nối chỉ `0,17 px`; còn ảnh hành lang lưới lặp `site3_custom` (4K) chỉ có `8/15` inlier hợp lệ (`< 12`) nên xuất hiện bóng đôi và được gắn nhãn độ tin cậy thấp. Ở 12 cấu hình của 4 cảnh chụp thực tế, do bộ lọc hình học bảo thủ của baseline V0 nên hệ thống dùng phương án dự phòng tịnh tiến — và V1, V2, V3 đều tái lập đồng nhất hành vi này."
 
 ---
 
 ### [Slide 9 | 08:35 – 09:15] Kết luận và hướng phát triển tiếp theo (V4+)
 > "Tóm lại, nhóm rút ra 4 bài học chính về lập trình song song: profiling (`nsys`) giúp xác định đúng nút thắt `<<<1,1>>>` để tăng tốc Stage 5 tới `2,76×`; quản lý bộ nhớ `CudaWorkspace` RAII giúp phép đo sạch và không rò rỉ VRAM; tối ưu bộ nhớ chia sẻ cần kiểm chứng bằng chỉ số phần cứng `ncu` để tránh bank conflict; và định luật Amdahl cho thấy PCIe chiếm `77,5%` ở 4K.
 >
-> Hướng phát triển tiếp theo (V4+) gồm 3 điểm: dùng **Pinned Host Memory + CUDA Streams** để giảm nút thắt PCIe; thêm cột đệm **`s_tile[20][21]`** (hoặc block `32×8` và bộ lọc tách 1D) để xóa xung đột bank ở Stage 1; và mở rộng ngưỡng diện tích hợp lệ ở Stage 5 cho ảnh chụp thực tế góc rộng."
+> Hướng phát triển tiếp theo (V4+) gồm 3 điểm: dùng **Pinned Host Memory + CUDA Streams** để giảm nút thắt PCIe; thêm cột đệm **`s_tile[20][48]`** (hoặc block `32×8` và bộ lọc tách 1D) để xóa xung đột bank ở Stage 1; và mở rộng ngưỡng diện tích hợp lệ ở Stage 5 cho ảnh chụp thực tế góc rộng."
 
 ---
 
@@ -106,7 +106,7 @@
    - *Đáp:* Không sai về thuật toán (ảnh PNG đầu ra khớp từng bit với V2, `SSIM = 1.000000` và Compute Sanitizer không báo lỗi nào). Kết quả âm/trung tính ở V3 là hệ quả tất yếu của phần cứng T4 mà nhóm chứng minh được bằng `ncu`: V2 đã trúng `90.3%` L1/TEX cache, trong khi `s_tile[20][20]` có stride 20 gây xung đột bank 2-way (`6,48 triệu` lần) và thêm barrier/chia chỉ số. Báo cáo trung thực kết quả đo và phân tích gốc rễ bằng profiler là chuẩn mực kỹ thuật của đồ án.
 
 2. **Hỏi: Sửa bank conflict ở V3 như thế nào?**
-   - *Đáp:* Chỉ cần thêm 1 cột đệm (**padding**) khai báo `__shared__ float s_tile[20][21];` để `stride = 21` (khi đó `21 mod 32 = 21`, hai hàng trong cùng warp rơi vào các bank lệch nhau, không đụng 4 bank `0..3`), hoặc đổi kích thước block từ `16×16` sang `32×8` để 1 warp chỉ nằm gọn trên 1 hàng.
+   - *Đáp:* Có 2 cách: (1) Khai báo padding `__shared__ float s_tile[20][48];` để `stride = 48` (`48 mod 32 = 16`), khi đó hàng đầu dùng bank `0..15` còn hàng sau trong cùng warp dùng đúng bank `16..31`, lệch nhau hoàn toàn; hoặc (2) Đổi kích thước block từ `16×16` sang `32×8` để 1 warp 32 thread nằm gọn trên cùng 1 hàng (32 cột liên tiếp luôn rơi vào 32 bank khác nhau).
 
 3. **Hỏi: Tại sao ở 4K các bạn chỉ đạt 35× E2E dù kernel đạt 161×? Sao không dùng CUDA Streams ngay?**
    - *Đáp:* Theo định luật Amdahl, ở 4K phần H2D + D2H qua PCIe mất `27.86 ms` (`77.5%` E2E). Trong khuôn khổ các phiên bản V0→V3, nhóm tách bạch từng phiên bản chỉ mang **1 tối ưu duy nhất trên kernel** (`V2` tối ưu Stage 5, `V3` tối ưu Stage 1) để đo đạc khoa học đóng góp của từng ý tưởng, tránh trộn nhiều kỹ thuật cùng lúc. `Pinned Memory + CUDA Streams` là bước ưu tiên #1 cho V4+.

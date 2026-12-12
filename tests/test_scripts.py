@@ -35,7 +35,10 @@ def test_manifest_structure():
         data = json.load(f)
     
     assert "pairs" in data, "Manifest missing 'pairs' list"
-    assert any(p.get("status") == "external_blocker" for p in data["pairs"]), "Manifest missing external_blocker entry"
+    provided = next((p for p in data['pairs'] if p.get('id') == 'provided'), None)
+    assert provided is not None and provided.get('status') in ('external_blocker', 'waived'), 'Manifest missing explicit provided disposition'
+    if provided['status'] == 'waived':
+        assert provided.get('waiver_confirmation', {}).get('source'), 'Waiver needs an attributed confirmation'
     
     pair_ids = [p["id"] for p in data["pairs"]]
     required_ids = ["site1_indoor", "site2_outdoor", "site3_custom", "challenging"]

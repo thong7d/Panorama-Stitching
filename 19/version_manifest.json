@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "description": "Official pipeline version manifest (CSC14120 Panorama Image Stitching). Read by scripts/benchmark_final.py, scripts/validate_metrics.py, and scripts/validate_cpu_gpu.py to verify linear parent_version inheritance and optimization metadata.",
+  "maintainer": "Dao Quoc Tuan (23120392), Pham Minh Thong (23120364), Nguyen Le Tan Tien (23120369)",
+  "primary_speedup_scene": "site2_outdoor",
+  "versions": [
+    {
+      "id": "V0",
+      "cli_version": 0,
+      "parent": "None",
+      "optimization": "Sequential Baseline (Single-thread C++)",
+      "target_stage": null,
+      "owner": "Group 19",
+      "status": "locked",
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md"
+      ]
+    },
+    {
+      "id": "V1",
+      "cli_version": 1,
+      "parent": "V0",
+      "optimization": "Basic CUDA (All 6 Stages on GPU - Preallocated Workspace)",
+      "target_stage": null,
+      "owner": "Group 19 (S1/S5 Thong, S2/S3 Tien, S4/S6 Tuan)",
+      "status": "locked",
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/reviews/G1_G2_visual_audit.md",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md"
+      ]
+    },
+    {
+      "id": "V2",
+      "cli_version": 2,
+      "parent": "V1",
+      "optimization": "Cooperative Warp/Block-Parallel RANSAC & Consensus Refit (Stage 5)",
+      "target_stage": "stage5_ransac",
+      "owner": "Phạm Minh Thông (23120364)",
+      "status": "locked",
+      "gate": "G2",
+      "motivation": "V1 Tesla T4 profile: Stage 5 accounts for 38.09% of kernel_total across Medium and Large resolutions due to single-thread consensus refit and sample generation.",
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/optimizations/v2_five_part_note.md",
+        "evidence/closure/g2closure-20261130T163621Z/closure.json",
+        "evidence/optimizations/g2closure-20261130T163621Z/summary.md",
+        "evidence/optimizations/g2closure-20261130T163621Z-small-cv10/summary.md",
+        "evidence/reviews/G2.md"
+      ]
+    },
+    {
+      "id": "V3",
+      "cli_version": 3,
+      "parent": "V2",
+      "optimization": "Gaussian 5x5 Shared-Memory Tiling (20x20 tile, Stage 1)",
+      "selected_candidate": "Candidate B: Stage 1 Gaussian 5x5 Shared-Memory Tiling (20x20 tile)",
+      "target_stage": "stage1_preprocess",
+      "owner": "Phạm Minh Thông (23120364)",
+      "status": "locked",
+      "gate": "G3",
+      "motivation": "V2 Tesla T4 profile (g2closure-20261130T163621Z): Stage 1 ranks #1 on Medium+Large average (24.35%) and 4K Large (28.7%, kernel_gaussian_blur #1 = 22.0% GPU time in nsys) with LSU memory-load stalls (LG Throttle 15.7).",
+      "evidence": [
+        "notebooks/Group19_Final.ipynb",
+        "evidence/optimizations/v3p3-20261201T073733Z/summary.md",
+        "evidence/optimizations/v3p3-20261201T073733Z-cv10/summary.md",
+        "evidence/optimizations/v3_five_part_note.md",
+        "evidence/reviews/V3_T2_stage1_ncu_note.md",
+        "evidence/reviews/G3_visual_audit.md",
+        "evidence/reviews/G3.md"
+      ]
+    }
+  ]
+}

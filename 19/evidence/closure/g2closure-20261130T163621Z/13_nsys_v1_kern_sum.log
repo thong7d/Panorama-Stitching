@@ -1,0 +1,27 @@
+$ nsys stats --report cuda_gpu_kern_sum --format csv /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.nsys-rep
+# exit=0
+--- stdout ---
+Generating SQLite file /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.sqlite from /content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.nsys-rep
+Processing [/content/group19_g2/evidence/closure/g2closure-20261130T163621Z/nsys_synth_large_v1.sqlite] with [/opt/nvidia/nsight-compute/2025.3.1/host/target-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+35.7,8593718,2,4296859.0,4296859.0,4296299,4297419,792.0,"kernel_ransac_refit_and_finalize(const Match *, int, const Keypoint *, const Keypoint *, const float *, const int *, const int *, int, int, GpuRansacResult *)"
+14.3,3442747,4,860686.8,860671.0,860367,861038,337.3,"kernel_gaussian_blur(const float *, float *, int, int)"
+9.1,2194100,4,548525.0,548709.0,547861,548821,446.0,"kernel_fast_response(const float *, float *, int, int)"
+8.4,2020440,2,1010220.0,1010220.0,1010092,1010348,181.0,"kernel_stage6_warp_blend(const uchar4 *, const uchar4 *, int, int, Homography, CanvasBounds, uchar4 *, unsigned char *)"
+6.8,1629632,2,814816.0,814816.0,814800,814832,22.6,"kernel_ransac_generate_samples(int *, int, int)"
+5.4,1303462,4,325865.5,325610.0,322937,329305,3112.2,"kernel_rgb_to_gray(const uchar4 *, float *, int, int)"
+5.4,1296135,4,324033.8,323865.5,319898,328506,4189.6,"<unnamed>::kernel_orb_descriptors(const float *, const Keypoint *, int, Descriptor *, int, int)"
+4.5,1084170,4,271042.5,271018.5,270234,271899,882.0,"kernel_nms_compact(const float *, Keypoint *, int *, int, int)"
+3.3,804304,2,402152.0,402152.0,401592,402712,792.0,"kernel_stage4_matching(const Descriptor *, int, const Descriptor *, int, float, Match *)"
+2.6,629204,2,314602.0,314602.0,314586,314618,22.6,"kernel_stage4_compact(Match *, int, int *)"
+2.4,575700,2,287850.0,287850.0,287610,288090,339.4,"kernel_ransac_hypotheses_and_inliers(const Match *, int, const Keypoint *, const Keypoint *, const int *, float *, int *)"
+1.6,392503,32,12265.7,12384.0,11328,13184,399.5,"void cub::CUB_300001_SM_750::detail::radix_sort::DeviceRadixSortOnesweepKernel<cub::CUB_300001_SM_750::detail::radix::policy_hub<unsigned long, unsigned int, unsigned int>::Policy1000, (cub::CUB_300001_SM_750::SortOrder)0, unsigned long, unsigned int, unsigned int, int, int, cub::CUB_300001_SM_750::detail::identity_decomposer_t>(T7 *, T7 *, T5 *, const T5 *, T3 *, const T3 *, T4 *, const T4 *, T6, int, int, T8)"
+0.2,38239,4,9559.8,9551.5,9152,9984,453.3,"void cub::CUB_300001_SM_750::detail::radix_sort::DeviceRadixSortHistogramKernel<cub::CUB_300001_SM_750::detail::radix::policy_hub<unsigned long, unsigned int, unsigned int>::Policy1000, (cub::CUB_300001_SM_750::SortOrder)0, unsigned long, unsigned int, cub::CUB_300001_SM_750::detail::identity_decomposer_t>(T4 *, const T3 *, T4, int, int, T5)"
+0.1,13696,2,6848.0,6848.0,6848,6848,0.0,"kernel_ransac_select_best(const int *, int *, int)"
+0.1,12479,4,3119.8,3103.5,3072,3200,55.5,"kernel_scatter_topk(const Keypoint *, const unsigned int *, Keypoint *, int)"
+0.1,12096,4,3024.0,2928.0,2816,3424,279.6,"kernel_build_sort_keys(const Keypoint *, unsigned long *, unsigned int *, int, int)"
+0.0,10048,4,2512.0,2496.0,2464,2592,55.4,"void cub::CUB_300001_SM_750::detail::radix_sort::DeviceRadixSortExclusiveSumKernel<cub::CUB_300001_SM_750::detail::radix::policy_hub<unsigned long, unsigned int, unsigned int>::Policy1000, unsigned int>(T2 *)"
+
+
+--- stderr ---
+

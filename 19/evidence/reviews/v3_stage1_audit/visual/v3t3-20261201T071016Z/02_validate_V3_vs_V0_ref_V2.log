@@ -1,0 +1,20 @@
+$ python3 scripts/validate_cpu_gpu.py --baseline /content/v3t3/v3t3-20261201T071016Z/V0 --candidate /content/v3t3/v3t3-20261201T071016Z/V3 --json-out /content/pano/evidence/reviews/v3_stage1_audit/visual/v3t3-20261201T071016Z/02_validate_V3_vs_V0_ref_V2.json --reference /content/v3t3/v3t3-20261201T071016Z/V2
+[exit 0]
+=== Đối chiếu /content/v3t3/v3t3-20261201T071016Z/V3 với baseline /content/v3t3/v3t3-20261201T071016Z/V0 ===
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000 | vs_V2=0.000000 px
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | vs_V2=0.000000 px | GT=0.23763 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V2=0.000000 px | GT=0.31865 px
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | vs_V2=0.000000 px | GT=0.49578 px
+Kết luận: PASS
+[OK] Đã ghi báo cáo: /content/pano/evidence/reviews/v3_stage1_audit/visual/v3t3-20261201T071016Z/02_validate_V3_vs_V0_ref_V2.json

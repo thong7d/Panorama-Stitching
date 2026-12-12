@@ -1,0 +1,40 @@
+$ /usr/bin/python3 tests/test_scripts.py
+# exit=0
+--- stdout ---
+=========================================================
+Running Python Integration Tests (Plan v4 Quality Gates)
+=========================================================
+[Python Test 1] Validating dataset/manifest.json...
+  -> Found 5 pairs in manifest: ['site1_indoor', 'site2_outdoor', 'site3_custom', 'challenging', 'provided'] (PASS)
+[Python Test 2] Validating dataset/synthetic/ground_truth.json...
+  -> Synthetic ground truth H and multi-resolution files verified (PASS)
+[Python Test 3] Validating scripts/validate_metrics.py...
+[Cảnh báo] optimization của V0 trong JSON ('Sequential Baseline') khác version_manifest.json ('Sequential Baseline (Single-thread C++)')
+[OK] Số liệu JSON hợp lệ: /tmp/tmpxea9w9u8.json
+  -> Đã kiểm thử logic xác thực schema (ĐẠT)
+[Python Test 4] Checking preprocessed image files...
+  -> All real pairs exist at the three required 16:9 resolutions (PASS)
+[Python Test 5] Checking homography normalization across resolutions...
+  -> Pixel-space homographies normalize to one resolution-invariant model (PASS)
+[Python Test 6] Checking source provenance and single-thread V0 contract...
+  -> Authorship/source headers present; V0 has no thread/OpenMP/manual-SIMD API (PASS)
+[Python Test 7] Checking Group19_Midterm.ipynb validity with nbformat...
+  -> Group19_Midterm.ipynb validated at Group19_Midterm.ipynb with 25 cells (PASS)
+[Python Test 8] validate_metrics: parent_version chain + canvas contract...
+  -> 4 chuỗi parent hợp lệ + 13 ca sai đều bị bắt (PASS)
+[Python Test 9] Negative CLI tests trên ./stitch (exit code 2 = lỗi CLI/input)...
+  -> 8 ca CLI âm tính đều trả exit 2 (PASS)
+[Python Test 10] validate_cpu_gpu: grid RMSE, SSIM, IoU, origin và JSON an toàn kiểu...
+  -> Grid RMSE, SSIM/IoU theo origin JSON, session guard, FAIL đúng ca sai, JSON không còn numpy (PASS)
+[Python Test 11] benchmark_final: parse per-run, CV, speedup, raw_runs.jsonl (binary stub)...
+  -> Stub 3 versions: raw_runs.jsonl, speedup_vs_v0/parent, CV, correctness gate, session guard (PASS)
+[Python Test 12] build_final_notebook: cấu trúc Final, version từ manifest, bảo vệ Midterm...
+  -> 28 cell, version ['V0', 'V1', 'V2', 'V3'] từ manifest, chặn ghi đè Midterm, URL phải kèm SHA-256 (PASS)
+=========================================================
+[ALL PYTHON INTEGRATION TESTS PASSED]
+=========================================================
+
+--- stderr ---
+/content/group19_v3p3/tests/test_scripts.py:409: DeprecationWarning: 'mode' parameter is deprecated and will be removed in Pillow 13 (2026-10-15)
+  Image.fromarray(rgba, "RGBA").save(path)
+

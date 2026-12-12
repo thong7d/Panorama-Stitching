@@ -48,6 +48,9 @@ Included benchmark scenes (`dataset/manifest.json`):
 - `challenging`: Close-range indoor scene with depth parallax and partial occlusion (`~39%` overlap).
 - `synthetic`: Planar pair with exact analytical ground-truth homography (`dataset/synthetic/ground_truth.json`).
 - **Google Drive Dataset Archive (Raw + Preprocessed Images):** https://drive.google.com/drive/folders/1vnD51fqHjY-HGqp365dTa1SX_0femIwG?usp=drive_link
+- **Instructor-provided pair:** requirement waived, confirmed by the team representative on 2026-12-06. No provided result is counted as tested.
+- **Site registration:** on 2026-12-06 the team representative confirmed the three standard sites are distinct and registered without overlap with other teams. This is an attributed confirmation, not an independent LMS audit.
+- **Submission download folder (not the dataset):** https://drive.google.com/drive/folders/14DlB_Sv3S642Lmz9PDbKOQ54Ytft5J2B?usp=sharing — this is the link recorded in `19.txt` because the complete package is large. Its role was confirmed by the team representative on 2026-12-06.
 
 ---
 
@@ -144,7 +147,35 @@ python3 scripts/benchmark_final.py --versions 0 1 2 3 --runs 5 \
 ### Running the report notebook on Google Colab
 1. Open `notebooks/Group19_Final.ipynb` in Google Colab.
 2. Select `Runtime -> Change runtime type -> T4 GPU`.
-3. Click `Runtime -> Run all`. The notebook automatically locates or fetches the project workspace, compiles `./stitch` and `./test_cuda`, executes all unit tests, runs the `V0..V3` benchmark and correctness checks, generates all comparison tables and charts, renders the panorama gallery (including the `site3_custom/large` failure case), and verifies all outputs in the final preflight cell.
+3. Click `Runtime -> Run all`. The default `REPORT_ONLY = True` restores the SHA-256-checked report bundle embedded in the notebook, reads genuine saved T4 measurements, and renders tables, charts, gallery previews and the final preflight. It does **not** compile, run tests, or benchmark again. The source download is pinned to a commit; it does not silently fetch the latest code.
+4. Saved report measurements are from **`colab-final-session` (2026-12-02)**, not the current viewer's runtime. JPEG previews are for display only; correctness reports were originally computed from lossless PNGs.
+5. For a deliberate new measurement only: set `REPORT_ONLY = False`, choose a **new, unused `SESSION_ID`**, and use a CUDA-enabled `stitch` binary built from the submitted source (`make cuda`). This optional workflow is separate from report Run All; test suites remain explicit commands above.
+
+#### Fresh-Colab verification — PASS (2026-12-09)
+
+The deferred check is now complete: the whole notebook file (including its metadata bundle) was uploaded and all **12 report code cells** executed without errors on a fresh **Tesla T4** Colab runtime. The pre-run probe confirmed no existing project folder or `ROOT` variable; source downloaded automatically from the pinned commit, the embedded bundle hash matched, all charts/gallery rendered, and final preflight passed. No tests, compilation or new benchmark ran. Evidence: `evidence/reviews/final_colab_20261209.json`. Saved timings remain measurements from 2026-12-02, not new timings from the replay environment. The following checklist is retained for future reproduction.
+
+1. Upload the **whole `Group19_Final.ipynb` file**, not copied code cells: the measured report bundle is in notebook metadata.
+2. Use a new Colab GPU runtime with no project folder from a previous run. Do not reset a runtime belonging to another task. Keep `REPORT_ONLY = True` and `SESSION_ID = "colab-final-session"`.
+3. Choose **Runtime → Run all**. If the automatic pinned-source download is unavailable, note the failure: the specification only permits manual dataset upload, so manual source upload is a recovery path, not a successful clean-environment check.
+4. Expect saved tables for 60 configurations, 4 charts, 5 gallery pairs, the failure-case image and `PREFLIGHT STATUS: PASS`, with no error outputs. The log must state that tests, compilation and fresh benchmarks are skipped.
+5. Confirm the notebook restores its embedded bundle without pre-existing `output/final/` files. Record the date, GPU, source/data hashes and any dependency/download messages.
+6. Download the executed notebook, replace the repository copy, regenerate the archival PDF and rebuild the submission package. Never claim a new GPU measurement: this is a **report replay**.
+
+Video insertion remains a separate final team action, outside the submission-review fixes requested here.
+
+#### Rebuilding archival artifacts and the package
+
+After any report change, export saved outputs without executing cells:
+
+```bash
+uv run --python 3.13 --with nbconvert --with nbformat python scripts/export_submission_pdf.py
+python scripts/package_submission.py
+```
+
+The PDF exporter needs Chrome/Chromium (`--chrome <executable>` or `CHROME_BIN` on non-Windows systems). The packager rebuilds `19/` and `19.zip`, verifies member hashes/ZIP integrity, excludes Python caches, and preserves the previous package under `output/submission_review/backup-*/`. It does not upload to Drive. Upload the new ZIP to the submission folder manually; `19.txt` is its Moodle/download pointer, not the dataset link.
+
+Bulk photos are intentionally not duplicated in the source ZIP. Download raw/preprocessed images from the **dataset** Drive folder above and extract them under `dataset/<scene>/left_<size>.jpg` and `right_<size>.jpg`. The package includes the dataset manifest and synthetic ground-truth JSON; code requiring photos must not be run against an empty dataset folder.
 
 ---
 
@@ -160,25 +191,26 @@ Each invocation prints:
 
 **Process exit codes:** `0` = success (`SUCCESS` or `LOW_CONFIDENCE`), `2` = invalid CLI argument / input path, `3` = pipeline alignment failure (`inliers < 4` or invalid canvas), `4` = output write error, `5` = CUDA runtime error.
 
-### Reference performance summary (Google Colab NVIDIA Tesla T4, mean over 5 scenes)
+### Historical reference performance (Tesla T4, mean over 5 scenes)
+Source: **`evidence/optimizations/v3p3-20261201T073733Z` (2026-12-01)**. This is one historical session; the notebook's saved tables use **`colab-final-session` (2026-12-02)**. Do not mix timings from these two sessions in one speedup calculation. Differences between their measured timings are retained rather than edited to agree.
 Measured in a single continuous GPU session (`1` warm-up + `5` timed runs per configuration; across all `15` image-pair test cases, `V1`, `V2`, and `V3` reproduce the `V0` CPU alignment and pixel output within tolerance: `grid_rmse = 0.000000 px`, `SSIM >= 0.999959`, `coverage IoU = 1.000000`):
 
 | Resolution | Version | Stage 1 (ms) | Stage 5 (ms) | Kernel Total (ms) | H2D + D2H (ms) | End-to-End Avg (ms) | E2E Speedup vs V0 | E2E Speedup vs Prev |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| **Small (`1280x720`)** | `V0` | 43.749 | 3.745 | 217.406 | 0.000 | 217.415 | 1.00x | N/A |
-| | `V1` | 0.289 | 3.046 | 4.946 | 3.168 | 8.288 | 26.23x | 26.23x |
-| | `V2` | 0.277 | 1.278 | 3.210 | 3.249 | 6.665 | 32.62x | 1.24x |
-| | `V3` | 0.292 | 1.266 | 3.219 | 3.146 | 6.587 | 33.01x | 1.01x |
-| **Medium (`1920x1080`)** | `V0` | 96.081 | 4.104 | 381.012 | 0.000 | 381.025 | 1.00x | N/A |
-| | `V1` | 0.562 | 2.863 | 5.291 | 6.678 | 12.238 | 31.13x | 31.13x |
-| | `V2` | 0.526 | 1.130 | 3.623 | 7.269 | 11.157 | 34.15x | 1.10x |
-| | `V3` | 0.599 | 1.281 | 4.016 | 6.888 | 11.120 | 34.27x | 1.00x |
-| **Large (`3840x2160`)** | `V0` | 412.561 | 3.927 | 1265.942 | 0.000 | 1268.295 | 1.00x | N/A |
-| | `V1` | 2.502 | 2.852 | 9.957 | 28.040 | 38.287 | 33.13x | 33.13x |
-| | `V2` | 2.356 | 1.253 | 8.141 | 28.209 | 36.581 | 34.67x | 1.05x |
-| | `V3` | 2.369 | 1.239 | 7.857 | 27.862 | 35.973 | 35.26x | 1.02x |
+| **Small (`1280x720`)** | V0 | 43.749 | 3.361 | 217.406 | 0.000 | 217.415 | 1.00x | N/A |
+|  | V1 | 0.295 | 2.622 | 4.692 | 3.141 | 8.062 | 26.97x | 26.97x |
+|  | V2 | 0.277 | 1.288 | 3.210 | 3.222 | 6.665 | 32.62x | 1.21x |
+|  | V3 | 0.292 | 1.289 | 3.219 | 3.146 | 6.587 | 33.01x | 1.01x |
+| **Medium (`1920x1080`)** | V0 | 96.081 | 4.241 | 381.012 | 0.000 | 381.025 | 1.00x | N/A |
+|  | V1 | 0.598 | 3.090 | 5.929 | 7.455 | 13.696 | 27.82x | 27.82x |
+|  | V2 | 0.526 | 1.118 | 3.623 | 7.273 | 11.157 | 34.15x | 1.23x |
+|  | V3 | 0.599 | 1.260 | 4.016 | 6.888 | 11.120 | 34.27x | 1.00x |
+| **Large (`3840x2160`)** | V0 | 412.561 | 3.860 | 1265.942 | 0.000 | 1268.295 | 1.00x | N/A |
+|  | V1 | 2.371 | 2.504 | 9.400 | 27.834 | 37.489 | 33.83x | 33.83x |
+|  | V2 | 2.356 | 1.269 | 8.141 | 28.105 | 36.581 | 34.67x | 1.02x |
+|  | V3 | 2.369 | 1.200 | 7.857 | 27.862 | 35.973 | 35.26x | 1.02x |
 
-*Key Takeaways:* `V2` speeds up Stage 5 by `~2.3x–2.5x` across all resolutions; at 4K, `H2D + D2H` PCIe transfers represent `~77%` of E2E latency. In `V3`, `20x20` shared-memory tiling cuts global memory load requests by `93.5%` (`ncu`), but Stage 1 runtime remains neutral/slightly slower (`~0.88x–0.99x`) because `V2` already achieves a `90.3%` L1/TEX hit rate on Turing T4 while `s_tile[20][20]` introduces 2-way shared bank conflicts (`MIO Throttle`). Full hardware counter analysis is presented in `notebooks/Group19_Final.ipynb` and `evidence/optimizations/v3_five_part_note.md`.
+*Key Takeaways:* `V2` speeds up Stage 5 by `2.04x / 2.76x / 1.97x` at Small / Medium / Large in the cited historical session; at 4K, `H2D + D2H` PCIe transfers represent `~77%` of E2E latency. In `V3`, `20x20` shared-memory tiling cuts global memory load requests by `93.5%` (`ncu`), but Stage 1 runtime remains neutral/slightly slower (`~0.88x–0.99x`) because `V2` already achieves a `90.3%` L1/TEX hit rate on Turing T4 while `s_tile[20][20]` introduces 2-way shared bank conflicts (`MIO Throttle`). Full hardware counter analysis is presented in `notebooks/Group19_Final.ipynb` and `evidence/optimizations/v3_five_part_note.md`.
 
 ---
 

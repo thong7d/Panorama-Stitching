@@ -1,0 +1,19 @@
+=== Đối chiếu output/v2t2-20261130-tien/V1 với baseline output/v2t2-20261130-tien/V0 ===
+[Cảnh báo] Thiếu session.json ở baseline hoặc candidate; không xác minh được cùng session
+  challenging    large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  challenging    small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site1_indoor   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site2_outdoor  small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   large  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   medium | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  site3_custom   small  | PASS    | rmse_v0=0.000000 px | ssim=1.00000 | iou=1.00000
+  synthetic      large  | PASS    | rmse_v0=0.000000 px | ssim=0.99996 | iou=1.00000 | GT=0.23763 px
+  synthetic      medium | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.31865 px
+  synthetic      small  | PASS    | rmse_v0=0.000000 px | ssim=0.99997 | iou=1.00000 | GT=0.49578 px
+Kết luận: PASS
+[OK] Đã ghi báo cáo: /content/v2t2_logs/v1_vs_v0.json

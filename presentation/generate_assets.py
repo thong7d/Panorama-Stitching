@@ -158,8 +158,11 @@ def build_arch_6stage():
             draw_arrow(d, (x0 + bw + 5, 367), (x_starts[idx + 1] - 6, 367), DARK_LINE, width=4, head=14)
             draw_arrow(d, (x0 + bw + 5, 817), (x_starts[idx + 1] - 6, 817), DARK_LINE, width=4, head=14)
 
-    draw_arrow(d, (1750, 367), (1818, 445), DARK_LINE, width=4, head=14)
-    draw_arrow(d, (1750, 817), (1818, 685), DARK_LINE, width=4, head=14)
+    # Connect Stage 3 (A) and Stage 3 (B) BOTH into Stage 4 (Matching)
+    draw_arrow(d, (1750, 367), (1818, 367), DARK_LINE, width=4, head=14)
+    # Clean orthogonal routing from Stage 3 (B) up into Stage 4 left side
+    d.line([(1745, 817), (1784, 817), (1784, 415)], fill=DARK_LINE, width=4)
+    draw_arrow(d, (1784, 415), (1818, 415), DARK_LINE, width=4, head=14)
 
     # Stage 4
     draw_box(d, (1822, 255, 2135, 465), BG, DARK_LINE, width=2)
@@ -243,12 +246,12 @@ def build_cuda_workspace():
 
     d.text((50, 548), "Cấu trúc 6 nhóm vùng nhớ cấp phát sẵn trong CudaWorkspace (hỗ trợ tối đa ảnh 4K: 3840×2160):", font=font(24, bold=True), fill=INK)
     groups = [
-        ("1. Ảnh đầu vào và đầu ra", "d_imgA, d_imgB (uchar4)", "d_pano, d_pano_mask", "Dung lượng canvas tối đa = 8x"),
+        ("1. Đầu vào & Stage 6 (Panorama)", "d_imgA, d_imgB (uchar4)", "d_pano, d_pano_mask", "Canvas Stage 6 tối đa = 8x"),
         ("2. Stage 1 (Tiền xử lý)", "d_grayA, d_grayB (float)", "d_blurA, d_blurB (float)", "Kích thước <= 8.29 triệu px"),
         ("3. Stage 2 (FAST + Sort)", "d_respA/B, d_candA/B", "d_sort_tmp (CUB scratch)", "d_sort_keys / vals (64-bit)"),
         ("4. Stage 3 & 4 (ORB + Match)", "d_kpA/B, d_descA/B", "d_matches, d_nmatches", "Top-K tối đa = 2000 điểm"),
         ("5. Stage 5 (RANSAC)", "d_sample_indices (2000×4)", "d_all_H, d_inlier_counts", "d_ransac_result"),
-        ("6. Bảo vệ vòng đời VRAM", "Kiểm tra VRAM trống trước khi xin", "reset_counters() trong O(1)", "0 bytes rò rỉ (Sanitizer)"),
+        ("6. Bảo vệ vòng đời VRAM", "Kiểm tra VRAM trống trước khi xin", "reset_counters() trong O(1)", "0 bytes rò rỉ (Compute Sanitizer)"),
     ]
     gw, gh = 795, 215
     for i, (t, l1, l2, l3) in enumerate(groups):
@@ -274,9 +277,9 @@ def build_v2_warp_ransac():
     draw_box(d, (50, 135, 1235, 1065), TINT, ACCENT_RED, width=2)
     d.text((85, 165), "V1 (Cơ bản) — Nghẽn tuần tự và đồng bộ mức block", font=font(26, bold=True), fill=ACCENT_RED)
     v1_cards = [
-        ("1. kernel_ransac_generate_samples <<<1, 1>>> (9.3% GPU Med)", "1 thread đọc/ghi trực tiếp Global Memory trong vòng lặp kiểm tra trùng mẫu"),
+        ("1. kernel_ransac_generate_samples <<<1, 1>>> (9.3% GPU 1080p)", "1 thread đọc/ghi trực tiếp Global Memory trong vòng lặp kiểm tra trùng mẫu"),
         ("2. kernel_ransac_hypotheses_and_inliers <<<2000, 128>>>", "Phóng 2000 block nhỏ; dùng __syncthreads() + shared reduction để đếm inlier"),
-        ("3. kernel_ransac_refit_and_finalize <<<1, 1>>> (57.8% GPU Med)", "Chỉ 1/2560 nhân CUDA chạy; duyệt lặp toàn bộ matches bằng FP64 (1/32 FP32)"),
+        ("3. kernel_ransac_refit_and_finalize <<<1, 1>>> (57.8% GPU 1080p)", "Chỉ 1/2560 nhân CUDA chạy; duyệt lặp toàn bộ matches bằng FP64 (1/32 FP32)"),
     ]
     y = 240
     for t, desc in v1_cards:
@@ -294,7 +297,7 @@ def build_v2_warp_ransac():
     v2_cards = [
         ("1. kernel_ransac_generate_samples_v2 <<<1, 1>>>", "Giữ 4 chỉ số trong thanh ghi chosen[4], chỉ ghi ra Global Memory đúng 1 lần"),
         ("2. kernel_ransac_hypotheses_v2 <<<250, 256>>> (8 warp/block)", "1 warp (32 thread) / giả thuyết; cộng inlier qua thanh ghi __shfl_down_sync()"),
-        ("3. kernel_ransac_refit_v2 <<<1, 256>>>", "256 thread tích lũy ma trận 8×9 FP64 theo cây nhị phân cố định -> khớp bit V0"),
+        ("3. kernel_ransac_refit_v2 <<<1, 256>>>", "256 thread tích lũy ma trận 8×9 FP64 theo cây nhị phân cố định -> khớp tuyệt đối V0"),
     ]
     y = 240
     for t, desc in v2_cards:
@@ -359,7 +362,7 @@ def build_v3_shared_tiling():
         d.text((bx + 5, by0 + 21), f"{b}", font=font(15, bold=True, mono=True), fill=txt_c)
     d.text((80, 945), "■ Bank 0..15: Lane 0..15     ■ Bank 20..31: Lane 16..31     ■ Bank 0..3: Đụng độ 2-way!", font=font(20, bold=True), fill=INK)
     d.text((80, 995), "Hệ quả đo được (ncu): 6.48M yêu cầu tạo 12.96M wavefront (gấp 2x) -> nghẽn MIO Throttle!", font=font(20, bold=True), fill=ACCENT_RED)
-    d.text((80, 1045), "Hướng khắc phục: thêm padding s_tile[20][21] hoặc dùng block 32×8 để đổi stride.", font=font(20), fill=MUTED)
+    d.text((80, 1045), "Hướng khắc phục: thêm padding s_tile[20][48] (stride ≡ 16 mod 32) hoặc dùng block 32×8.", font=font(20), fill=MUTED)
 
     # Right: Nsight Compute table
     draw_box(d, (1220, 130, 2550, 1130), BG, DARK_LINE, width=2)

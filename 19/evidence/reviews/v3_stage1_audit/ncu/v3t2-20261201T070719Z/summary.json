@@ -1,0 +1,643 @@
+{
+  "session": "v3t2-20261201T070719Z",
+  "commit": "89fdc316d07fee8a49d43165887b2c74c201ae39",
+  "gpu": "Tesla T4",
+  "launches_per_config": 2,
+  "units": {
+    "gpu__time_duration.sum": "ns",
+    "dram__bytes_read.sum": "byte",
+    "dram__bytes_write.sum": "byte",
+    "dram__throughput.avg.pct_of_peak_sustained_elapsed": "%",
+    "lts__t_sector_hit_rate.pct": "%",
+    "l1tex__t_sector_hit_rate.pct": "%",
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": "sector",
+    "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": "",
+    "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": "",
+    "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum": "",
+    "l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum": "",
+    "smsp__average_warp_latency_issue_stalled_lg_throttle.ratio": "inst/warp",
+    "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": "inst/warp",
+    "smsp__average_warp_latency_issue_stalled_barrier.ratio": "inst/warp",
+    "smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio": "inst/warp",
+    "sm__warps_active.avg.pct_of_peak_sustained_active": "%",
+    "sm__maximum_warps_per_active_cycle_pct": "%",
+    "launch__registers_per_thread": "register/thread",
+    "launch__shared_mem_per_block_static": "byte/block",
+    "launch__occupancy_limit_shared_mem": "block",
+    "launch__occupancy_limit_registers": "block"
+  },
+  "table": {
+    "synthetic-large-v2": {
+      "kernel": [
+        "kernel_gaussian_blur(const float *, float *, int, int)"
+      ],
+      "gpu__time_duration.sum": {
+        "per_launch": [
+          1362880.0,
+          1362912.0
+        ],
+        "mean": 1362896.0
+      },
+      "dram__bytes_read.sum": {
+        "per_launch": [
+          53600480.0,
+          53639968.0
+        ],
+        "mean": 53620224.0
+      },
+      "dram__bytes_write.sum": {
+        "per_launch": [
+          39930080.0,
+          39884032.0
+        ],
+        "mean": 39907056.0
+      },
+      "dram__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "per_launch": [
+          21.46,
+          21.46
+        ],
+        "mean": 21.46
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "per_launch": [
+          78.89,
+          78.83
+        ],
+        "mean": 78.86
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "per_launch": [
+          90.26,
+          90.28
+        ],
+        "mean": 90.27000000000001
+      },
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          36227727.0,
+          36228027.0
+        ],
+        "mean": 36227877.0
+      },
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          6480000.0,
+          6480000.0
+        ],
+        "mean": 6480000.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "smsp__average_warp_latency_issue_stalled_lg_throttle.ratio": {
+        "per_launch": [
+          2309.97,
+          2317.69
+        ],
+        "mean": 2313.83
+      },
+      "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+        "per_launch": [
+          60.05,
+          59.61
+        ],
+        "mean": 59.83
+      },
+      "smsp__average_warp_latency_issue_stalled_barrier.ratio": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio": {
+        "per_launch": [
+          61.98,
+          62.05
+        ],
+        "mean": 62.015
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "per_launch": [
+          84.9,
+          85.12
+        ],
+        "mean": 85.01
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "per_launch": [
+          100.0,
+          100.0
+        ],
+        "mean": 100.0
+      },
+      "launch__registers_per_thread": {
+        "per_launch": [
+          42.0,
+          42.0
+        ],
+        "mean": 42.0
+      },
+      "launch__shared_mem_per_block_static": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "launch__occupancy_limit_shared_mem": {
+        "per_launch": [
+          16.0,
+          16.0
+        ],
+        "mean": 16.0
+      },
+      "launch__occupancy_limit_registers": {
+        "per_launch": [
+          5.0,
+          5.0
+        ],
+        "mean": 5.0
+      },
+      "sectors_per_request": 5.590721759259259
+    },
+    "synthetic-large-v3": {
+      "kernel": [
+        "kernel_gaussian_blur_v3(const float *, float *, int, int)"
+      ],
+      "gpu__time_duration.sum": {
+        "per_launch": [
+          1382432.0,
+          1384480.0
+        ],
+        "mean": 1383456.0
+      },
+      "dram__bytes_read.sum": {
+        "per_launch": [
+          50698016.0,
+          50828064.0
+        ],
+        "mean": 50763040.0
+      },
+      "dram__bytes_write.sum": {
+        "per_launch": [
+          39448608.0,
+          39461472.0
+        ],
+        "mean": 39455040.0
+      },
+      "dram__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "per_launch": [
+          20.42,
+          20.44
+        ],
+        "mean": 20.43
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "per_launch": [
+          81.11,
+          81.12
+        ],
+        "mean": 81.11500000000001
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "per_launch": [
+          9.07,
+          9.1
+        ],
+        "mean": 9.085
+      },
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          2789916.0,
+          2789563.0
+        ],
+        "mean": 2789739.5
+      },
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          421200.0,
+          421200.0
+        ],
+        "mean": 421200.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": {
+        "per_launch": [
+          6480000.0,
+          6480000.0
+        ],
+        "mean": 6480000.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum": {
+        "per_launch": [
+          12960000.0,
+          12960000.0
+        ],
+        "mean": 12960000.0
+      },
+      "smsp__average_warp_latency_issue_stalled_lg_throttle.ratio": {
+        "per_launch": [
+          0.1,
+          0.1
+        ],
+        "mean": 0.1
+      },
+      "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+        "per_launch": [
+          556.01,
+          555.24
+        ],
+        "mean": 555.625
+      },
+      "smsp__average_warp_latency_issue_stalled_barrier.ratio": {
+        "per_launch": [
+          460.14,
+          461.28
+        ],
+        "mean": 460.71
+      },
+      "smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio": {
+        "per_launch": [
+          100.31,
+          100.45
+        ],
+        "mean": 100.38
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "per_launch": [
+          94.73,
+          94.83
+        ],
+        "mean": 94.78
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "per_launch": [
+          100.0,
+          100.0
+        ],
+        "mean": 100.0
+      },
+      "launch__registers_per_thread": {
+        "per_launch": [
+          31.0,
+          31.0
+        ],
+        "mean": 31.0
+      },
+      "launch__shared_mem_per_block_static": {
+        "per_launch": [
+          1600.0,
+          1600.0
+        ],
+        "mean": 1600.0
+      },
+      "launch__occupancy_limit_shared_mem": {
+        "per_launch": [
+          18.0,
+          18.0
+        ],
+        "mean": 18.0
+      },
+      "launch__occupancy_limit_registers": {
+        "per_launch": [
+          8.0,
+          8.0
+        ],
+        "mean": 8.0
+      },
+      "sectors_per_request": 6.623313152896486
+    },
+    "site3_custom-large-v2": {
+      "kernel": [
+        "kernel_gaussian_blur(const float *, float *, int, int)"
+      ],
+      "gpu__time_duration.sum": {
+        "per_launch": [
+          1362976.0,
+          1363072.0
+        ],
+        "mean": 1363024.0
+      },
+      "dram__bytes_read.sum": {
+        "per_launch": [
+          53612928.0,
+          53764320.0
+        ],
+        "mean": 53688624.0
+      },
+      "dram__bytes_write.sum": {
+        "per_launch": [
+          39925920.0,
+          39896608.0
+        ],
+        "mean": 39911264.0
+      },
+      "dram__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "per_launch": [
+          21.47,
+          21.51
+        ],
+        "mean": 21.490000000000002
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "per_launch": [
+          78.92,
+          78.95
+        ],
+        "mean": 78.935
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "per_launch": [
+          90.28,
+          90.27
+        ],
+        "mean": 90.275
+      },
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          36227614.0,
+          36227905.0
+        ],
+        "mean": 36227759.5
+      },
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          6480000.0,
+          6480000.0
+        ],
+        "mean": 6480000.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "smsp__average_warp_latency_issue_stalled_lg_throttle.ratio": {
+        "per_launch": [
+          2309.12,
+          2324.13
+        ],
+        "mean": 2316.625
+      },
+      "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+        "per_launch": [
+          58.09,
+          57.77
+        ],
+        "mean": 57.93000000000001
+      },
+      "smsp__average_warp_latency_issue_stalled_barrier.ratio": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio": {
+        "per_launch": [
+          62.06,
+          61.88
+        ],
+        "mean": 61.97
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "per_launch": [
+          84.94,
+          85.4
+        ],
+        "mean": 85.17
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "per_launch": [
+          100.0,
+          100.0
+        ],
+        "mean": 100.0
+      },
+      "launch__registers_per_thread": {
+        "per_launch": [
+          42.0,
+          42.0
+        ],
+        "mean": 42.0
+      },
+      "launch__shared_mem_per_block_static": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "launch__occupancy_limit_shared_mem": {
+        "per_launch": [
+          16.0,
+          16.0
+        ],
+        "mean": 16.0
+      },
+      "launch__occupancy_limit_registers": {
+        "per_launch": [
+          5.0,
+          5.0
+        ],
+        "mean": 5.0
+      },
+      "sectors_per_request": 5.59070362654321
+    },
+    "site3_custom-large-v3": {
+      "kernel": [
+        "kernel_gaussian_blur_v3(const float *, float *, int, int)"
+      ],
+      "gpu__time_duration.sum": {
+        "per_launch": [
+          1383424.0,
+          1383392.0
+        ],
+        "mean": 1383408.0
+      },
+      "dram__bytes_read.sum": {
+        "per_launch": [
+          50649792.0,
+          50745728.0
+        ],
+        "mean": 50697760.0
+      },
+      "dram__bytes_write.sum": {
+        "per_launch": [
+          39449184.0,
+          39436160.0
+        ],
+        "mean": 39442672.0
+      },
+      "dram__throughput.avg.pct_of_peak_sustained_elapsed": {
+        "per_launch": [
+          20.4,
+          20.4
+        ],
+        "mean": 20.4
+      },
+      "lts__t_sector_hit_rate.pct": {
+        "per_launch": [
+          81.13,
+          81.17
+        ],
+        "mean": 81.15
+      },
+      "l1tex__t_sector_hit_rate.pct": {
+        "per_launch": [
+          9.09,
+          9.09
+        ],
+        "mean": 9.09
+      },
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          2790378.0,
+          2790001.0
+        ],
+        "mean": 2790189.5
+      },
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": {
+        "per_launch": [
+          421200.0,
+          421200.0
+        ],
+        "mean": 421200.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": {
+        "per_launch": [
+          6480000.0,
+          6480000.0
+        ],
+        "mean": 6480000.0
+      },
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum": {
+        "per_launch": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0
+      },
+      "l1tex__data_pipe_lsu_wavefronts_mem_shared_op_ld.sum": {
+        "per_launch": [
+          12960000.0,
+          12960000.0
+        ],
+        "mean": 12960000.0
+      },
+      "smsp__average_warp_latency_issue_stalled_lg_throttle.ratio": {
+        "per_launch": [
+          0.1,
+          0.1
+        ],
+        "mean": 0.1
+      },
+      "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+        "per_launch": [
+          556.52,
+          556.21
+        ],
+        "mean": 556.365
+      },
+      "smsp__average_warp_latency_issue_stalled_barrier.ratio": {
+        "per_launch": [
+          460.43,
+          460.19
+        ],
+        "mean": 460.31
+      },
+      "smsp__average_warp_latency_issue_stalled_short_scoreboard.ratio": {
+        "per_launch": [
+          100.36,
+          100.17
+        ],
+        "mean": 100.265
+      },
+      "sm__warps_active.avg.pct_of_peak_sustained_active": {
+        "per_launch": [
+          94.74,
+          94.68
+        ],
+        "mean": 94.71000000000001
+      },
+      "sm__maximum_warps_per_active_cycle_pct": {
+        "per_launch": [
+          100.0,
+          100.0
+        ],
+        "mean": 100.0
+      },
+      "launch__registers_per_thread": {
+        "per_launch": [
+          31.0,
+          31.0
+        ],
+        "mean": 31.0
+      },
+      "launch__shared_mem_per_block_static": {
+        "per_launch": [
+          1600.0,
+          1600.0
+        ],
+        "mean": 1600.0
+      },
+      "launch__occupancy_limit_shared_mem": {
+        "per_launch": [
+          18.0,
+          18.0
+        ],
+        "mean": 18.0
+      },
+      "launch__occupancy_limit_registers": {
+        "per_launch": [
+          8.0,
+          8.0
+        ],
+        "mean": 8.0
+      },
+      "sectors_per_request": 6.624381528964863
+    }
+  }
+}

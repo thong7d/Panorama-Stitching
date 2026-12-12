@@ -1,0 +1,94 @@
+{
+  "status": "PASS_FRESH_COLAB_T4_REPORT_REPLAY",
+  "date": "2026-12-09",
+  "fresh_runtime_probe": {
+    "project_root_preexisting": false,
+    "project_globals_preexisting": false,
+    "embedded_bundle_present": true,
+    "bundle_hash_valid": true,
+    "python": "3.13.16",
+    "gpu": "Tesla T4"
+  },
+  "automatic_pinned_source_download": true,
+  "manual_dataset_or_source_upload": false,
+  "source_hash": "727f9c343b17ea6ceea19c581b92cabc49b095f2a539f0e8b5b375f16cddfd90",
+  "data_hash": "e433fa1ffc0439477e93bae9a0c8b628e50fb75a2d89ba1e3476d4e54ccd35e8",
+  "code_cells": [
+    {
+      "index": 2,
+      "execution_count": 2,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 3,
+      "execution_count": 3,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 5,
+      "execution_count": 4,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 7,
+      "execution_count": 5,
+      "errors": 0,
+      "outputs": 2
+    },
+    {
+      "index": 9,
+      "execution_count": 6,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 11,
+      "execution_count": 7,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 13,
+      "execution_count": 8,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 15,
+      "execution_count": 14,
+      "errors": 0,
+      "outputs": 1
+    },
+    {
+      "index": 16,
+      "execution_count": 10,
+      "errors": 0,
+      "outputs": 5
+    },
+    {
+      "index": 18,
+      "execution_count": 11,
+      "errors": 0,
+      "outputs": 11
+    },
+    {
+      "index": 20,
+      "execution_count": 12,
+      "errors": 0,
+      "outputs": 2
+    },
+    {
+      "index": 23,
+      "execution_count": 15,
+      "errors": 0,
+      "outputs": 1
+    }
+  ],
+  "preflight": "PASS",
+  "tests_build_and_new_benchmarks": "NOT_RUN_BY_DESIGN",
+  "measured_data_session": "colab-final-session (2026-12-02)",
+  "note": "Fresh report replay, not newly measured GPU performance. The diagnostic cell was removed before the 24-cell notebook execution."
+}

@@ -1,0 +1,52 @@
+{
+  "session": "g2closure-20261130T163621Z",
+  "cv_session": "g2closure-20261130T163621Z-small-cv10",
+  "checks": {
+    "matrix_45": true,
+    "cv10_3": true,
+    "raw_255_complete": true,
+    "determinism": true,
+    "gpu_cv_all_under_10pct": true,
+    "sanitizer_7": true
+  },
+  "gpu_cv_over_10pct": [],
+  "v0_cpu_cv_over_10pct": [
+    [
+      "site1_indoor",
+      "medium",
+      "V0",
+      0.17873665290952961,
+      null
+    ],
+    [
+      "site2_outdoor",
+      "large",
+      "V0",
+      0.1945839835503935,
+      null
+    ],
+    [
+      "site2_outdoor",
+      "medium",
+      "V0",
+      0.21592176045722536,
+      null
+    ],
+    [
+      "site3_custom",
+      "large",
+      "V0",
+      0.17321751862478746,
+      null
+    ],
+    [
+      "synthetic",
+      "medium",
+      "V0",
+      0.1137563678124175,
+      null
+    ]
+  ],
+  "redo_challenging_small_cv_over_10pct": [],
+  "technical_status": "PASS"
+}
