@@ -65,6 +65,7 @@ tar_part*.py
 gen_tar_parts.py
 transfer.tar.gz.b64
 test_cuda
+19.txt
 
 tien/
 tuan/

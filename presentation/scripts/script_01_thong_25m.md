@@ -41,7 +41,7 @@
 
 ### [Slide 4 | 03:45 – 05:10] Phân công kỹ thuật và ma trận thực nghiệm
 > "Để tránh tối ưu cảm tính, nhóm xây dựng **4 phiên bản kế thừa chặt chẽ**:
-> - **V0:** Phiên bản C++17 tuần tự trên CPU làm chuẩn đúng đắn.
+> - **V0:** Phiên bản C++17 tuần tự trên CPU làm chuẩn đối chiếu.
 > - **V1:** Phiên bản CUDA cơ bản đầu tiên cho cả 6 Stage.
 > - **V2:** Chỉ tối ưu riêng Stage 5 bằng kỹ thuật mức warp và block trên cơ sở V1.
 > - **V3:** Chỉ tối ưu riêng Stage 1 bằng shared-memory tiling trên cơ sở V2.
@@ -58,7 +58,7 @@
 > - Với **Stage 2**, sau khi lọc cực đại địa phương (NMS) bằng bộ đếm atomic, một vấn đề hay gặp trên GPU là khi nhiều keypoint có điểm số bằng nhau, thứ tự sắp xếp có thể bị xáo trộn giữa các lần chạy. Nhóm giải quyết bằng cách đóng gói khóa 64-bit kết hợp `(score, -y, -x)` và gọi **CUB RadixSort** để giữ danh sách Top-2000 **tất định (deterministic)** giống hệt CPU.
 > - Với **Stage 3**, mỗi block 256 thread đảm nhận trọn vẹn 1 keypoint để tính 256 bit mô tả song song.
 > - Với **Stage 4**, mỗi thread so khớp 1 descriptor của ảnh A với toàn bộ ảnh B nhờ lệnh phần cứng `__popc()` đếm bit 1 trực tiếp trong 1 chu kỳ.
-> - Còn ở **Stage 5**, bản V1 mới song song hóa bước đếm inlier cho 2000 giả thuyết, nhưng hai bước sinh mẫu và tinh chỉnh cuối (`Refit`) vẫn chạy trên **đúng 1 thread `<<<1,1>>>`** — đây chính là điểm nghẽn sẽ được Tuấn phân tích ngay sau đây."
+> - Còn ở **Stage 5**, bản V1 mới song song hóa bước đếm inlier cho 2000 giả thuyết, nhưng hai bước sinh mẫu và tinh chỉnh cuối (`Refit`) vẫn chạy trên **đúng 1 thread `<<<1,1>>>`**."
 
 ---
 
