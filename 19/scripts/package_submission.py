@@ -23,6 +23,10 @@ def main():
     review_path=ROOT/'evidence/reviews/final_colab_20261209.json'
     review=json.loads(review_path.read_text(encoding='utf8')) if review_path.exists() else {}
     colab_status=review.get('status','HANDED_OFF_TO_OWNER_NOT_RUN')
+    submission_review_path=ROOT/'evidence/reviews/final_submission_20261215.json'
+    submission_review=json.loads(submission_review_path.read_text(encoding='utf8')) if submission_review_path.exists() else {}
+    readiness=submission_review.get('status','NOT_REVIEWED')
+    video_review=submission_review.get('video',{})
     ignore=shutil.ignore_patterns('__pycache__','*.pyc','*.pyo','.DS_Store','Thumbs.db')
     for folder in ('src','scripts','tests','evidence','notebooks','presentation'):
         shutil.copytree(ROOT/folder,stage/folder,ignore=ignore)
@@ -37,7 +41,13 @@ def main():
               'provided':'WAIVED_BY_TEAM_CONFIRMATION_2026-12-06',
               'sites':'THREE_DISTINCT_REGISTERED_SITES_CONFIRMED_BY_TEAM_2026-12-06',
               'fresh_colab_smoke':colab_status,
-              'video':'EXCLUDED_FROM_THIS_REVIEW_PER_REQUEST',
+              'submission_readiness':readiness,
+              'submission_review':'evidence/reviews/final_submission_20261215.json',
+              'video':{'url':video_review.get('youtube_url'),
+                       'local_duration_seconds':video_review.get('duration_seconds'),
+                       'review_status':video_review.get('review_status','NOT_REVIEWED'),
+                       'youtube_visibility':video_review.get('youtube_visibility','NOT_VERIFIED'),
+                       'mp4_included':False},
               'dataset':'Photos intentionally external; dataset and submission Drive folders have different roles in README.'}
     (stage/'submission_manifest.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False),encoding='utf8')
     staged_zip=stage.parent/'19.zip'
@@ -59,9 +69,12 @@ def main():
     shutil.move(str(stage),str(target))
     shutil.move(str(staged_zip),str(zip_target))
     assert all(sha(target/name)==digest for name,digest in payload.items())
-    report={'status':'PACKAGE_VERIFIED_FRESH_COLAB_PASS' if colab_status=='PASS_FRESH_COLAB_T4_REPORT_REPLAY' else 'LOCAL_PACKAGE_VERIFIED_COLAB_HANDOFF','files':len(payload)+1,
+    package_status='PACKAGE_VERIFIED_FRESH_COLAB_PASS' if colab_status=='PASS_FRESH_COLAB_T4_REPORT_REPLAY' else 'LOCAL_PACKAGE_VERIFIED_COLAB_HANDOFF'
+    if readiness=='REVIEW_FINDINGS_OPEN':package_status='PACKAGE_INTEGRITY_PASS_REVIEW_FINDINGS_OPEN'
+    report={'status':package_status,'files':len(payload)+1,
             'zip_sha256':sha(zip_target),'zip_bytes':zip_target.stat().st_size,
-            'old_package_backup':str(backup),'fresh_colab_smoke':colab_status}
+            'old_package_backup':str(backup),'fresh_colab_smoke':colab_status,
+            'submission_readiness':readiness,'video_url':video_review.get('youtube_url')}
     (out/'package_check.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     print(json.dumps(report,indent=2))
 

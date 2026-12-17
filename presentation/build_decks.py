@@ -364,7 +364,7 @@ def slide_v1_mapping(prs, num, total):
         [
             ["Stage 1", "Chuyển xám và làm mờ Gaussian 5×5", "Song song dữ liệu 2D: 1 thread xử lý 1 pixel (block 16×16)", "kernel_rgb_to_gray, kernel_gaussian_blur"],
             ["Stage 2", "Góc FAST-9, 3×3 NMS và chọn Top-2000", "Lưới 2D + nén bằng atomic + sắp xếp tất định CUB RadixSort", "kernel_fast_response, nms_compact, CUB"],
-            ["Stage 3", "Tính hướng và bộ mô tả ORB 256-bit", "1 block (256 threads) tính song song 256 bit cho 1 keypoint", "kernel_orb_descriptors<<<nKp, 256>>>"],
+            ["Stage 3", "Tính hướng và bộ mô tả ORB 256-bit", "1 thread / 1 keypoint (block 128 threads), đọc pattern từ __constant__", "kernel_orb_descriptors<<<grid, 128>>>"],
             ["Stage 4", "So khớp Hamming và kiểm tra Lowe 0.75", "1 thread / descriptor A duyệt mảng B dùng lệnh __popc()", "kernel_stage4_matching"],
             ["Stage 5", "RANSAC 2000 vòng và tinh chỉnh FP64", "2000 blocks đếm inlier; bước sinh mẫu và refit vẫn chạy <<<1,1>>>", "kernel_ransac_hypotheses_and_inliers"],
             ["Stage 6", "Warp phối cảnh ngược và hòa trộn biên", "Song song dữ liệu 2D trên toàn bộ lưới pixel của canvas", "kernel_stage6_warp_blend<<<grid, 16x16>>>"],
@@ -589,18 +589,18 @@ def slide_correctness_visual(prs, num, total):
 
 def slide_demo_repro(prs, num, total):
     s = blank_slide(prs)
-    add_header(s, "6. DEMO THỰC THI VÀ QUY TRÌNH TÁI LẬP TRÊN GOOGLE COLAB", num, total)
+    add_header(s, "6. DEMO TRỰC TIẾP MÃ NGUỒN VÀ CHẠY THỰC TẾ TRÊN GOOGLE COLAB T4", num, total)
     add_picture_fit(s, ASSETS / "cli_demo_card.png", 0.55, 1.00, 8.20, 5.95)
     add_panel(
         s, 8.95, 1.04, 3.83, 5.88,
-        "Các bước tái lập thực nghiệm",
+        "Lộ trình Live Demo (~7 phút 30 giây)",
         [
-            ("1. Biên dịch sạch (0 cảnh báo):", "nvcc -O3 -arch=sm_75 -std=c++17."),
-            ("2. Kiểm thử đơn vị và Sanitizer:", "Chạy bộ kiểm thử C++/CUDA và kiểm tra bộ nhớ với memcheck, racecheck, synccheck."),
-            ("3. Đo hiệu năng 60 cấu hình:", "Chạy liên tục trên một phiên GPU duy nhất để tránh nhiễu thay đổi máy ảo."),
-            ("4. Đối chiếu và xuất báo cáo:", "Kiểm tra ảnh lossless trước khi vẽ biểu đồ trên Group19_Final.ipynb."),
+            ("1. Xem mã nguồn (VS Code, ~2p):", "CudaWorkspace (cuda_pipeline.cuh), Stage 3 ORB (block 128), Stage 5 V2 (__shfl_down_sync) và Stage 1 V3 (s_tile[20][20])."),
+            ("2. Biên dịch & unit test (Colab):", "nvidia-smi, make cuda (0 warnings) và chạy ./test_cuda kiểm chứng khớp V0."),
+            ("3. Chạy live 4K (V0 vs V2 vs V3):", "So sánh trực tiếp CPU >1.2 giây với GPU ~35 ms trên cặp ảnh site2_outdoor."),
+            ("4. Xem ảnh & Notebook báo cáo:", "Hiển thị ảnh out_v3.png vừa tạo và đối chiếu bảng kết quả trên Group19_Final.ipynb."),
         ],
-        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=12, left_accent=True,
+        fill=C_TINT, border=C_BORDER, title_color=C_NAVY, font_size=11.5, left_accent=True,
     )
 
 
@@ -696,6 +696,4 @@ def build_deck_10m():
 
 if __name__ == "__main__":
     p1 = build_deck_25m()
-    p2 = build_deck_10m()
     print("Built:", p1, "| slides:", len(Presentation(p1).slides))
-    print("Built:", p2, "| slides:", len(Presentation(p2).slides))

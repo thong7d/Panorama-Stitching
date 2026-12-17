@@ -18,7 +18,7 @@ To ensure fair accuracy and speedup comparisons, a single executable (`./stitch`
 |---|:---:|:---:|---|
 | **V0** | `--version 0` | `None` | Single-thread C++17 sequential baseline (`std::chrono::high_resolution_clock`), reference for correctness and speedup |
 | **V1** | `--version 1` | `V0` | Basic CUDA implementation: all 6 stages run on GPU with a preallocated RAII `CudaWorkspace` |
-| **V2** | `--version 2` | `V1` | **Optimization 1 (Stage 5):** Cooperative warp-per-hypothesis RANSAC (`__ballot_sync` + `__popc`) and 256-thread block consensus refit |
+| **V2** | `--version 2` | `V1` | **Optimization 1 (Stage 5):** Cooperative warp-per-hypothesis RANSAC (per-lane inlier counting + `__shfl_down_sync` warp reduction) and 256-thread block consensus refit |
 | **V3** | `--version 3` | `V2` | **Optimization 2 (Stage 1):** `5x5` Gaussian blur with `20x20` shared-memory tiling (`16x16` block + `2`-pixel clamped halo), keeping `V2`'s Stage 5 optimization |
 
 ---
@@ -162,7 +162,7 @@ The deferred check is now complete: the whole notebook file (including its metad
 5. Confirm the notebook restores its embedded bundle without pre-existing `output/final/` files. Record the date, GPU, source/data hashes and any dependency/download messages.
 6. Download the executed notebook, replace the repository copy, regenerate the archival PDF and rebuild the submission package. Never claim a new GPU measurement: this is a **report replay**.
 
-Video insertion remains a separate final team action, outside the submission-review fixes requested here.
+The presentation video link is included below and in the notebook (team information and Section 10.4). The local recording is 28 min 53 s; see `evidence/reviews/final_submission_20261215.json` for the remaining submission review findings. Confirm YouTube **Unlisted** visibility before submission.
 
 #### Rebuilding archival artifacts and the package
 
@@ -263,6 +263,6 @@ Measured in a single continuous GPU session (`1` warm-up + `5` timed runs per co
 
 ## 9. Presentation video and academic integrity
 
-- **Presentation video (YouTube Unlisted, 20–30 minutes):** *(To be added here and in `notebooks/Group19_Final.ipynb` Section 10.4 before final submission; not uploaded directly to Moodle).*
+- **Presentation video (YouTube; required visibility: Unlisted):** [Group 19 — Panorama Image Stitching](https://youtu.be/yTiO0v1ty0U). The local `demo.mp4` recording is 28 min 53 s. Submit the link, not the MP4, to Moodle; the owner must confirm Unlisted visibility.
 - **Third-party code & citations:** Documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`OpenCV bit_pattern_31_` under BSD-3-Clause and `stb_image` / `stb_image_write` under Public Domain / MIT).
 - **AI tool usage declaration:** Documented in `notebooks/Group19_Final.ipynb` (Section 10.3). All submitted source code, CUDA kernels, and measured results originate from this repository and are verified by all team members.

@@ -144,7 +144,7 @@ def build_arch_6stage():
     s_boxes = [
         ("Stage 1: Xám + Gaussian 5×5", "Lưới 2D (16×16)", "V3: Shared tile 20×20"),
         ("Stage 2: FAST-9 + NMS + Top-K", "Lưới 2D + CUB RadixSort", "Giữ thứ tự tất định 2000 điểm"),
-        ("Stage 3: Mô tả ORB 256-bit", "1 block / keypoint (256 th)", "Tính vector nhị phân song song"),
+        ("Stage 3: Mô tả ORB 256-bit", "1 thread / keypoint (block 128)", "Tính 256 bit từ __constant__"),
     ]
     x_starts = [570, 980, 1390]
     bw = 355
@@ -296,8 +296,8 @@ def build_v2_warp_ransac():
     d.text((1395, 165), "V2 (Tối ưu) — Song song mức Warp và Cây nhị phân cố định", font=font(26, bold=True), fill=NAVY)
     v2_cards = [
         ("1. kernel_ransac_generate_samples_v2 <<<1, 1>>>", "Giữ 4 chỉ số trong thanh ghi chosen[4], chỉ ghi ra Global Memory đúng 1 lần"),
-        ("2. kernel_ransac_hypotheses_v2 <<<250, 256>>> (8 warp/block)", "1 warp (32 thread) / giả thuyết; cộng inlier qua thanh ghi __shfl_down_sync()"),
-        ("3. kernel_ransac_refit_v2 <<<1, 256>>>", "256 thread tích lũy ma trận 8×9 FP64 theo cây nhị phân cố định -> khớp tuyệt đối V0"),
+        ("2. kernel_ransac_hypotheses_and_inliers_v2 <<<250, 256>>>", "8 warp/block (1 warp / giả thuyết); đếm theo lane + cộng qua __shfl_down_sync()"),
+        ("3. kernel_ransac_refit_and_finalize_v2 <<<1, 256>>>", "256 thread tích lũy ma trận 8×9 FP64 theo cây nhị phân cố định -> khớp tuyệt đối V0"),
     ]
     y = 240
     for t, desc in v2_cards:

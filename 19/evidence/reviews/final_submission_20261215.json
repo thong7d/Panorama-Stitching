@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-15",
+  "status": "REVIEW_FINDINGS_OPEN",
+  "scope": "Static code/contracts, assignment, final notebook saved outputs and bundle, evidence, slides/scripts, sampled video frames across the entire recording, and submission artifacts. No new tests/build/benchmark/Colab execution.",
+  "notebook": {
+    "path": "notebooks/Group19_Final.ipynb",
+    "schema_valid": true,
+    "code_cells": 12,
+    "all_code_cells_have_saved_outputs": true,
+    "error_outputs": 0,
+    "saved_preflight": "PASS",
+    "code_and_outputs_unchanged_from_HEAD": true,
+    "bundle_sha256": "9ab5ba32cef6321dacf807cf07e34c20a569c3e457be93fd71f88305d69fbb5b",
+    "bundle_files": 93,
+    "bundle_crc": "PASS",
+    "measured_session": "colab-final-session",
+    "configurations": 60,
+    "correctness": {
+      "V2_vs_V0": {
+        "overall": "PASS",
+        "cases": 15
+      },
+      "V3_vs_V2": {
+        "overall": "PASS",
+        "cases": 15
+      },
+      "V2_vs_V1": {
+        "overall": "PASS",
+        "cases": 15
+      },
+      "V3_vs_V0": {
+        "overall": "PASS",
+        "cases": 15
+      },
+      "V1_vs_V0": {
+        "overall": "PASS",
+        "cases": 15
+      }
+    },
+    "source_hash": "727f9c343b17ea6ceea19c581b92cabc49b095f2a539f0e8b5b375f16cddfd90",
+    "source_matches_measurements": true,
+    "data_hash": "e433fa1ffc0439477e93bae9a0c8b628e50fb75a2d89ba1e3476d4e54ccd35e8",
+    "data_matches_measurements": true,
+    "dataset_image_headers_checked": 30,
+    "fresh_colab_evidence": "evidence/reviews/final_colab_20261209.json",
+    "fresh_colab_reexecuted_this_review": false
+  },
+  "static_python_syntax": {
+    "files": 14,
+    "status": "PASS",
+    "tests_executed": false
+  },
+  "dataset": {
+    "standard_sites": 3,
+    "challenging_pairs": 1,
+    "synthetic_pairs": 1,
+    "provided_requirement": "WAIVED_BY_TEAM_CONFIRMATION_2026-12-06",
+    "site_registration": "CONFIRMED_BY_TEAM_2026-12-06_NOT_INDEPENDENTLY_AUDITED"
+  },
+  "presentation": {
+    "main_slides": 17,
+    "qa_10m_deck_in_canonical_folder": false
+  },
+  "video": {
+    "youtube_url": "https://youtu.be/yTiO0v1ty0U",
+    "youtube_oembed_title": "HCMUS - Môn Lập trình song song - Đồ án Panorama Stitching - Nhóm 19",
+    "youtube_oembed_author": "Phạm Thông",
+    "youtube_oembed_resolved_without_cookies": true,
+    "youtube_visibility": "OWNER_CONFIRMATION_REQUIRED_UNLISTED_NOT_VERIFIABLE_FROM_URL",
+    "youtube_content_identical_to_local_file": "NOT_INDEPENDENTLY_VERIFIED",
+    "local_file": "demo.mp4",
+    "sha256": "b12238a2adabf3e50e5b5e5f1dec19f0af5831956a59e718a3273c1fd99a734f",
+    "duration_seconds": 1732.875,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "has_audio_track": true,
+    "audio_content_reviewed": false,
+    "review_method": "Sparse visual sampling across 0-1732.875 seconds and focused samples around the live demo; not exhaustive frame-by-frame or narration verification.",
+    "review_status": "VISUAL_REVIEW_FINDINGS_OPEN",
+    "duration_20_30_minutes": "PASS",
+    "observed_colab_samples_seconds": [
+      1495.458,
+      1500,
+      1540.917
+    ],
+    "adjacent_slide_samples_seconds": [
+      1450,
+      1586.375
+    ],
+    "mp4_in_submission_zip": false
+  },
+  "findings": [
+    {
+      "id": "R1",
+      "priority": "P1",
+      "category": "Presentation/video correctness",
+      "locations": [
+        "presentation/build_decks.py:367",
+        "presentation/generate_assets.py:147",
+        "presentation/scripts/script_01_thong_25m.md:57",
+        "demo.mp4 at 02:46 and 05:33"
+      ],
+      "finding": "ORB Stage 3 is presented as one 256-thread block per keypoint, but cuda_stage3_orb.cu uses one thread per keypoint, 128 threads/block and grid=ceil(n_kp/128).",
+      "source": [
+        "src/cuda_stage3_orb.cu:43",
+        "src/cuda_stage3_orb.cu:116",
+        "src/cuda_stage3_orb.cu:168"
+      ],
+      "resolution": "Correct slides/architecture diagram/script and replace or visibly correct the corresponding video segment. Do not change the kernel to fit the slides."
+    },
+    {
+      "id": "R2",
+      "priority": "P1",
+      "category": "Video coverage vs specification",
+      "locations": [
+        "CSC14120_2026_Final Project.pdf section 5.1",
+        "presentation/scripts/script_03_tien_25m.md Slide 15",
+        "demo.mp4 around 24:30-26:00"
+      ],
+      "finding": "The observed live Colab demonstration is about 1-2 minutes; the script explicitly budgets 60-90 seconds. The specification says the video should cover a 6-9 minute live demonstration. Total video duration itself passes.",
+      "resolution": "Rebalance/re-record the video: live build/run, inputs/panorama, GPU timing and correctness/failure example, with 6-9 minutes for live demonstration and 20-30 minutes total."
+    },
+    {
+      "id": "R3",
+      "priority": "P2",
+      "category": "Report/code consistency",
+      "locations": [
+        "README.md:21",
+        "notebooks/Group19_Final.ipynb section 6.1 (cell 10)",
+        "src/cuda_stage5_ransac.cu:1026"
+      ],
+      "finding": "README/notebook say V2 inlier counting uses __popc(__ballot_sync(...)); the actual kernel accumulates lane_inliers and reduces with __shfl_down_sync.",
+      "resolution": "Correct the prose to lane-strided inlier counting plus shuffle reduction; leave measured source and outputs unchanged."
+    },
+    {
+      "id": "R4",
+      "priority": "P2",
+      "category": "Measurement stability / internal quality gate",
+      "locations": [
+        "notebook metadata bundle: colab-final-session/aggregate.json",
+        "notebook metadata bundle: colab-final-session-cv10/aggregate.json",
+        "project_plan.md:1343"
+      ],
+      "finding": "Five configurations in the main saved session exceed internal CV 10%. The rerun bundle covers challenging/small V0..V3 only, leaving three flagged V0 configurations without a matching 10-run rerun in this report session.",
+      "remaining": [
+        {
+          "case": "challenging",
+          "size": "large",
+          "version": "V0",
+          "cv_kernel_sum": 0.2030875008744768,
+          "cv_end_to_end": 0.2030112025575829
+        },
+        {
+          "case": "site1_indoor",
+          "size": "large",
+          "version": "V0",
+          "cv_kernel_sum": 0.21694063014544954,
+          "cv_end_to_end": 0.21743795900181684
+        },
+        {
+          "case": "site1_indoor",
+          "size": "medium",
+          "version": "V0",
+          "cv_kernel_sum": 0.22675461802501443,
+          "cv_end_to_end": 0.2267535971654896
+        }
+      ],
+      "resolution": "Retain the original runs, explain the variability, and complete follow-up comparisons if claiming the internal CV gate is closed. Do not substitute measurements from another session or silently remove runs. >=5 runs per configuration already meets the assignment minimum; CV 10% is an internal criterion."
+    },
+    {
+      "id": "R5",
+      "priority": "P2",
+      "category": "Presentation source labels",
+      "locations": [
+        "presentation/generate_assets.py:299",
+        "presentation/generate_assets.py:300",
+        "demo.mp4 at 10:00"
+      ],
+      "finding": "Stage 5 diagram labels kernel_ransac_hypotheses_v2 and kernel_ransac_refit_v2 do not match actual exported source names.",
+      "resolution": "Use kernel_ransac_hypotheses_and_inliers_v2 and kernel_ransac_refit_and_finalize_v2 in the diagram and any corrected video."
+    }
+  ],
+  "remaining_owner_checks": [
+    "Confirm Unlisted visibility and play the YouTube link in a signed-out/incognito window.",
+    "Listen to the full recording for intelligible narration, clipping, missing voices and synchronization; audio content has not been reviewed by this agent.",
+    "Upload the latest reviewed ZIP to the submission Drive folder referenced by 19.txt; this review does not upload or change Drive permissions."
+  ],
+  "limitations": "A static review plus historical T4 evidence is not a proof of all possible runtime behavior. Fresh Colab PASS is dated 2026-12-09, not a new execution today. PDF/ZIP integrity is checked separately after regeneration."
+}
