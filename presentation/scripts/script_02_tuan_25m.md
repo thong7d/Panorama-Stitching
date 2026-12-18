@@ -7,14 +7,14 @@
 
 ## Phần 2: Tối ưu V2 & V3 dựa trên Profiling (`06:00 – 11:30` | Slides 7–11)
 
-### [Slide 7 | 06:00 – 07:05] Đánh giá V0 → V1 và phát hiện nút thắt Stage 5 (`38.09%`)
+### [Slide 7 | 06:00 – 07:05] Đánh giá V0 → V1 và phát hiện nút thắt Stage 5 (`36,5%`)
 > *(Bật mic ngay khi Thông chuyển sang Slide 7)*
 >
 > "Cảm ơn phần trình bày của Thông. Tiếp theo mình xin trình bày kết quả bản CUDA cơ bản V1 và cách nhóm dùng profiling để tối ưu lên V2 và V3.
 >
-> Trên khung bên dưới, chuyển từ CPU V0 sang GPU V1 đã giúp tốc độ End-to-End tăng mạnh: từ **27,0×** ở Small, **27,8×** ở Medium đến **33,8×** ở 4K (`1268,3 ms` giảm còn `37,49 ms`).
+> Trên khung bên dưới, chuyển từ CPU V0 sang GPU V1 đã giúp tốc độ tổng thể tăng mạnh: từ **27,0×** ở `720p`, **27,8×** ở `1080p` đến **33,8×** ở `4K` (`1268,3 ms` giảm còn `37,49 ms`).
 >
-> Tuy nhiên, nhìn biểu đồ phân rã thời gian của **V1** ở bên trái, phần màu đỏ của **Stage 5 (RANSAC)** chiếm tỷ trọng rất lớn: tới **49,58%** thời gian kernel ở 1080p, **26,60%** ở 4K và trung bình **38,09%** (#1 toàn pipeline). Khi đo bằng **Nsight Systems (`nsys`)**, nhóm xác định kernel gây nghẽn chính là `kernel_ransac_refit_and_finalize` chạy cấu hình **`<<<1, 1>>>`** — chiếm **57,8%** thời gian GPU ở 1080p vì chỉ **1/2.560 nhân CUDA** thực thi tuần tự phép tính ma trận `8×9` kiểu **FP64** (vốn chỉ đạt tốc độ bằng `1/32` FP32 trên T4). Cộng thêm `2.000` block đếm inlier dùng `__syncthreads()`, Stage 5 trở thành mục tiêu tối ưu cho **V2**."
+> Tuy nhiên, nhìn biểu đồ phân rã thời gian của **V1** ở bên trái, phần màu đỏ của **Stage 5 (RANSAC)** chiếm tỷ trọng rất lớn: tới **52,1%** thời gian kernel ở `1080p`, **26,6%** ở `4K` và gộp hai cỡ đạt **36,5%**. Khi đo bằng **Nsight Systems (`nsys`)**, nhóm xác định kernel gây nghẽn chính là bước tinh chỉnh ma trận (`kernel_ransac_refit_and_finalize`) chạy trên đúng **1 thread (`<<<1, 1>>>`)** — trong khi Tesla T4 có **2.560 nhân CUDA** — và lại tính bằng số thực **FP64** vốn chậm gấp **32 lần** FP32 trên T4. Cộng thêm `2.000` block đếm inlier dùng `__syncthreads()`, Stage 5 trở thành mục tiêu tối ưu cho **V2**."
 
 ### [Slide 8 | 07:05 – 08:15] Tối ưu V2 (Stage 5): song song mức warp và refit 256 thread
 > *(Đợi Thông bấm sang Slide 8)*
@@ -27,9 +27,9 @@
 ### [Slide 9 | 08:15 – 09:15] Kết quả V2 và profiling xác định mục tiêu V3 ở 4K
 > *(Đợi Thông bấm sang Slide 9)*
 >
-> "Biểu đồ bên trái cho thấy V2 đạt hiệu quả rất rõ: riêng **Stage 5 tăng tốc 2,04× ở Small, 2,76× ở Medium và 1,97× ở Large**, đưa tốc độ End-to-End đạt `32,6×–34,7×` so với V0.
+> "Biểu đồ bên trái cho thấy V2 đạt hiệu quả rất rõ: riêng **Stage 5 nhanh hơn 2,04× ở `720p`, 2,76× ở `1080p` và 1,97× ở `4K`**, đưa tổng thời gian chạy nhanh hơn khoảng `32,6×–34,7×` so với V0.
 >
-> Sau khi giải phóng Stage 5, nhóm đo `nsys` lại trên V2 để chọn mục tiêu tiếp theo cho **V3**. Như bảng phân bổ bên dưới: ở kích thước Medium và 4K, **Stage 1 (chuyển xám + Gaussian blur)** vươn lên đứng **#1** với tỷ trọng trung bình **24,35%**, riêng ở 4K chiếm **28,7%** thời gian kernel — trong đó `kernel_gaussian_blur` đứng #1 toàn pipeline (`22,0%` thời gian GPU). Đo sâu bằng **Nsight Compute (`ncu`)** cho thấy kernel này nghẽn hàng đợi tải dữ liệu (`LG Throttle = 15,75` chu kỳ/lệnh) do mỗi pixel đọc lặp `25` lần từ Global Memory."
+> Sau khi giải phóng Stage 5, nhóm đo lại trên V2 để chọn mục tiêu tiếp theo cho **V3**. Như bảng tỷ trọng thời gian kernel bên dưới: ở độ phân giải **4K**, **Stage 1 (chuyển xám + làm mờ Gaussian)** đã vươn lên chiếm nhiều thời gian nhất với **28,9%** (vượt Stage 2 `26,4%` và Stage 5 chỉ còn `15,6%`). Nguyên nhân đo được bằng **Nsight Compute (`ncu`)** là kernel làm mờ bị nghẽn hàng đợi tải dữ liệu (`LG Throttle = 15,75` chu kỳ/lệnh) do mỗi pixel đọc lặp `25` lần từ Global Memory."
 
 ### [Slide 10 | 09:15 – 10:15] Thiết kế V3 (Stage 1): shared-memory tiling `20×20`
 > *(Đợi Thông bấm sang Slide 10)*

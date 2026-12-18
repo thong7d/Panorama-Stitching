@@ -13,18 +13,18 @@
 > *(Bật mic ngay khi Thông chuyển sang Slide 12)*
 >
 > "Cảm ơn phần phân tích của Tuấn. Sau đây mình xin tổng hợp bức tranh hiệu năng toàn hệ thống từ V0 đến V3 trên trung bình 5 bộ ảnh:
-> - Ở **Small (720p)**: thời gian End-to-End giảm từ `217,4 ms` xuống `6,59 ms` (**33,01×**).
-> - Ở **Medium (1080p)**: giảm từ `381,0 ms` xuống `11,12 ms` (**34,27×**).
-> - Ở **Large (4K UHD)**: giảm từ `1268,3 ms` xuống còn `35,97 ms` (**35,26×**; riêng cảnh chính `site2_outdoor` đạt **36,25×**).
+> - Ở **`720p`**: tổng thời gian giảm từ `217,4 ms` xuống `6,59 ms` (**33,0×**).
+> - Ở **`1080p`**: giảm từ `381,0 ms` xuống `11,12 ms` (**34,3×**).
+> - Ở **`4K`**: giảm từ `1268,3 ms` xuống còn `35,97 ms` (**35,3×**).
 >
-> Điểm đáng chú ý là nếu tách riêng thời gian tính toán của 6 **GPU kernel** ở 4K, thời gian xử lý đã giảm từ `1265,9 ms` trên CPU xuống chỉ còn **`7,86 ms`** trên GPU — tức tăng tốc tới **161,13×**. Vậy vì sao tổng End-to-End chỉ dừng quanh mức 35×?"
+> Điểm đáng chú ý là nếu chỉ tính riêng thời gian 6 **GPU kernel** ở 4K, thời gian xử lý đã giảm từ `1265,9 ms` trên CPU xuống chỉ còn **`7,86 ms`** trên GPU — tức nhanh hơn tới **161×**. Vậy vì sao tổng thời gian chỉ nhanh hơn khoảng 35×?"
 
 ### [Slide 13 | 12:45 – 14:15] Định luật Amdahl ở 4K: truyền tải PCIe chiếm `77.5%`
 > *(Đợi Thông bấm sang Slide 13)*
 >
 > "Câu trả lời nằm ở **định luật Amdahl** và giới hạn truyền tải dữ liệu qua khe cắm PCIe.
 >
-> Nhìn biểu đồ cột chồng ở nửa trên: khi lên đến độ phân giải **4K (`3840×2160`)**, hai phần sao chép **H2D (`14,40 ms`)** và **D2H (`13,47 ms`)** cộng lại mất tới **`27,86 ms`** — chiếm **77,5%** tổng thời gian End-to-End (`35,97 ms`), trong khi toàn bộ 6 GPU kernel chỉ tốn `7,86 ms` (`21,8%`).
+> Nhìn biểu đồ phân bổ thời gian ở phía trên: khi lên đến độ phân giải **4K (`3840×2160`)**, hai phần sao chép **H2D (`14,40 ms`)** và **D2H (`13,47 ms`)** cộng lại mất tới **`27,86 ms`** — chiếm **77,5%** tổng thời gian (`35,97 ms`), trong khi toàn bộ 6 GPU kernel chỉ tốn `7,86 ms` (`21,8%`).
 >
 > Theo định luật Amdahl, ngay cả khi ta tối ưu cả 6 kernel giảm về `0 ms`, tốc độ End-to-End ở 4K cũng chỉ tăng thêm tối đa **1,28×** (và nếu chỉ tối ưu riêng Stage 1 thì tối đa **1,07×**). Đây là lý do ở 4K, các tối ưu thuần túy bên trong kernel bị che lấp bởi chi phí PCIe; muốn tăng tốc thêm phải dùng **Pinned Host Memory** và **CUDA Streams**."
 
@@ -35,7 +35,7 @@
 > - Cả 3 bản GPU V1, V2, V3 đều **tái lập chính xác đầu ra CPU V0 trên cả 15/15 cặp ảnh (5 cảnh × 3 cỡ)**: sai số lưới tọa độ bằng **`0.000 px`**, `SSIM >= 0.999959`, độ phủ khung hình `IoU = 1.000`. Trên bộ ảnh giả lập `synthetic` có nghiệm chuẩn, sai số đạt `0,496 / 0,319 / 0,238 px` (nhỏ hơn ngưỡng `0,1%` đường chéo ảnh).
 > - Công cụ **Compute Sanitizer** (`memcheck`, `racecheck`, `synccheck`) xác nhận **0 lỗi truy cập bộ nhớ, 0 rò rỉ VRAM và 0 xung đột đồng bộ**.
 >
-> Về hình ảnh trực quan: bộ `synthetic` 4K ghép rất khít với độ lệch vùng nối chỉ **`0,17 px`**. Đồng thời, nhóm ghi nhận trung thực trường hợp ảnh hành lang lưới lặp **`site3_custom` (4K)** chỉ tìm được `8/15` inlier (`< 12`) nên có bóng đôi và được gắn nhãn độ tin cậy thấp; ở 12 cấu hình ảnh chụp thật, hệ thống kích hoạt phương án dự phòng tịnh tiến theo bộ lọc hình học bảo thủ của V0 — và V1, V2, V3 tái lập đồng nhất hành vi này.
+> Về hình ảnh trực quan: bộ ảnh giả lập 4K ghép rất khít với độ lệch vùng nối chỉ **`0,17 px`**. Đồng thời, nhóm ghi nhận trung thực trường hợp cảnh lưới lặp 4K chỉ tìm được ít điểm khớp hợp lệ nên có bóng đôi; ở 12 cặp ảnh chụp thật, hệ thống dùng phương án dự phòng chỉ tịnh tiến khi ma trận 3×3 không hợp lệ, giống hệt baseline CPU V0.
 >
 > Tiếp theo, xin mời bạn **Thông** mở mã nguồn và chạy **Live Demo trực tiếp trên Google Colab GPU T4**."
 > *(Tắt mic; chờ Thông hoàn tất phần Live Demo `~7p30` và chuyển lại Slide 16)*

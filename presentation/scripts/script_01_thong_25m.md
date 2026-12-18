@@ -47,7 +47,7 @@
 >
 > "Nhóm xây dựng 4 phiên bản kế thừa chặt chẽ: **V0** tuần tự C++17 trên CPU, **V1** bản CUDA cơ bản cho cả 6 stage, **V2** tối ưu riêng Stage 5 bằng song song mức warp và block, và **V3** tối ưu riêng Stage 1 bằng shared-memory tiling `20×20`.
 >
-> Ma trận đo gồm **5 bộ ảnh** (`site2_outdoor`, `site1_indoor`, `site3_custom`, `challenging` và `synthetic` có nghiệm chuẩn) × **3 độ phân giải 16:9** (`720p`, `1080p`, `4K`) = **60 cấu hình**. Mỗi cấu hình chạy `1` warm-up + `5` lần tính giờ (đọc/ghi ổ đĩa ngoài thời gian đo), và bắt buộc kết quả GPU khớp CPU V0 trên cả 15 cặp ảnh trước khi ghi nhận tốc độ."
+> Ma trận đo gồm **5 bộ ảnh** (trong nhà, ngoài trời, tự chọn, ảnh thử thách và ảnh giả lập có đáp án chuẩn) × **3 kích thước** (`720p`, `1080p`, `4K`) = **60 cấu hình** cho 4 phiên bản. Mỗi cấu hình chạy `1` lần khởi động + `5` lần tính giờ (không tính thời gian đọc/ghi ổ đĩa), theo nguyên tắc kiểm tra kết quả GPU khớp CPU (V0) trên cả 15 cặp ảnh trước khi so sánh tốc độ."
 
 ### [Slide 5 | 03:55 – 05:00] Phiên bản V1 — Chiến lược song song hóa 6 giai đoạn
 > *(Bấm sang Slide 5)*
@@ -64,7 +64,7 @@
 >
 > "Một thiết kế nền tảng giúp phép đo sạch là lớp **`CudaWorkspace`** theo chuẩn RAII. Nếu gọi `cudaMalloc` và `cudaFree` trong từng lần chạy, chi phí cấp phát của driver CUDA sẽ làm nhiễu thời gian đo và dễ rò rỉ VRAM.
 >
-> Với `CudaWorkspace`, toàn bộ 6 nhóm vùng đệm từ đầu vào, Stage 1 đến Stage 6 (hỗ trợ tối đa ảnh 4K `8,29 triệu pixel`) đều được cấp phát trước **đúng 1 lần** trước vòng warm-up, có kiểm tra dung lượng VRAM trống. Giữa các lần chạy chỉ gọi `reset_counters()` đặt lại các `atomic counter` về 0 trong `O(1)`, đạt **0 bytes rò rỉ VRAM** qua Compute Sanitizer.
+> Với `CudaWorkspace`, toàn bộ vùng đệm cho ảnh đầu vào, dữ liệu trung gian qua 6 giai đoạn và ảnh kết quả (hỗ trợ tối đa ảnh 4K `8,3 triệu điểm ảnh`) đều được cấp phát trước **đúng 1 lần** trước vòng khởi động, có kiểm tra dung lượng VRAM trống. Giữa các lần chạy chỉ gọi `reset_counters()` đặt lại các `atomic counter` về 0 trong `O(1)`, đạt **0 bytes rò rỉ VRAM** qua Compute Sanitizer.
 >
 > Phần tiếp theo về phân tích nút thắt V1 và quá trình tối ưu V2, V3 xin mời bạn **Đào Quốc Tuấn** trình bày."
 > *(Thông tắt mic, bấm chuyển sang Slide 7 khi Tuấn bắt đầu nói; tiếp tục bấm chuyển Slide 8 → 14 theo nhịp Tuấn và Tiến)*
